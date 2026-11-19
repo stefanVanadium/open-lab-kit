@@ -7,6 +7,11 @@
 
 A `150 W` **JBC C245 / Hakko T12 cartridge soldering station** (`150–450 °C`, `~2.5 s` heat-up, `24 V` SELV mains + `140 W` USB-C PD 3.1 field input, stand sleep, and `1 MΩ` ESD tip ground) — sharing the **unified PID/EEPROM heater controller core** with `hot_plate/` and `hot_air_gun/`.
 
+<p align="center">
+  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+</p>
+<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm station, GX12-5 + sleep/ESD jacks, compact stand & stylized C245 iron). Not final.</sub></p>
+
 ## Highlights
 
 - **Supports JBC C245 (`130 W`) & Hakko T12 (`72 W`)**: fast `2.5 s` heat-up with per-cartridge PID and thermocouple profiles in `M24C64` EEPROM
