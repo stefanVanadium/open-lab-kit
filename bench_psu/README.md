@@ -7,6 +7,11 @@
 
 A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` max) with a tracking switching pre-regulator, low-ripple linear post-regulator, and an auxiliary `140 W` USB-C PD 3.1 EPR port — built into the shared bench instrument enclosure family.
 
+<p align="center">
+  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+</p>
+<p align="center"><sub>Estimated v0.1 concept model (185 × 210 × 88 mm angled desktop shell, 3.5" IPS TFT, 4mm banana jacks, USB-C PD 140W). Not final.</sub></p>
+
 ## Highlights
 
 - **0–60 V / 0–10 A (350 W power-limited)**: covers `5 V` logic up to `48 V` industrial / `14S` battery packs inside the SELV touch-safe limit
@@ -47,6 +52,7 @@ bench_psu.md          project documentation (start here)
 bench_psu.kicad_*     KiCad 10 project
 code.md               firmware architecture, calibration & hardware limits
 lib/                  symbols, footprints, 3D models (generated from LCSC parts)
+enclosure/            build123d v0.1 CAD, STEP & concept renders
 datasheets/           datasheets for chosen parts
 bench_psu.tex         printable writeup
 ```
