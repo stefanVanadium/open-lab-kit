@@ -7,6 +7,11 @@
 
 A `550 W` `150 × 150 mm` SMD reflow hot plate with programmable `Sn63 / SAC305 / SnBi` thermal profiles, zero-cross PID control, and multi-layer hardware over-temperature safety — built around the **shared heater controller core**.
 
+<p align="center">
+  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+</p>
+<p align="center"><sub>Estimated v0.1 concept model (185 × 215 × 68 mm base, 150×150 mm aluminum hot plate on ceramic standoffs, stainless baffle, 3.5" TFT). Not final.</sub></p>
+
 ## Highlights
 
 - **Shared heater controller core**: reuses `STM32G431` + `MAX31856` + `H11AA1` + `MOC3063` + `BTA24-600B` + PID/EEPROM stack across the rework family
@@ -40,6 +45,7 @@ hot_plate.md          project documentation (start here)
 hot_plate.kicad_*     KiCad 10 project
 code.md               firmware limits & hardware watchdog
 lib/                  symbols, footprints, 3D models
+enclosure/            build123d v0.1 CAD, STEP & concept renders
 datasheets/           datasheets for chosen parts
 hot_plate.tex         printable writeup
 ```
