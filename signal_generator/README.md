@@ -7,6 +7,11 @@
 
 A 2-channel synchronous **Arbitrary Waveform & DDS Signal Generator** (`14-bit / 165 MSPS`, sine up to `40 MHz`, `±10 Vpp` into `50 Ω`) with relay step attenuators and a `100 MHz` reciprocal frequency counter — built into the shared bench instrument enclosure family.
 
+<p align="center">
+  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+</p>
+<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm angled desktop shell, 3.5" IPS TFT, 3× BNC). Not final.</sub></p>
+
 ## Highlights
 
 - **2 phase-coherent channels**: independent or synchronized `Sine (40 MHz)`, `Square/Pulse (25 MHz)`, `Ramp`, `Noise`, `Sweep`, `AM/FM/PM/PSK`, and custom `32k` arbitrary waveforms
