@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "soldering_iron")(type "KiCad")(uri "${KIPRJMOD}/lib/soldering_iron.pretty")(options "")(descr "Soldering Iron footprints (from LCSC/EasyEDA)"))
+)
