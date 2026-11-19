@@ -7,6 +7,11 @@
 
 A serious 2-channel + 8-channel mixed-signal bench oscilloscope (`500 MSPS/ch` dual / `1 GSPS` single, `50–100 MHz` analog bandwidth) powered by `HMCAD1511`, a Lattice `ECP5` FPGA, and `STM32H743`, built into the shared bench instrument enclosure family.
 
+<p align="center">
+  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+</p>
+<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm angled desktop shell, 3.5" IPS TFT, 3× BNC, 8-ch MSO header). Not final.</sub></p>
+
 ## Highlights
 
 - **2 analog channels + EXT TRIG + 8-ch MSO logic analyzer**: simultaneous analog and `1.8–5.0 V` digital debugging
