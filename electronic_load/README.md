@@ -7,6 +7,11 @@
 
 A programmable `0–60 V / 0–15 A / 150 W` DC electronic load with three independent zero-drift linear MOSFET loops, 4-wire remote sense, `10 kHz` transient pulsing, battery discharge analysis, and `M24C64` EEPROM calibration — built into the shared bench instrument enclosure family.
 
+<p align="center">
+  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+</p>
+<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm angled desktop shell, 3.5" IPS TFT, 4-wire load jacks, rear fan). Not final.</sub></p>
+
 ## Highlights
 
 - **0–60 V / 0–15 A / 150 W continuous** (`200 W` brief peak) on a cooled CPU heatsink
