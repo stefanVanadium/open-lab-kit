@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "hot_plate")(type "KiCad")(uri "${KIPRJMOD}/lib/hot_plate.pretty")(options "")(descr "Reflow Hot Plate footprints (from LCSC/EasyEDA)"))
+)
