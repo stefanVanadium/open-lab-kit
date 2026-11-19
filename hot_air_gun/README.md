@@ -7,6 +7,11 @@
 
 A closed-loop **Hot Air SMD Rework Station** (`100–500 °C`, `550–700 W`, PWM `24 V` blower, magnetic cradle cooldown) built on the **shared heater controller core** with hardware blower-loss and over-temperature interlocks.
 
+<p align="center">
+  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+</p>
+<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm station, GX16-8 socket, side magnetic cradle & stylized 858D wand). Not final.</sub></p>
+
 ## Highlights
 
 - **Shared heater controller core**: reuses `STM32G431` + `MAX31856` + `H11AA1` + `MOC3063` + `BTA24-600B` + PID/EEPROM stack from `hot_plate/`
