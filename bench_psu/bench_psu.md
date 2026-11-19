@@ -1,0 +1,216 @@
+# Bench Power Supply
+
+Author: Stefan Jipa
+
+## Goal
+A serious, low-ripple programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` max) plus a dedicated `140 W` USB-C PD 3.1 output, built into the shared bench instrument enclosure family with EEPROM calibration from day one.
+
+## Requirements
+- **Output range (main channel):** `0.00–60.00 V`, `0.000–10.000 A`, continuous power-limited to **`350 W`** (e.g., `60 V @ 5.8 A` or `35 V @ 10 A`), decided `2026-11-19`
+- **Dedicated auxiliary output:** **USB-C PD 3.1 EPR up to `140 W` (`28 V / 5 A`, PPS)** on the front panel — folds the parked USB-PD decoy/source project into `bench_psu/` (`PROJECTS.md`), decided `2026-11-19`
+- **Low-ripple architecture:** switching pre-regulator tracking `V_OUT + 2.0 V` followed by a linear MOSFET post-regulator (`<1 mVrms` target ripple, fast hardware CC/CV loop), decided `2026-11-19`
+- **4-wire remote sense:** front `+S / -S` banana terminals (internally tied via `100 Ω` resistors to `+ / -` when unconnected)
+- **Mains powered (`230 V AC`) using certified internal modules:** rear IEC C14 fused + switched inlet + PE earth bonding feeding an internal **Mean Well EPP-400-48** (`48 V / 403 W` forced-air) + **Mean Well IRM-10-12** (`12 V` always-on aux). Custom offline `230 V` primary SMPS deferred to v2 once `bench_psu` and `oscilloscope` exist (`2026-11-19`)
+- **Shared bench instrument enclosure family (`2026-11-19`):**
+  - Angled (`~15°`) compact desktop shell (`185 × 88 mm` front bezel, `210 mm` deep variant to house `EPP-400-48` and heatsink while matching front height/width across all 7 instruments)
+  - **2-PCB modular split:** `Front Panel` (`168 × 72 mm`) + `Mainboard` (`168 × 125 mm`) linked via a `2×15` `2.54 mm` header (high-current `10 A` paths go directly from Mainboard lugs/busbars to the front banana jacks, never through the board-to-board header)
+  - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + physical `EC11` rotary encoders (V & I) + tactile keys + physical Output ON/OFF toggle
+- **Calibration & PC control from day one:** `M24C64` I2C EEPROM storing calibration coefficients + CRC32, calibration mode in firmware, and **galvanically isolated USB-C SCPI** interface
+- **Safety requirements (Safety Wave 0):**
+  - `60 V` stays within the DC SELV touch-safe ceiling
+  - IEC C14 inlet with `5 A` slow-blow fuse + DPST mains switch + green/yellow PE ring lug bonded to heatsink/chassis
+  - `>= 6.4 mm` creepage/clearance between AC mains wiring (`IRM-10-12` primary / `EPP-400-48` AC terminals) and low-voltage secondary circuits
+  - Hardware output relay disconnect (`HK4100F` / back-to-back FETs), reverse-polarity clamp diode (`SS510`), over-temperature foldback/cutoff via dual NTCs (`NCP18XH103F03RB`)
+
+## Architecture
+
+```
+230 V AC ─ IEC C14 (5A fuse + DPST switch + PE earth)
+   ├──► Mean Well EPP-400-48 (48 V / 403 W, fan-cooled) ──► 48 V BUS
+   │       ├──► LM5177 (4-switch buck-boost, 4x BSC070N10NS5, 0.8–62 V tracking)
+   │       │       └──► Linear post-reg (2x IPP075N15N3G + OPA454 CV/CC loop)
+   │       │               └──► 2x 10 mΩ Kelvin shunt (5 mΩ) ─► Relay ─► + / - / +S / -S
+   │       └──► BQ25756 (4x BSC070N10NS5, 10 µH) ◄──► TPS26750 ──► Front USB-C PD 140 W
+   └──► Mean Well IRM-10-12 (always-on 12 V / 0.85 A)
+           ├──► 12 V PWM cooling fan (EPP-400-48 + linear heatsink)
+           └──► TPS54331 (5 V) ──┬──► AMS1117-3.3 (digital + TFT)
+                                 └──► LP5907-3.3 (clean analog)
+
+STM32G431CBT6 (Mainboard)
+  ├── SPI1 ──► DAC80502 (16-bit V_SET, I_SET) + ADS1220 (24-bit V_SENSE / I_SENSE)
+  ├── DAC/PWM ──► LM5177 ATRK (tracks V_OUT + 2.0 V)
+  ├── I2C1 ──► M24C64 (EEPROM calibration) + TPS26750 (PD status/budget)
+  ├── ADC ──► 3x NTC (heatsink, EPP-400, PD) +INA240A1 (fast current monitor)
+  ├── 2x15 header ──► Front Panel (ST7796S 3.5" 8-bit 8080, 2x EC11, 6 keys, LEDs)
+  └── USART ──► ISO7741DWR + B0505S-1WR3 ──► CH343P ──► Isolated USB-C (SCPI/logging)
+```
+
+- **Why `Mean Well EPP-400-48` (`127 × 76.2 × 35 mm`) + `LM5177` instead of `LRS-350-48` + buck-only:** `LRS-350-48` is `215 mm` long and maxes out around `~53 V`, which cannot reach `60.0 V` after a linear post-regulator drop. `EPP-400-48` is only `127 × 76.2 mm` (fits cleanly in the `185 × 210 mm` shared enclosure), and **`LM5177`** (`3.5–60 V` rec., `85 V` abs max, `80.5 V` OVP2 ceiling) is a 4-switch buck-boost controller that bucks smoothly from `48 V` down to `3.3 V` **and** boosts seamlessly from `48 V` up to `62.0 V` so the linear stage keeps `~2.0 V` headroom even at `60.0 V` output.
+- **Why `LM5177` + `2× IPP075N15N3G` linear post-regulator instead of pure switching:** pure buck-boost converters produce `15–40 mVpp` switching ripple and slow capacitive load overshoot. Tracking `V_PRE = V_OUT + 2.0 V` via `LM5177`'s `ATRK` pin caps linear pass dissipation at `~20 W` total (`10 W` per TO-220 MOSFET at `10 A`) while delivering `<1 mVrms` noise and sub-`50 µs` CC limiting.
+- **Why `OPA454` (`100 V` op-amp) + `INA240A1` (`-4 V` to `+80 V` CM):** normal `36 V` op-amps fail on a `60 V` rail. `OPA454` handles `100 V` directly for the CV/CC gate drive and tracking offset, while `INA240A1` measures high-side current across `2× 10 mΩ` Kelvin shunts (`5 mΩ`, `0.5 W` at `10 A`) up to `80 V` common-mode with high PWM rejection.
+- **Why `TPS26750` + `BQ25756` for the `140 W` USB-C PD output:** reused directly from `powerbank/`; TI's standalone PPS/EPR source control works natively with `BQ25756`, and swapping `TPN2R304PL` (`40 V`) for **`BSC070N10NS5`** (`100 V`, `7 mΩ`) lets `BQ25756` buck safely from the `48 V` main bus (note `BQ25756` is rated up to `70 V` abs max / `60 V` operating).
+- **Power budget:** `EPP-400-48` delivers `403 W` with forced airflow (`>25 CFM`). Firmware caps `V_OUT × I_OUT <= 350 W` and shares total `48 V` bus power dynamically when the `140 W` PD port is loaded heavily. `IRM-10-12` (`10 W`) keeps MCU, TFT, fan, and isolation powered independently even during output short circuits.
+
+## Enclosure & Mechanical
+- **Outer shell:** `185 mm (W) × 210 mm (D) × 88 mm (H)` angled (`~15°`) desktop enclosure (3D-printed PETG-CF/ASA shell + CNC/FR4 front & rear panels). Matches the front silhouette of the other 6 instruments.
+- **Front Panel PCB (`168 × 72 mm`, 2-layer):** `3.5"` `480×320` IPS TFT (`ST7796S`) on the left, dual `EC11` encoders (`V` and `I`) + `6` tactile keys (`ON/OFF`, `LOCK`, `PRESET 1–3`, `MENU`) + `USB-C PD 140 W` cutout on the right; `4` front `4 mm` banana sockets (`+OUT`, `-OUT`, `+SENSE`, `-SENSE` on `19.05 mm` standard pitch) wired directly to Mainboard heavy copper lugs/screws.
+- **Mainboard PCB (`168 × 125 mm`, 4-layer, 2 oz outer copper):** sits behind `Front Panel` in front of `EPP-400-48`, with `2× IPP075N15N3G` bolted vertically to an extruded aluminum heatsink cooled by a rear `60×60 mm` `12 V` PWM fan blowing across both the heatsink and `EPP-400-48`.
+
+## Components (BOM v1)
+
+JLC prices / stock checked on `2026-11-19` (qty 1–9). Extended parts incur ~$3 JLC setup fee per unique type assembled by JLC.
+
+### Power & Regulation
+| What | Part | LCSC | Package | Stock | Price | Qty | Type |
+|---|---|---|---|---|---|---|---|
+| pre-reg buck-boost | **LM5177DCPR** | C7425536 | HTSSOP-38 | 2564 | $6.38 | 1 | extended |
+| buck-boost / PD FETs | **BSC070N10NS5** (100 V, 7 mΩ) | C534364 | TDSON-8 (5×6) | 20466 | $0.57 | 8 | extended |
+| main inductor | **SER2915H-103KL** (10 µH, >20 A) | C19276042 | SMD 27.9×19.8 | 57 | $10.01 | 1 | extended |
+| linear pass FETs | **IPP075N15N3G** (150 V) | C501517 | TO-220-3 | 13318 | $1.45 | 2 | extended |
+| shunt (`5 mΩ` eff.) | **WSL2512R0100FEA** (10 mΩ, 1%) | C844901 | 2512 | 12818 | $0.36 | 2 | extended |
+| USB-C PD 3.1 ctrl | **TPS26750SRSMR** | C42166327 | VQFN-32-EP | 74 | $3.38 | 1 | extended |
+| USB-C PD buck-boost | **BQ25756RRVR** | C19272232 | VQFN-36 (5×6) | 3347 | $4.89 | 1 | extended |
+| PD inductor | **TMPC1265HP-100MG-D** (10 µH) | C305223 | SMD 13.5×12.5 | 4597 | $0.72 | 1 | extended |
+| PD input shunt | **LR2512-22R002F4** (2 mΩ) | C108929 | 2512 | 11634 | $0.13 | 1 | extended |
+| PD out shunt | **LR2512-22R005F4** (5 mΩ) | C108931 | 2512 | 18806 | $0.13 | 1 | extended |
+| PD VBUS TVS | **SMB15J28AX** | C3038081 | SMB | 1540 | $0.15 | 1 | extended |
+| aux 48→5 V (backup) | **LMR36520ADDAR** | C2879422 | SO-8-EP | 2430 | $1.21 | 1 | extended |
+| 12 V → 5 V buck | **TPS54331DR** | C9865 | SOIC-8 | 346905 | $0.29 | 1 | extended |
+| 3.3 V digital LDO | **AMS1117-3.3** | C6186 | SOT-223 | 1337340 | $0.20 | 1 | **basic** |
+| 3.3 V analog LDO | **LP5907MFX-3.3** | C5370990 | SOT-23-5 | 176565 | $0.10 | 1 | extended |
+| reverse/clamp diode | **SS510** (100 V, 5 A) | C65010 | SMA | 227882 | $0.05 | 2 | extended |
+| output relay | **HK4100F-DC5V-SHG** | C12072 | DIP | 29186 | $0.52 | 1 | extended |
+| HV bulk caps | **NXA 100V 100µF** | C350115 | THT 10×20 | 1150 | $0.29 | 3 | extended |
+| out bulk caps | **NXB 63V 470µF** | C165665 | THT 12.5×25 | 2196 | $0.49 | 2 | extended |
+
+### Analog & Precision Loop
+| What | Part | LCSC | Package | Stock | Price | Qty | Type |
+|---|---|---|---|---|---|---|---|
+| 100 V loop op-amp | **OPA454AIDDAR** | C50636 | SOIC-8-EP | 251 | $8.11 | 2 | extended |
+| 16-bit dual DAC | **DAC80502DRXR** | C1880990 | WSON-10 (2.5×2.5) | 958 | $8.20 | 1 | extended |
+| 80 V CM current amp | **INA240A1PWR** | C93965 | TSSOP-8 | 4043 | $3.17 | 1 | extended |
+| 24-bit readback ADC | **ADS1220IPWR** | C48263 | TSSOP-16 | 13000 | $2.49 | 1 | extended |
+| 2.5 V precision ref | **REF5025AIDR** | C11341 | SOIC-8 | 22708 | $0.91 | 1 | extended |
+| NTC thermistor | **NCP18XH103F03RB** (10k) | C13564 | 0603 | 255884 | $0.05 | 3 | extended |
+
+### Control, Isolation & UI
+| What | Part | LCSC | Package | Stock | Price | Qty | Type |
+|---|---|---|---|---|---|---|---|
+| MCU | **STM32G431CBT6** | C529355 | LQFP-48 (7×7) | 5152 | $4.77 | 1 | extended |
+| 25 MHz crystal | **XXCEELNANF-25MHZ** | C117869 | SMD3225-4P | 4002 | $0.15 | 1 | extended |
+| cal EEPROM | **M24C64-RMN6TP** | C79988 | SOIC-8 | 92991 | $0.17 | 1 | extended |
+| USB-UART | **CH343P** | C2846043 | TQFN-16-EP | 14736 | $1.00 | 1 | extended |
+| digital isolator | **ISO7741DWR** | C571196 | SOIC-16-300mil | 11808 | $1.53 | 1 | extended |
+| isolated 5 V DC-DC | **B0505S-1WR3** | C497204 | SIP | 34 | $1.02 | 1 | extended |
+| USB-C SCPI port | **TYPE-C-31-M-12** | C165948 | SMD | 501900 | $0.19 | 1 | extended |
+| USB-C PD out port | **TYPE-C-31-M-17** | C283540 | SMD (power-only) | 9423 | $0.20 | 1 | extended |
+| USB ESD | **USBLC6-2SC6** | C7519 | SOT-23-6L | 30510 | $0.16 | 1 | extended |
+| LED/IO expander | **74HC595D,118** | C5947 | SO-16 | 316854 | $0.10 | 1 | **basic** |
+| glue diodes | **SS14 / B5819W / BAV99** | C2480 / C8598 / C2500 | SMA / SOD123 / SOT23 | >850k | $0.01–0.03 | 8 | **basic** |
+| rotary encoders | **EC11E18244AU** | C202365 | THT | 3180 | $2.32 | 2 | extended |
+| tact buttons | **K2-1102SP-A4SC-04** | C83916 | SMD 6×6 | 53969 | $0.06 | 6 | extended |
+| TFT FPC connector | **FH12-40S-0.5SH(55)** | C202114 | 40P 0.5 mm | 11033 | $0.69 | 1 | extended |
+| B2B header + socket | **2.54-2*15P** + **PM254-2-15-Z-8.5** | C5337168 / C2897416 | THT 2.54 mm | >1100 | $0.92/pair | 1 | extended |
+
+### External / Mechanical (non-LCSC)
+| What | Part | Source | Price | Qty | Notes |
+|---|---|---|---|---|---|
+| 48 V / 403 W AC-DC | **Mean Well EPP-400-48** | TME / DigiKey | ~$60 | 1 | `127 × 76.2 × 35 mm`, needs airflow |
+| 12 V aux AC-DC | **Mean Well IRM-10-12** | TME / DigiKey | ~$7.4 | 1 | `45.7 × 25.4 × 21.5 mm`, always-on |
+| shared display | **3.5" 480×320 IPS TFT (`ST7796S`)** | AliExpress | ~$7 | 1 | Non-touch; buy module first to verify FPC pinout |
+| mains / jacks / cooling | IEC C14 fused+switched, 4× banana jacks, 60 mm 12 V PWM fan, TO-220 heatsink | Local / TME | ~$15 | 1 | 19.05 mm jack spacing |
+
+## Who solders what
+
+Rule: JLC places only bottom-pad / fine-pitch leadless ICs (`QFN`/`DFN`/`WSON`/`HTSSOP-EP`/`SOIC-EP`) and power shunts, plus `basic` passives. Everything else is hand-soldered at home from the same LCSC order.
+
+### JLC (assembly) — ~13 extended types (~$39 fees)
+`LM5177DCPR`, `BSC070N10NS5` (×8), `SER2915H-103KL`, `OPA454AIDDAR` (×2), `DAC80502DRXR`, `WSL2512R0100FEA` (×2), `TPS26750SRSMR`, `BQ25756RRVR`, `TMPC1265HP-100MG-D`, `LR2512-22R002F4`, `LR2512-22R005F4`, `LMR36520ADDAR`, `CH343P`, plus `basic` passives (`AMS1117-3.3`, `74HC595D`, `SS14`, `B5819W`, `BAV99`, 0603/0805 R/C).
+
+### Me (iron + flux)
+| Part | Package | Difficulty |
+|---|---|---|
+| `STM32G431CBT6` | LQFP-48 0.5 mm | medium (drag solder + flux + wick) |
+| `ADS1220IPWR` / `INA240A1PWR` | TSSOP-16 / TSSOP-8 | medium |
+| `ISO7741DWR` / `TPS54331DR` / `REF5025` / `M24C64` | SOIC-16 / SOIC-8 | easy |
+| `LP5907MFX-3.3` / `USBLC6` / `SMB15J28AX` / `SS510` | SOT-23 / SMB / SMA | easy |
+| `FH12-40S-0.5SH(55)` | 0.5 mm 40P FPC | medium (Front Panel PCB) |
+| `TYPE-C-31-M-12` / `M-17` | SMD + THT shell legs | medium |
+| `IPP075N15N3G` / `HK4100F` / `B0505S` / caps / `EC11` / B2B | THT | easy (heavy iron for ground lugs) |
+
+Order: JLC reflows Mainboard first → solder `STM32G431`, `ADS1220`, `INA240`, `ISO7741`, SOICs, USB-C, THT caps/relays, and `IPP075N15N3G` last on heatsink. Front Panel PCB can be hand-soldered completely (`FH12` FPC, `74HC595D`, tact switches, `EC11`, `2×15` header).
+
+## Cost estimate (`2026-11-19`, to re-check when ordering)
+
+LCSC/JLC board parts per unit (qty 1–9): **~$82**
+- Power + pre-reg + PD: `~$49`
+- Analog loop + DAC/ADC/Ref: `~$23`
+- MCU, isolation, UI connectors & passives: `~$10`
+
+Prototype batch (5× 4-layer Mainboards, 2 assembled at JLC; Front Panel 2-layer ×5 bare):
+| What | ~$ |
+|---|---|
+| 4-layer Mainboard PCB ×5 (2 oz outer copper) + 2-layer Front Panel ×5 | 38 |
+| PCBA setup + stencil | 10 |
+| extended fees (~13 × $3) | 39 |
+| LCSC parts for 2 boards | 164 |
+| shipping to RO | 18 |
+| VAT 21% | 56 |
+| **total (PCBs + PCBA + LCSC)** | **~325 (~1,495 lei)** |
+
+External per unit: `EPP-400-48` (~$60), `IRM-10-12` (~$7.4), 3.5" IPS TFT (~$7), enclosure hardware/jacks/fan/heatsink (~$15) = **~$90 (~415 lei)** per built unit.
+
+## Design notes
+- **`LM5177` `60 V` ceiling check:** `V(VOUT)` recommended max is `60.0 V` (`85 V` abs max, `OVP2` programmable up to `80.5 V`). Verify `V_PRE = 62.0 V` margin at `60.0 V` output during bring-up; clamp linear output max to `58.0–60.0 V` depending on `V_DS` saturation.
+- **Kelvin sense everywhere:** route dedicated Kelvin pairs from the two parallel `10 mΩ` shunts directly to `INA240A1` and `ADS1220`; same for `LM5177` and `BQ25756` shunts.
+- **Ground partitioning:** split high-current switching PGND (`EPP-400-48` → `LM5177` → `BQ25756`) from quiet analog AGND (`DAC80502`, `ADS1220`, `REF5025`, `OPA454`), joined at a single star point at the output negative terminal / shunt cold side.
+- **Front-panel high current:** `10 A` output wires/busbars bolt directly to M4 ring lugs on the Mainboard and pass straight to the front banana jacks; never route >`500 mA` through the `2×15` header.
+- **EasyEDA footprint verification:** verify thermal pads and pin-1 orientation on `LM5177DCPR`, `TPS26750SRSMR`, `BQ25756RRVR`, `DAC80502DRXR`, and `BSC070N10NS5` against datasheets during schematic.
+- **Test pads:** `V_48V_BUS`, `V_PRE`, `V_OUT`, `V_12V_AUX`, `V_5V`, `V_3V3_D`, `V_3V3_A`, `V_REF_2V5`, `DAC_VSET`, `DAC_ISET`, `ATRK`, `I2C1`, `SPI1`, `SWD`.
+
+## Status (`2026-11-19`)
+
+Done:
+- [x] Shared bench instrument family standard locked (`185 × 88 mm` bezel, 2-PCB split, `3.5"` `480×320` IPS TFT, `M24C64`, isolated USB-C)
+- [x] Requirements & v1 architecture defined (`0–60 V / 0–10 A` `350 W` + `140 W` USB-C PD 3.1 EPR)
+- [x] BOM v1 verified live on JLCPCB/LCSC (`2026-11-19`), soldering split and cost estimated
+- [x] `42/43` datasheets saved in `datasheets/` (`NXB63V470M` has no LCSC PDF)
+- [x] KiCad library generated in `lib/` via `easyeda2kicad`
+
+Next:
+- [ ] Buy 3.5" `ST7796S` TFT module, `EPP-400-48`, `IRM-10-12`, and banana jacks to lock mechanical CAD (`enclosure/`)
+- [ ] Safety Wave 0 checklist sign-off for `230 V AC` entry wiring & creepage
+- [ ] Hierarchical schematic sheets (`mains_aux`, `prereg_lm5177`, `linear_post`, `usb_pd_140w`, `mcu_iso`, `front_panel`)
+- [ ] Verify EasyEDA QFN/WSON footprints against `datasheets/`
+
+## Schematic
+`bench_psu.kicad_sch`
+
+## Software
+`code.md`
+
+## Tests
+
+### Safety Wave 0 & Mains Bring-up (before powering Mainboard)
+1. Continuity check from IEC C14 PE pin to heatsink, rear metal plate, and chassis ground (`< 0.1 Ω`).
+2. Hi-pot / visual creepage inspection (`>= 6.4 mm` between AC live/neutral and any low-voltage copper).
+3. Power `EPP-400-48` and `IRM-10-12` disconnected from Mainboard through a current-limited bulb/variac or fuse; verify `48.0 V` and `12.0 V` rails.
+
+### Power Stage Bring-up & Calibration
+1. Bring up `5 V` (`TPS54331`), `3.3 V` (`AMS1117`/`LP5907`), and `REF5025` (`2.5000 V ± 1 mV`); flash `STM32G431`.
+2. Test `LM5177` open-loop tracking from `3.5 V` up to `62 V` into a light dummy resistor before enabling `IPP075N15N3G` linear loop.
+3. Verify `CC` mode by shorting output at `0.5 A`, `2 A`, `10 A`; capture transient overshoot on `oscilloscope` (`< 20 mV` spike).
+4. **EEPROM calibration (`5.5-digit multimeter`):** calibrate `DAC_VSET` (0.5 V, 5 V, 30 V, 58 V), `ADC_VSENSE`, `DAC_ISET` (0.1 A, 1 A, 5 A, 10 A across `electronic_load`), and `ADC_ISENSE`; commit struct + CRC32 to `M24C64`.
+5. **USB-C PD 140 W check:** negotiate `5 V`, `9 V`, `20 V`, `PPS`, and `28 V / 5 A` (`140 W`) with a PD analyzer / laptop; verify `350 W` shared thermal/power foldback.
+
+## Resources
+- Datasheets: `datasheets/` (all chosen LCSC parts except `NXB63V470M`)
+- TI LM5177 datasheet & tracking app notes: https://www.ti.com/product/LM5177
+- TI TPS26750 + BQ25756 USB-C EPR reference: https://www.ti.com/product/TPS26750
+- Mean Well EPP-400-48: https://www.meanwell.com/webapp/product/search.aspx?prod=EPP-400
+- Mean Well IRM-10-12: https://www.meanwell.com/webapp/product/search.aspx?prod=IRM-10
+- Repo: https://github.com/stefanVanadium/bench-psu
+
+## KiCad libraries
+- `lib/bench_psu.kicad_sym` + `lib/bench_psu.pretty` + `lib/bench_psu.3dshapes`, registered in `sym-lib-table` / `fp-lib-table`
+- Generated with `easyeda2kicad --full --lcsc_id Cxxxx --output $PWD/lib/bench_psu --project-relative`

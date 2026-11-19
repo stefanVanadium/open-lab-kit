@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "bench_psu")(type "KiCad")(uri "${KIPRJMOD}/lib/bench_psu.pretty")(options "")(descr "Bench Power Supply footprints (from LCSC/EasyEDA)"))
+)
