@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "component_tester")(type "KiCad")(uri "${KIPRJMOD}/lib/component_tester.kicad_sym")(options "")(descr "Component Tester parts (from LCSC/EasyEDA)"))
+)
