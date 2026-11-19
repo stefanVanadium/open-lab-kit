@@ -7,6 +7,11 @@
 
 A **5.5-digit (`200,000` counts) True-RMS benchtop multimeter** built around `AD7175-2`, `ADR4525B`, and `AD8436`, featuring `4-wire` Kelvin resistance, `CAT II 300 V` input protection, and full galvanic isolation — built into the shared bench instrument enclosure family.
 
+<p align="center">
+  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+</p>
+<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm angled desktop shell, 3.5" IPS TFT, CAT II shrouded safety jacks). Not final.</sub></p>
+
 ## Highlights
 
 - **True 5.5-digit precision (`200,000` counts)**: `AD7175-2` (`24-bit` Σ-Δ ADC) + `ADR4525B` (`2 ppm/°C`) + `0.1% 5 ppm/°C` thin-film dividers (`1 µV` on `200 mV`)
