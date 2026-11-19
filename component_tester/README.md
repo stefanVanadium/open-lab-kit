@@ -7,6 +7,11 @@
 
 A true **2D Semiconductor Curve Tracer** (`±24 V / ±600 mA` live $I_C\text{-}V_{CE}$ & $I_D\text{-}V_{DS}$ curve families) with **auto-pinout identification** and a **`100 Hz – 100 kHz` LCR/ESR bridge** — built into the shared bench instrument enclosure family.
 
+<p align="center">
+  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+</p>
+<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm angled desktop shell, 3.5" IPS TFT, 3-pin ZIF socket + banana jacks). Not final.</sub></p>
+
 ## Highlights
 
 - **Real 2D Curve Tracer**: sweeps Collector/Drain (`±24 V`, up to `±600 mA` pulsed) and steps Base/Gate (`±15 V` / `1 µA–20 mA`) to plot full semiconductor curve families on screen
