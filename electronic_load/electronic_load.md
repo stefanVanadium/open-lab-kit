@@ -104,22 +104,44 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 ### Me (iron + flux)
 `STM32G431CBT6` (LQFP-48), `ADS1256IDBR` (SSOP-28), `INA240A1PWR` (TSSOP-8), `OPA2188AIDR` / `REF5025` / `M24C64` / `TPS54331` / `ISO7741DWR` (SOIC), `FH12-40S-0.5SH(55)` (FPC), `IRFP260N` (×3 TO-247), `B0505S-1WR3`, `EC11`, `2×15` header, banana lugs.
 
-## Cost estimate (`2026-11-19`, to re-check when ordering)
+## Cost estimate (`2026-11-25`, full landed Romania budget)
 
-LCSC/JLC board parts per unit (qty 1–9): **~$42**
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
-Prototype batch (5× 4-layer Mainboards, 2 assembled at JLC; 5× 2-layer Front Panel bare):
-| What | ~$ |
-|---|---|
-| 4-layer Mainboard ×5 (2 oz copper) + 2-layer Front Panel ×5 | 35 |
-| PCBA setup + stencil | 10 |
-| extended fees (~6 × $3) | 18 |
-| LCSC parts for 2 boards | 84 |
-| shipping to RO | 16 |
-| VAT 21% | 34 |
-| **total (PCBs + PCBA + LCSC)** | **~197 (~905 lei)** |
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
 
-External per unit: `IRM-20-12` (~$9.5), 3.5" IPS TFT (~$7), heatsink + fan + jacks + IEC C14 (~$20) = **~$36.5 (~168 lei)**.
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 4L, `2 oz` copper) + 5× Front Panel (`168×72 mm`, 2L) | 85 | 415 |
+| Economic PCBA setup + stencil (2 Mainboards; Front Panel hand-soldered) | 10 | 49 |
+| Extended feeder loading (`~6` types × `$3`) | 18 | 88 |
+| LCSC BOM (`~$42`/board + `5%` passives/attrition spares) × `2` boards | 88 | 429 |
+| Shipping JLC/LCSC → Romania (DHL / FedEx Express) | 30 | 146 |
+| Romanian customs duty (~`2.5%` blended TARIC on CIF; >€150 formal clearance) | 6 | 29 |
+| DHL / FedEx RO formal customs brokerage & disbursement (~`140 RON`) | 29 | 142 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 56 | 273 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **322** | **1,571** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| Mean Well `IRM-20-12` (`~$9.5`) + `3.5"` `ST7796S` TFT (`~$7`) + `150 W` CPU heatsink + `80 mm` PWM fan + `4×` banana jacks + IEC C14 (`~$25.5`) (net) | 42 | 205 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
+| Romania VAT (`21%` on external hardware + shipping) | 12 | 59 |
+| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
+| `12 AWG` high-current wiring, M4 ring lugs, `3×` TO-247 `Al2O3`/Sil-Pad thermal insulators + paste, solder/flux (landed) | 18 | 88 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **116** | **566** |
+
+### 3. Total prototype budget scenarios (sponsorship & planning)
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **438** | **400** | **2,137** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. All-in sponsor / worst-case (`+25%`)** | **548** | **501** | **2,674** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **503** | **460** | **2,455** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* `2 oz` 4-layer copper pushes the JLC+LCSC batch over the €150 (~$164) IOSS limit, triggering formal Romanian customs clearance. Splitting bare PCBs and LCSC parts into two ≤€150 orders can avoid DHL brokerage (~$29). Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Design notes
 - **MOSFET gate compensation:** `IRFP260N` has high $C_{iss}$ (`~4 nF`). Add a `100 Ω` gate stopper + local RC integrator (`1 kΩ + 1 nF`) around each `OPA2188` so the three linear loops stay unconditionally stable across inductive battery leads (`oscillation = instant thermal failure`).

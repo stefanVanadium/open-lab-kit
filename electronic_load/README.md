@@ -40,6 +40,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and stabili
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `6` keys |
 | Calibration & PC | `M24C64` EEPROM (`CRC32`), isolated USB-C SCPI (`ISO7741` + `B0505S`) |
 | AC input | `230 V AC` via IEC C14 (`Mean Well IRM-20-12`) |
+| Est. prototype cost | `~$438` (`~€400` / `~2,137 RON`) landed in RO; `~$548` (`~€501`) w/ `25%` re-spin buffer — see [electronic_load.md](electronic_load.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
 
