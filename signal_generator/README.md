@@ -19,6 +19,7 @@ A 2-channel synchronous **Arbitrary Waveform & DDS Signal Generator** (`14-bit /
 - **Full lab output swing**: `THS3091` (`210 MHz`, `±13.5 V` `TPS7A47/33` LDOs) delivers `±10 Vpp` (`±20 Vpp` Hi-Z) + `±10 V` `16-bit` DC offset (`DAC80502`) + `G6K` `0 / -20 dB` attenuator
 - **100 MHz reciprocal frequency counter**: dedicated front BNC + `TLV3501` `4.5 ns` comparator into FPGA
 - **Shared family UI**: `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `8` keys, `M24C64` EEPROM, `ADuM3160` isolated USB-C (`SCPI` + `.arb` upload)
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ADUM3160` + `B0505S`) native USB-C works driverless on Linux, macOS, and Windows (USBTMC + CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
 
 ## How it works
 
@@ -41,6 +42,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Frequency counter | Up to `100 MHz` (`TLV3501` + FPGA reciprocal counter) |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `8` keys |
 | Calibration & AC | `M24C64` EEPROM, `ADuM3160` isolated USB-C, `2× Mean Well IRM-15-15` |
+| Host / PC link | Isolated USB-C (`ADUM3160` + `B0505S`, `2.5 kVrms`), driverless USBTMC + CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
 | Est. prototype cost | `~$685` (`~€626` / `~3,343 RON`) landed in RO; `~$856` (`~€782`) w/ `25%` re-spin buffer — see [signal_generator.md](signal_generator.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout

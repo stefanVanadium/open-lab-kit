@@ -18,6 +18,7 @@ A true **2-channel synchronous Arbitrary Waveform & Function Generator (AWG/DDS)
   - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`), `2-PCB` modular split (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`). All `3× BNCs` mount directly on Mainboard and protrude through front bezel
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `8` tactile keys
 - **Calibration & arbitrary waveform upload:** `M24C64` EEPROM + `ADuM3160` isolated USB-C (`SCPI` + binary `.arb` upload)
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`ADUM3160` + `B0505S`, `2.5 kVrms`) works plug-and-play (USB-C or USB-A cable, no drivers on Linux/macOS/Windows) exposing USBTMC + CDC-ACM (`SCPI` control + live `JSON`/`CSV` data readout) directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 
