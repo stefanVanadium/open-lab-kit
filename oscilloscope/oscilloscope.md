@@ -18,6 +18,7 @@ A serious 2-channel digital storage & mixed-signal bench oscilloscope (`50–100
   - **2-PCB modular split:** `Front Panel` (`168 × 72 mm`) + `Mainboard` (`168 × 125 mm`, 4-layer controlled-impedance RF/LVDS stackup). High-frequency `CH1 / CH2 / EXT TRIG` BNCs solder directly onto the Mainboard and protrude through the front bezel (never routed through the `2×15` header)
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** driven over `8-bit` 8080 parallel FMC/GPIO from `STM32H743` for smooth `60 FPS` waveform rendering + `3× EC11` encoders (`CH1`, `CH2`, `Timebase/Trigger`) + `8` tactile keys
 - **Calibration from day one:** `M24C64` EEPROM storing per-range DC offset, gain, attenuator compensation trim, and `HMCAD1511` interleave calibration
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`ADUM3160` + `B0505S`, `2.5 kVrms`) works plug-and-play (USB-C or USB-A cable, no drivers on Linux/macOS/Windows) exposing USBTMC + CDC-ACM (`SCPI` control + live `JSON`/`CSV` data readout) directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 

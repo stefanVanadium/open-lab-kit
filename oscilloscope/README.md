@@ -20,6 +20,7 @@ A serious 2-channel + 8-channel mixed-signal bench oscilloscope (`500 MSPS/ch` d
 - **Ultra-low-noise analog rails**: `TPS7A4701` / `TPS7A3301` `±5 V` LDOs behind `TPS65131`
 - **Galvanically isolated USB-C (USBTMC)**: `ADuM3160` + `B0505S-1WR3` prevents ground loops to your PC
 - **Shared family UI**: `3.5"` `480×320` IPS TFT (`ST7796S`, `60 FPS` parallel bus), `3× EC11` encoders, `8` tactile keys, `1 kHz` probe comp loop
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ADUM3160` + `B0505S`) native USB-C works driverless on Linux, macOS, and Windows (USBTMC + CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
 
 ## How it works
 
@@ -43,6 +44,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Memory / FPGA / MCU | `32 MB` SDRAM + `LFE5U-25F` (`Yosys/nextpnr`) + `STM32H743VIT6` |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `3× EC11`, `8` keys |
 | Calibration & Isolation | `M24C64` EEPROM, `ADuM3160` isolated USB-C, `Mean Well IRM-30-12` AC-DC |
+| Host / PC link | Isolated USB-C (`ADUM3160` + `B0505S`, `2.5 kVrms`), driverless USBTMC + CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
 | Est. prototype cost | `~$795` (`~€727` / `~3,880 RON`) landed in RO; `~$994` (`~€908`) w/ `25%` re-spin buffer — see [oscilloscope.md](oscilloscope.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
