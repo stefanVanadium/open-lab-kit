@@ -119,12 +119,12 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | `LM317`/`LM337` `±15 V` linear regulators for `ADG1414` rails, test clips, internal wiring, solder/flux (landed) | 15 | 73 |
 | **Subtotal — External, enclosure & consumables (1 unit landed)** | **110** | **537** |
 
-### 3. Total prototype budget scenarios (sponsorship & planning)
+### 3. Total prototype budget scenarios
 
 | Scenario | ~$ | ~€ | ~RON | What it covers |
 |---|---:|---:|---:|---|
 | **A. Realistic v1 prototype (baseline)** | **466** | **426** | **2,274** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
-| **B. All-in sponsor / worst-case (`+25%`)** | **582** | **532** | **2,840** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **B. Worst-case / re-spin budget (`+25%`)** | **582** | **532** | **2,840** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
 | **C. Sheet-metal Al enclosure upgrade** | **531** | **485** | **2,591** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
 
 *Notes:* Includes `±15 V` linear regulator passives noted in Design notes. JLC+LCSC batch exceeds €150 IOSS threshold → formal customs clearance + courier brokerage included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
