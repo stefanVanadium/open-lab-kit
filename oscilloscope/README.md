@@ -43,6 +43,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Memory / FPGA / MCU | `32 MB` SDRAM + `LFE5U-25F` (`Yosys/nextpnr`) + `STM32H743VIT6` |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `3× EC11`, `8` keys |
 | Calibration & Isolation | `M24C64` EEPROM, `ADuM3160` isolated USB-C, `Mean Well IRM-30-12` AC-DC |
+| Est. prototype cost | `~$795` (`~€727` / `~3,880 RON`) landed in RO; `~$994` (`~€908`) w/ `25%` re-spin buffer — see [oscilloscope.md](oscilloscope.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
 

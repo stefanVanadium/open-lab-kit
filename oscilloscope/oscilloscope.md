@@ -119,25 +119,44 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | `FH12-40S-0.5SH(55)` / `TYPE-C-31-M-12` | 0.5 mm FPC / SMD | medium |
 | `KH-BNC50-3511` / `B0505S` / `EC11` / B2B / MSO header | THT | easy |
 
-## Cost estimate (`2026-11-19`, to re-check when ordering)
+## Cost estimate (`2026-11-25`, full landed Romania budget)
 
-LCSC/JLC board parts per unit (qty 1–9): **~$176**
-- AFE + HMCAD1511 + BNCs + relays: `~$96`
-- ECP5 FPGA + SDRAM + H743 + Flash + isolation: `~$53`
-- Power LDOs/bucks + UI + passives: `~$27`
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
-Prototype batch (5× 4-layer Mainboards, 2 assembled with Standard PCBA; 5× 2-layer Front Panel bare):
-| What | ~$ |
-|---|---|
-| 4-layer Mainboard ×5 (controlled impedance) + 2-layer Front Panel ×5 | 40 |
-| Standard PCBA setup + stencil + `0.8 mm` BGA | 27 |
-| extended fees (~12 × $3) | 36 |
-| LCSC parts for 2 boards | 352 |
-| shipping to RO | 20 |
-| VAT 21% | 100 |
-| **total (PCBs + PCBA + LCSC)** | **~575 (~2,645 lei)** |
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
 
-External per unit: `IRM-30-12` (~$13), 3.5" IPS TFT (~$7), 2× 100 MHz probes + IEC C14 + shields (~$20) = **~$40 (~185 lei)**.
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 4L controlled-impedance `0.8 mm` BGA) + 5× Front Panel (`168×72 mm`, 2L) | 48 | 234 |
+| Standard PCBA setup + stencil + `0.8 mm` BGA surcharge (2 Mainboards) | 32 | 156 |
+| Extended feeder loading (`~12` types × `$3`) | 36 | 176 |
+| LCSC BOM (`~$176`/board + `5%` passives/attrition spares) × `2` boards | 370 | 1,806 |
+| Shipping JLC/LCSC → Romania (DHL / FedEx Express) | 35 | 171 |
+| Romanian customs duty (~`2.5%` blended TARIC on CIF; >€150 formal clearance) | 13 | 63 |
+| DHL / FedEx RO formal customs brokerage & disbursement (~`140 RON`) | 29 | 142 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 118 | 576 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **681** | **3,323** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| Mean Well `IRM-30-12` (`~$11`) + `3.5"` `ST7796S` TFT (`~$7`) + `2× 100 MHz` P6100 probes (`~$8`) + IEC C14 + AFE EMI tin shields (`~$16`) (net) | 42 | 205 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
+| Romania VAT (`21%` on external hardware + shipping) | 12 | 59 |
+| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
+| Coax/shielding tape, internal mains wiring, MSO header cable, solder/flux consumables (landed) | 16 | 78 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **114** | **556** |
+
+### 3. Total prototype budget scenarios (sponsorship & planning)
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **795** | **727** | **3,880** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. All-in sponsor / worst-case (`+25%`)** | **994** | **908** | **4,851** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **860** | **786** | **4,197** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* Highest BOM unit cost due to `HMCAD1511`, `LFE5U-25F`, `2× LMH6518`, `2× ADA4817`, and `STM32H743`. Exceeds €150 IOSS threshold → formal Romanian customs clearance + DHL/FedEx brokerage. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Design notes
 - **LVDS length matching:** route all `HMCAD1511` differential pairs (`D[0..7]±`, `LCLK±`, `FCLK±`) as `100 Ω` differential pairs matched within `±2 mm` directly to ECP5 LVDS banks over an unbroken GND plane.
