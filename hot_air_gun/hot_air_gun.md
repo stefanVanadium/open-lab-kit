@@ -86,22 +86,44 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 ### Me (iron + flux)
 `STM32G431CBT6`, `MAX31856MUD+T`, `OPA2188`, `M24C64`, `TPS54331`, `ISO7741DWR`, `MOC3063SR2M`, `FH12-40S`, `H11AA1M`, `BTA24-600B`, `HF115F`, `IRM-20-24`, `B0505S`, `EC11` (×2), `2×15` header.
 
-## Cost estimate (`2026-11-19`, to re-check when ordering)
+## Cost estimate (`2026-11-25`, full landed Romania budget)
 
-LCSC/JLC board parts per unit (qty 1–9): **~$29**
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
-Prototype batch (5× 2-layer Mainboards, 2 assembled at JLC; 5× 2-layer Front Panel bare):
-| What | ~$ |
-|---|---|
-| 2-layer Mainboard ×5 + 2-layer Front Panel ×5 | 18 |
-| PCBA setup + stencil | 10 |
-| extended fees (~4 × $3) | 12 |
-| LCSC parts for 2 boards | 58 |
-| shipping to RO | 15 |
-| VAT 21% | 24 |
-| **total (PCBs + PCBA + LCSC)** | **~137 (~630 lei)** |
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
 
-External per unit: `858D` wand/nozzles/cradle (~$15), 3.5" IPS TFT (~$7), GX16-8/IEC C14 (~$6) = **~$28 (~129 lei)**.
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 2L w/ milled `6.4 mm` isolation slot) + 5× Front Panel (`168×72 mm`, 2L) | 22 | 107 |
+| Economic PCBA setup + stencil (2 Mainboards; Front Panel hand-soldered) | 10 | 49 |
+| Extended feeder loading (`~4` types × `$3`) | 12 | 59 |
+| LCSC BOM (`~$29`/board incl. `IRM-20-24` + `5%` spares) × `2` boards | 62 | 303 |
+| Shipping JLC/LCSC → Romania (Global Standard Direct Line) | 20 | 98 |
+| EU 2026 low-value import fees (`€3` transitional duty + `€2` EU1 fee × ~2 HS categories; IOSS parcel ≤ €150) | 11 | 54 |
+| Courier customs brokerage (`$0` via Global Standard Direct Line + IOSS) | 0 | 0 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 26 | 127 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **163** | **795** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| `858D` `230 V` heater + `24 V` blower handpiece + `4` nozzles + magnetic cradle (`~$19`) + `3.5"` `ST7796S` TFT (`~$7`) + `GX16-8`/`GX20-8` plug + IEC C14 (`5 A` fuse) (`~$8`) (net) | 34 | 166 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 15 | 73 |
+| Romania VAT (`21%` on external hardware + shipping) | 10 | 49 |
+| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + side cradle bracket + FR4 front/rear panels + M3 hardware (landed) | 30 | 146 |
+| High-temp silicone `230 V` wiring, Triac heatsink, `X2` snubber cap, PE earth ring lugs, solder/flux (landed) | 14 | 68 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **103** | **503** |
+
+### 3. Total prototype budget scenarios (sponsorship & planning)
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **266** | **243** | **1,298** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. All-in sponsor / worst-case (`+25%`)** | **332** | **303** | **1,620** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **331** | **302** | **1,615** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* JLC+LCSC goods (`~$106`) stay **under €150 (~$164)** → eligible for **IOSS** (21% VAT at checkout + €3 EU duty + €2 EU1 fee per HS category, avoiding express courier brokerage). Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Design notes
 - **Wand wire check before powering:** cheap `858D` replacement wands often omit or mis-wire the green/yellow PE ground conductor and vary K-type polarity. Always disassemble the handle once to confirm PE continuity to the metal barrel and thermal fuse presence before connecting `230 V AC`.

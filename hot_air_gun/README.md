@@ -39,6 +39,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and safety 
 | Sensing & Control | `MAX31856` K-type, `H11AA1` zero-cross, `BSC070N10NS5` `24 V` fan PWM |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `4` keys |
 | Calibration & PC | `M24C64` EEPROM, isolated USB-C telemetry |
+| Est. prototype cost | `~$266` (`~€243` / `~1,298 RON`) landed in RO; `~$332` (`~€303`) w/ `25%` re-spin buffer — see [hot_air_gun.md](hot_air_gun.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
 
