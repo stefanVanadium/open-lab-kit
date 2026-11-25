@@ -41,6 +41,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Safety & Isolation | `CAT II 300 V`, dual `500 V` HRC fuses, `ISO7741` floating core |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `8` keys |
 | Calibration & AC | `M24C64` EEPROM, isolated USB-C SCPI, `Mean Well IRM-20-12` |
+| Est. prototype cost | `~$538` (`~€492` / `~2,625 RON`) landed in RO; `~$672` (`~€614`) w/ `25%` re-spin buffer — see [multimeter.md](multimeter.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
 
