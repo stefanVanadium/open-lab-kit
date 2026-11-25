@@ -22,6 +22,7 @@ A true **5.5-digit (`200,000` counts) True-RMS benchtop digital multimeter** (`~
   - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`), `2-PCB` modular split (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`). `10 A` current jack routes directly to Mainboard shunt; `4×` shrouded `4 mm` safety banana sockets (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`)
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** displaying large `5.5-digit` primary + secondary readout, fast analog bargraph, and Min/Max/Avg/Histogram + `2× EC11` / `8` keys
 - **Calibration from day one:** `M24C64` EEPROM storing per-range gain, offset, AC flatness, and 4WΩ lead null coefficients
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 

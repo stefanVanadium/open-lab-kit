@@ -19,6 +19,7 @@ A **5.5-digit (`200,000` counts) True-RMS benchtop multimeter** built around `AD
 - **Full bench functions**: `DC/AC V (200 mV–300 V)`, `DC/AC I (4 mA / 400 mA / 10 A)`, `2W & 4W Kelvin Ω`, `Diode`, `Fast Continuity (<1 ms)`, `Capacitance`
 - **CAT II 300 V protection & galvanic isolation**: `10×` series `1 MΩ` HV divider, `MOV` + `GDT` + `PTC`, dual `500 V` HRC ceramic fuses, and `5 mm` isolated barrier (`ISO7741` + `B1212S`)
 - **Shared family UI**: `3.5"` `480×320` IPS TFT (`ST7796S`) with large digits + bargraph + Min/Max/Avg, `2× EC11`, `8` keys, `M24C64` EEPROM, isolated USB-C SCPI
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
 
 ## How it works
 
@@ -41,6 +42,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Safety & Isolation | `CAT II 300 V`, dual `500 V` HRC fuses, `ISO7741` floating core |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `8` keys |
 | Calibration & AC | `M24C64` EEPROM, isolated USB-C SCPI, `Mean Well IRM-20-12` |
+| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
 | Est. prototype cost | `~$538` (`~€492` / `~2,625 RON`) landed in RO; `~$672` (`~€614`) w/ `25%` re-spin buffer — see [multimeter.md](multimeter.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
