@@ -21,6 +21,7 @@ A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` ma
 - **4-wire remote sense** (`+S / -S`) compensating lead drop up to `10 A`
 - **230 V AC mains powered safely**: IEC C14 fused/switched inlet + PE earth + certified `Mean Well EPP-400-48` & `IRM-10-12` modules inside
 - **Shared family UI**: `3.5"` `480×320` IPS TFT (`ST7796S`, non-touch), dual `EC11` rotary encoders, tactile keys, and isolated USB-C SCPI
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
 
 ## How it works
 
@@ -44,6 +45,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and bring-u
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11` encoders, `6` tactile keys |
 | Calibration | `M24C64` I2C EEPROM (`CRC32`), SCPI calibration over isolated USB-C |
 | AC input | `230 V AC` via fused IEC C14 (`Mean Well EPP-400-48` + `IRM-10-12`) |
+| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
 | Est. prototype cost | `~$655` (`~€599` / `~3,196 RON`) landed in RO; `~$819` (`~€748`) w/ `25%` re-spin buffer — see [bench_psu.md](bench_psu.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout

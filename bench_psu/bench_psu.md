@@ -21,6 +21,7 @@ A serious, low-ripple programmable lab bench power supply (`0–60 V / 0–10 A`
   - IEC C14 inlet with `5 A` slow-blow fuse + DPST mains switch + green/yellow PE ring lug bonded to heatsink/chassis
   - `>= 6.4 mm` creepage/clearance between AC mains wiring (`IRM-10-12` primary / `EPP-400-48` AC terminals) and low-voltage secondary circuits
   - Hardware output relay disconnect (`HK4100F` / back-to-back FETs), reverse-polarity clamp diode (`SS510`), over-temperature foldback/cutoff via dual NTCs (`NCP18XH103F03RB`)
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 
