@@ -136,12 +136,12 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | Continuity buzzer, `10 Ω` precision `4 mA` shunt, `±5 V` linear LDOs behind `B1212S`, mains wiring, solder/flux (landed) | 16 | 78 |
 | **Subtotal — External, enclosure & consumables (1 unit landed)** | **119** | **581** |
 
-### 3. Total prototype budget scenarios (sponsorship & planning)
+### 3. Total prototype budget scenarios
 
 | Scenario | ~$ | ~€ | ~RON | What it covers |
 |---|---:|---:|---:|---|
 | **A. Realistic v1 prototype (baseline)** | **538** | **492** | **2,625** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
-| **B. All-in sponsor / worst-case (`+25%`)** | **672** | **614** | **3,279** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **B. Worst-case / re-spin budget (`+25%`)** | **672** | **614** | **3,279** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
 | **C. Sheet-metal Al enclosure upgrade** | **603** | **551** | **2,943** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
 
 *Notes:* Real certified `500 V` ceramic HRC multimeter fuses (`~$7.5` each at TME) are explicitly budgeted rather than cheap glass fuses. JLC+LCSC batch exceeds €150 IOSS limit → formal customs clearance included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
