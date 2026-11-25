@@ -122,12 +122,12 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | Shielded RF inductors for 7th-order `65 MHz` elliptic LPF, internal mains wiring, EMI shielding, solder/flux (landed) | 16 | 78 |
 | **Subtotal — External, enclosure & consumables (1 unit landed)** | **111** | **542** |
 
-### 3. Total prototype budget scenarios (sponsorship & planning)
+### 3. Total prototype budget scenarios
 
 | Scenario | ~$ | ~€ | ~RON | What it covers |
 |---|---:|---:|---:|---|
 | **A. Realistic v1 prototype (baseline)** | **685** | **626** | **3,343** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
-| **B. All-in sponsor / worst-case (`+25%`)** | **856** | **782** | **4,177** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **B. Worst-case / re-spin budget (`+25%`)** | **856** | **782** | **4,177** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
 | **C. Sheet-metal Al enclosure upgrade** | **750** | **685** | **3,660** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
 
 *Notes:* Standard PCBA required for `LFE5U-25F` `0.8 mm` BGA. JLC+LCSC batch (~$399 goods) exceeds €150 IOSS limit → formal Romanian customs clearance + DHL/FedEx brokerage included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
