@@ -112,12 +112,12 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | High-temp fiberglass-insulated `230 V` silicone wire, crimp lugs, Triac heatsink, `X2` snubber cap, PE earth hardware, solder/flux (landed) | 16 | 78 |
 | **Subtotal — External, enclosure & consumables (1 unit landed)** | **133** | **649** |
 
-### 3. Total prototype budget scenarios (sponsorship & planning)
+### 3. Total prototype budget scenarios
 
 | Scenario | ~$ | ~€ | ~RON | What it covers |
 |---|---:|---:|---:|---|
 | **A. Realistic v1 prototype (baseline)** | **283** | **259** | **1,381** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
-| **B. All-in sponsor / worst-case (`+25%`)** | **354** | **324** | **1,728** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **B. Worst-case / re-spin budget (`+25%`)** | **354** | **324** | **1,728** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
 | **C. Sheet-metal Al enclosure upgrade** | **348** | **318** | **1,698** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
 
 *Notes:* JLC+LCSC goods (`~$95`) stay **under €150 (~$164)** → eligible for **IOSS** (21% VAT collected at checkout + €3 EU transitional duty + €2 EU1 fee per HS category, no DHL brokerage). Aluminum plate + thermal baffle priced realistically for safe `230 V` mains operation. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
