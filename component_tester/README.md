@@ -39,6 +39,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Precision | `DAC80502` (16-bit), `ADS1256` (24-bit), `REF5025`, `0.1% TCR5` refs |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `6` keys, 3-pin ZIF + jacks |
 | Calibration & AC | `M24C64` EEPROM, isolated USB-C, `2× Mean Well IRM-15-24` |
+| Est. prototype cost | `~$466` (`~€426` / `~2,274 RON`) landed in RO; `~$582` (`~€532`) w/ `25%` re-spin buffer — see [component_tester.md](component_tester.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
 

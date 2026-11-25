@@ -90,22 +90,44 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 ### Me (iron + flux)
 `STM32G431CBT6`, `ADS1256IDBR`, `TMUX1208PWR`, `OPA4192IDR`, `REF5025`, `M24C64`, `TPS54331`, `ISO7741DWR`, `G6K-2F-Y`, `FH12-40S`, `LM1875T` (TO-220-5), `B0505S`, `B1212S`, `EC11` (×2), `2×15` header.
 
-## Cost estimate (`2026-11-19`, to re-check when ordering)
+## Cost estimate (`2026-11-25`, full landed Romania budget)
 
-LCSC/JLC board parts per unit (qty 1–9): **~$75**
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
-Prototype batch (5× 4-layer Mainboards, 2 assembled at JLC; 5× 2-layer Front Panel bare):
-| What | ~$ |
-|---|---|
-| 4-layer Mainboard ×5 + 2-layer Front Panel ×5 | 35 |
-| PCBA setup + stencil | 10 |
-| extended fees (~7 × $3) | 21 |
-| LCSC parts for 2 boards | 150 |
-| shipping to RO | 16 |
-| VAT 21% | 49 |
-| **total (PCBs + PCBA + LCSC)** | **~281 (~1,290 lei)** |
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
 
-External per unit: `2× IRM-15-24` (~$16), 3.5" IPS TFT (~$7), ZIF/jacks/heatsink/IEC (~$12) = **~$35 (~160 lei)**.
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 4L, `1 oz`) + 5× Front Panel (`168×72 mm`, 2L) | 40 | 195 |
+| Economic PCBA setup + stencil (2 Mainboards; Front Panel hand-soldered) | 10 | 49 |
+| Extended feeder loading (`~7` types × `$3`) | 21 | 102 |
+| LCSC BOM (`~$75`/board + `5%` passives/attrition spares) × `2` boards | 158 | 771 |
+| Shipping JLC/LCSC → Romania (DHL / FedEx Express) | 30 | 146 |
+| Romanian customs duty (~`2.5%` blended TARIC on CIF; >€150 formal clearance) | 6 | 29 |
+| DHL / FedEx RO formal customs brokerage & disbursement (~`140 RON`) | 29 | 142 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 62 | 303 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **356** | **1,737** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| `2×` Mean Well `IRM-15-24` (`~$18`) + `3.5"` `ST7796S` TFT (`~$7`) + 3-pin ZIF socket, `LM1875` TO-220 heatsink, `3×` banana jacks, IEC C14 (`~$14`) (net) | 39 | 190 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
+| Romania VAT (`21%` on external hardware + shipping) | 12 | 59 |
+| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
+| `LM317`/`LM337` `±15 V` linear regulators for `ADG1414` rails, test clips, internal wiring, solder/flux (landed) | 15 | 73 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **110** | **537** |
+
+### 3. Total prototype budget scenarios (sponsorship & planning)
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **466** | **426** | **2,274** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. All-in sponsor / worst-case (`+25%`)** | **582** | **532** | **2,840** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **531** | **485** | **2,591** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* Includes `±15 V` linear regulator passives noted in Design notes. JLC+LCSC batch exceeds €150 IOSS threshold → formal customs clearance + courier brokerage included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Design notes
 - **`ADG1414` voltage ceiling:** power `ADG1414` strictly from `±15 V` (`LM317`/`LM337` or regulated `±15 V` from `±24 V`) and keep `±24 V` Collector/Drain sweep routed ONLY through `G6K-2F-Y` relays and `OPA454`/`LM1875` — never connect `±24 V` directly to `ADG1414` or `TMUX1208`!
