@@ -17,6 +17,7 @@ A true **2D Semiconductor Curve Tracer** (`±24 V / ±600 mA` Drain/Collector sw
   - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`), `2-PCB` modular split (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`)
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `6` tactile keys + front `3-pin ZIF` socket + `3× 4 mm` banana jacks / SMD tweezers port
 - **Calibration & PC export:** `M24C64` EEPROM + `ADS1256` 24-bit readback + isolated USB-C SCPI (`CH343P` + `ISO7741`) to export full CSV curve families to PC
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 

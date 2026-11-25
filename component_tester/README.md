@@ -19,6 +19,7 @@ A true **2D Semiconductor Curve Tracer** (`±24 V / ±600 mA` live $I_C\text{-}V
 - **LCR / ESR Meter (`100 Hz – 100 kHz`)**: `OPA4192` auto-balancing bridge + dual `12-bit` synchronous ADC sampling (`0.1% TCR5` references)
 - **Quiet isolated `±24 V` supply**: `2× Mean Well IRM-15-24` + `OPA454`/`LM1875T` linear sweep stage
 - **Shared family UI**: `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `6` keys, `M24C64` calibration EEPROM, isolated USB-C CSV export
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
 
 ## How it works
 
@@ -39,6 +40,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Precision | `DAC80502` (16-bit), `ADS1256` (24-bit), `REF5025`, `0.1% TCR5` refs |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `6` keys, 3-pin ZIF + jacks |
 | Calibration & AC | `M24C64` EEPROM, isolated USB-C, `2× Mean Well IRM-15-24` |
+| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
 | Est. prototype cost | `~$466` (`~€426` / `~2,274 RON`) landed in RO; `~$582` (`~€532`) w/ `25%` re-spin buffer — see [component_tester.md](component_tester.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
