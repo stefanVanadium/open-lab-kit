@@ -140,25 +140,44 @@ Rule: JLC places only bottom-pad / fine-pitch leadless ICs (`QFN`/`DFN`/`WSON`/`
 
 Order: JLC reflows Mainboard first → solder `STM32G431`, `ADS1220`, `INA240`, `ISO7741`, SOICs, USB-C, THT caps/relays, and `IPP075N15N3G` last on heatsink. Front Panel PCB can be hand-soldered completely (`FH12` FPC, `74HC595D`, tact switches, `EC11`, `2×15` header).
 
-## Cost estimate (`2026-11-19`, to re-check when ordering)
+## Cost estimate (`2026-11-25`, full landed Romania budget)
 
-LCSC/JLC board parts per unit (qty 1–9): **~$82**
-- Power + pre-reg + PD: `~$49`
-- Analog loop + DAC/ADC/Ref: `~$23`
-- MCU, isolation, UI connectors & passives: `~$10`
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
-Prototype batch (5× 4-layer Mainboards, 2 assembled at JLC; Front Panel 2-layer ×5 bare):
-| What | ~$ |
-|---|---|
-| 4-layer Mainboard PCB ×5 (2 oz outer copper) + 2-layer Front Panel ×5 | 38 |
-| PCBA setup + stencil | 10 |
-| extended fees (~13 × $3) | 39 |
-| LCSC parts for 2 boards | 164 |
-| shipping to RO | 18 |
-| VAT 21% | 56 |
-| **total (PCBs + PCBA + LCSC)** | **~325 (~1,495 lei)** |
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
 
-External per unit: `EPP-400-48` (~$60), `IRM-10-12` (~$7.4), 3.5" IPS TFT (~$7), enclosure hardware/jacks/fan/heatsink (~$15) = **~$90 (~415 lei)** per built unit.
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 4L, `2 oz` copper) + 5× Front Panel (`168×72 mm`, 2L) | 85 | 415 |
+| Economic PCBA setup + stencil (2 Mainboards; Front Panel hand-soldered) | 10 | 49 |
+| Extended feeder loading (`~13` types × `$3`) | 39 | 190 |
+| LCSC BOM (`~$82`/board + `5%` passives/attrition spares) × `2` boards | 172 | 839 |
+| Shipping JLC/LCSC → Romania (DHL / FedEx Express) | 32 | 156 |
+| Romanian customs duty (~`2.5%` blended TARIC on CIF; >€150 formal clearance) | 8 | 39 |
+| DHL / FedEx RO formal customs brokerage & disbursement (~`140 RON`) | 29 | 142 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 79 | 386 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **454** | **2,216** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| Mean Well `EPP-400-48` (`~$76`) + `IRM-10-12` (`~$8`) + `3.5"` `ST7796S` TFT (`~$7`) + IEC C14, `4×` banana jacks, `60 mm` PWM fan, TO-220 heatsink (`~$14`) (net) | 105 | 512 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 18 | 88 |
+| Romania VAT (`21%` on external hardware + shipping) | 26 | 127 |
+| Deep `185×210×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 34 | 166 |
+| `12 AWG` silicone power wiring, M4 ring lugs, Al2O3/Sil-Pad insulators, solder/flux consumables (landed) | 18 | 88 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **201** | **981** |
+
+### 3. Total prototype budget scenarios (sponsorship & planning)
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **655** | **599** | **3,196** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. All-in sponsor / worst-case (`+25%`)** | **819** | **748** | **3,997** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **725** | **663** | **3,538** | Scenario A + `~$70` (`~342 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* Mainboard `2 oz` outer copper adds significant JLCPCB surcharge over standard `1 oz`. `EPP-400-48` is priced at real EU distributor net (~€65–75 at Mouser/TME). Order exceeds €150 IOSS threshold → formal Romanian customs clearance applies. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Design notes
 - **`LM5177` `60 V` ceiling check:** `V(VOUT)` recommended max is `60.0 V` (`85 V` abs max, `OVP2` programmable up to `80.5 V`). Verify `V_PRE = 62.0 V` margin at `60.0 V` output during bring-up; clamp linear output max to `58.0–60.0 V` depending on `V_DS` saturation.
