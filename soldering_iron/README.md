@@ -39,6 +39,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Sensing & Protection | `OPA2188` + `ADS1220` (24-bit), `INA240A1` + `LM393` `< 5 µs` OCP, `1 MΩ` ESD ground |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `EC11` encoder, `4` keys |
 | Calibration & PC | `M24C64` EEPROM, isolated USB-C telemetry |
+| Est. prototype cost | `~$326` (`~€298` / `~1,591 RON`) landed in RO; `~$408` (`~€373`) w/ `25%` re-spin buffer — see [soldering_iron.md](soldering_iron.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
 

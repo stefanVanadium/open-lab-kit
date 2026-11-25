@@ -90,22 +90,44 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 ### Me (iron + flux)
 `STM32G431CBT6`, `ADS1220IPWR` (TSSOP-16), `INA240A1PWR` (TSSOP-8), `LM5109BMAX`, `OPA2188`, `REF5025`, `M24C64`, `TPS54331`, `ISO7741DWR`, `FH12-40S`, `TYPE-C-31-M-12`, `B0505S`, `EC11`, `2×15` header.
 
-## Cost estimate (`2026-11-19`, to re-check when ordering)
+## Cost estimate (`2026-11-25`, full landed Romania budget)
 
-LCSC/JLC board parts per unit (qty 1–9): **~$27**
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
-Prototype batch (5× 4-layer Mainboards, 2 assembled at JLC; 5× 2-layer Front Panel bare):
-| What | ~$ |
-|---|---|
-| 4-layer Mainboard ×5 + 2-layer Front Panel ×5 | 35 |
-| PCBA setup + stencil | 10 |
-| extended fees (~6 × $3) | 18 |
-| LCSC parts for 2 boards | 54 |
-| shipping to RO | 15 |
-| VAT 21% | 28 |
-| **total (PCBs + PCBA + LCSC)** | **~160 (~735 lei)** |
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
 
-External per unit: `LRS-150-24` (~$15), C245 handle + tips + stand (~$30), 3.5" IPS TFT (~$7), sockets/IEC (~$6) = **~$58 (~267 lei)**.
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 4L, `1 oz`) + 5× Front Panel (`168×72 mm`, 2L) | 40 | 195 |
+| Economic PCBA setup + stencil (2 Mainboards; Front Panel hand-soldered) | 10 | 49 |
+| Extended feeder loading (`~6` types × `$3`) | 18 | 88 |
+| LCSC BOM (`~$27`/board + `5%` passives/attrition spares) × `2` boards | 58 | 283 |
+| Shipping JLC/LCSC → Romania (Global Standard Direct Line) | 22 | 107 |
+| EU 2026 low-value import fees (`€3` transitional duty + `€2` EU1 fee × ~2 HS categories; IOSS parcel ≤ €150) | 11 | 54 |
+| Courier customs brokerage (`$0` via Global Standard Direct Line + IOSS) | 0 | 0 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 31 | 151 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **190** | **927** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| Mean Well `LRS-150-24` (`~$17`) + JBC `C245` handle + `3` aftermarket cartridges + metal sleep stand (`~$32`; optional genuine JBC tip `+$35`/ea) + `3.5"` `ST7796S` TFT (`~$7`) + `GX16-6`, `3.5 mm` sleep jack, `4 mm` ESD jack, IEC C14 (`~$6`) (net) | 62 | 303 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
+| Romania VAT (`21%` on external hardware + shipping) | 16 | 78 |
+| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
+| Silicone heater cable, brass wool sponge, `1 MΩ / 0.5 W` ESD resistor, PE earth lugs, solder/flux (landed) | 14 | 68 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **136** | **664** |
+
+### 3. Total prototype budget scenarios (sponsorship & planning)
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **326** | **298** | **1,591** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. All-in sponsor / worst-case (`+25%`)** | **408** | **373** | **1,991** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **391** | **357** | **1,908** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* JLC+LCSC goods (`~$126`) stay **under €150 (~$164)** → eligible for **IOSS** (21% VAT at checkout + €3 EU duty + €2 EU1 fee per HS category, avoiding express courier brokerage). Using `T12` handle instead of `C245` saves `~$18`. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Design notes
 - **Bootstrap charge pump on `LM5109BMAX`:** because high-side `BSC070N10NS5` stays ON for `18 ms` out of `20 ms` (`90%` duty), add a tiny `BAV99` / `555` / `STM32` timer charge-pump refresh pulse into `LM5109` `HB-HS` (or clamp max duty at `90%` with `2 ms` off-time guaranteed!) — `2 ms` off-time per `20 ms` frame both refreshes the bootstrap capacitor AND serves as the thermocouple reading window!
