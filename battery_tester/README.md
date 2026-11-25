@@ -40,6 +40,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Precision & BMS | `ADS1256` (24-bit), `REF5025`, `BQ76952` `6S` cell monitor |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `6` keys |
 | Calibration & AC | `M24C64` EEPROM, isolated USB-C SCPI, `Mean Well LRS-150-24` |
+| Est. prototype cost | `~$438` (`~€400` / `~2,137 RON`) landed in RO; `~$548` (`~€501`) w/ `25%` re-spin buffer — see [battery_tester.md](battery_tester.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
 
