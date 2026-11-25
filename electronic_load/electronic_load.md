@@ -17,6 +17,7 @@ A programmable DC electronic load (`0–60 V`, `0–15 A`, `150 W` continuous) w
   - **2-PCB modular split:** `Front Panel` (`168 × 72 mm`) + `Mainboard` (`168 × 125 mm`). `15 A` load paths wire directly from Mainboard copper lugs to front banana jacks
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `6` tactile keys + Load ON/OFF switch
 - **Calibration & PC logging from day one:** `M24C64` EEPROM + `ADS1256` 24-bit readback + isolated USB-C SCPI (`CH343P` + `ISO7741` + `B0505S`)
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 

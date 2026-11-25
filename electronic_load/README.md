@@ -20,6 +20,7 @@ A programmable `0–60 V / 0–15 A / 150 W` DC electronic load with three indep
 - **24-bit precision + 4-wire Kelvin sense**: `ADS1256` + `DAC80502` + `REF5025` + `M24C64` EEPROM calibration
 - **Active reverse-polarity & enable protection**: `4× BSC070N10NS5` back-to-back FETs (sinks down to `< 0.5 V` at `15 A` without diode losses)
 - **Shared family UI**: `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `6` keys, isolated USB-C SCPI (`ISO7741` + `CH343P`)
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
 
 ## How it works
 
@@ -40,6 +41,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and stabili
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `6` keys |
 | Calibration & PC | `M24C64` EEPROM (`CRC32`), isolated USB-C SCPI (`ISO7741` + `B0505S`) |
 | AC input | `230 V AC` via IEC C14 (`Mean Well IRM-20-12`) |
+| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
 | Est. prototype cost | `~$438` (`~€400` / `~2,137 RON`) landed in RO; `~$548` (`~€501`) w/ `25%` re-spin buffer — see [electronic_load.md](electronic_load.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
