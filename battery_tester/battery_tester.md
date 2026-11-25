@@ -129,12 +129,12 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | Silicone battery leads, polypropylene AC-coupling film caps for `1 kHz` EIS, TO-247 thermal pads, solder/flux (landed) | 16 | 78 |
 | **Subtotal — External, enclosure & consumables (1 unit landed)** | **119** | **581** |
 
-### 3. Total prototype budget scenarios (sponsorship & planning)
+### 3. Total prototype budget scenarios
 
 | Scenario | ~$ | ~€ | ~RON | What it covers |
 |---|---:|---:|---:|---|
 | **A. Realistic v1 prototype (baseline)** | **438** | **400** | **2,137** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
-| **B. All-in sponsor / worst-case (`+25%`)** | **548** | **501** | **2,674** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **B. Worst-case / re-spin budget (`+25%`)** | **548** | **501** | **2,674** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
 | **C. Sheet-metal Al enclosure upgrade** | **503** | **460** | **2,455** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
 
 *Notes:* JLC+LCSC order (~$199 goods) exceeds the €150 IOSS threshold → formal Romanian customs clearance budgeted. Ordering LCSC hand-soldered ICs separately could keep each parcel under €150. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
