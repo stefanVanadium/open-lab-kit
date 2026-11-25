@@ -18,6 +18,7 @@ A `550 W` `150 × 150 mm` SMD reflow hot plate with programmable `Sn63 / SAC305 
 - **Hardware-enforced Safety Wave 0**: `300 °C` physical thermal fuse, `HF115F` `16 A` safety contactor driven by independent `LM393` redundant OTP + MCU watchdog charge pump, and PE-bonded plate
 - **Zero-EMI burst-fire PID**: `H11AA1` zero-cross synchronization + Bresenham half-cycle control
 - **Live reflow profile display**: `3.5"` `480×320` IPS TFT (`ST7796S`) plotting target vs real-time curve, `EC11` encoder, isolated USB-C logging
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
 
 ## How it works
 
@@ -37,6 +38,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and safety/
 | Sensing & Safety | `MAX31856` K-type + redundant `LM393` hardware OTP + `16 A` `HF115F` + `300 °C` fuse |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `EC11` encoder, `4` keys |
 | Calibration & PC | `M24C64` EEPROM (PID/profiles), isolated USB-C telemetry |
+| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
 | Est. prototype cost | `~$283` (`~€259` / `~1,381 RON`) landed in RO; `~$354` (`~€324`) w/ `25%` re-spin buffer — see [hot_plate.md](hot_plate.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout

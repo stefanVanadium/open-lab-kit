@@ -15,6 +15,7 @@ A `500–600 W` temperature-controlled SMD reflow hot plate (`0–280 °C`) with
   4. **`>= 6.4 mm` Milled PCB Isolation Slot:** separates `230 V AC` primary (`H11AA1`, `MOC3063`, `BTA24`, `HF115F`, `IRM-10-12`) from low-voltage `3.3 V` logic & UI
 - **2-PCB modular UI (`2026-11-19`):** `Front Panel` (`168 × 72 mm`, angled away from the hot plate behind a thermal baffle) + `Mainboard` (`168 × 125 mm`), shared **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** plotting live `Target vs Measured` reflow curve + `EC11` + `4` tactile keys
 - **Calibration & telemetry:** `M24C64` EEPROM storing PID gains, thermocouple offset, and custom reflow profiles + isolated USB-C (`CH343P` + `ISO7741` + `B0505S`) for live curve logging and PID auto-tune
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 
