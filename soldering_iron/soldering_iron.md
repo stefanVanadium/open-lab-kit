@@ -19,6 +19,7 @@ A `150 W` precision **JBC C245 / Hakko T12 cartridge soldering station** (`150�
   - Stand cradle sleep sense (`TIP_SLEEP` pull-up) drops setpoint to `180 °C` immediately on docking, auto-off after configurable idle timeout
   - Hardware watchdog / `LM393` latch cuts high-side MOSFET if tip > `470 °C` or thermocouple opens (`no runaway heater`)
 - **UI & calibration:** shared **3.5" 480×320 IPS TFT (`ST7796S`)** (large tip temp, live `W` bargraph, `3` preset buttons `300/350/400 °C`), `EC11` encoder, `4` keys, per-cartridge `M24C64` calibration
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 

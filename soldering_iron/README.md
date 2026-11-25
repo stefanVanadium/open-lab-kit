@@ -19,6 +19,7 @@ A `150 W` **JBC C245 / Hakko T12 cartridge soldering station** (`150–450 °C`,
 - **Clean series-TC blanking**: `OPA2188` + `ADS1220` (`24-bit` + CJC) samples tip temperature during the `2 ms` heater-OFF window
 - **Hardware protection**: `INA240A1` + `LM393` `< 5 µs` shorted-tip trip, hot-swap cartridge detection, stand sleep (`180 °C`), and `1 MΩ` ESD-safe PE tip ground
 - **Shared bench UI**: `3.5"` `480×320` IPS TFT (`ST7796S`), `EC11` encoder, `3` quick presets (`300/350/400 °C`), isolated USB-C telemetry
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
 
 ## How it works
 
@@ -39,6 +40,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Sensing & Protection | `OPA2188` + `ADS1220` (24-bit), `INA240A1` + `LM393` `< 5 µs` OCP, `1 MΩ` ESD ground |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `EC11` encoder, `4` keys |
 | Calibration & PC | `M24C64` EEPROM, isolated USB-C telemetry |
+| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
 | Est. prototype cost | `~$326` (`~€298` / `~1,591 RON`) landed in RO; `~$408` (`~€373`) w/ `25%` re-spin buffer — see [soldering_iron.md](soldering_iron.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
