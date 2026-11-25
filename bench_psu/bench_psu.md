@@ -169,12 +169,12 @@ Order: JLC reflows Mainboard first → solder `STM32G431`, `ADS1220`, `INA240`, 
 | `12 AWG` silicone power wiring, M4 ring lugs, Al2O3/Sil-Pad insulators, solder/flux consumables (landed) | 18 | 88 |
 | **Subtotal — External, enclosure & consumables (1 unit landed)** | **201** | **981** |
 
-### 3. Total prototype budget scenarios (sponsorship & planning)
+### 3. Total prototype budget scenarios
 
 | Scenario | ~$ | ~€ | ~RON | What it covers |
 |---|---:|---:|---:|---|
 | **A. Realistic v1 prototype (baseline)** | **655** | **599** | **3,196** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
-| **B. All-in sponsor / worst-case (`+25%`)** | **819** | **748** | **3,997** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **B. Worst-case / re-spin budget (`+25%`)** | **819** | **748** | **3,997** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
 | **C. Sheet-metal Al enclosure upgrade** | **725** | **663** | **3,538** | Scenario A + `~$70` (`~342 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
 
 *Notes:* Mainboard `2 oz` outer copper adds significant JLCPCB surcharge over standard `1 oz`. `EPP-400-48` is priced at real EU distributor net (~€65–75 at Mouser/TME). Order exceeds €150 IOSS threshold → formal Romanian customs clearance applies. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
