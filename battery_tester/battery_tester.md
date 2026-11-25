@@ -17,6 +17,7 @@ A `1S–6S` battery analyzer and cell-sorting instrument combining **4-wire `1 k
   - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`), `2-PCB` modular split (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`)
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `6` tactile keys
 - **Calibration from day one (`PROJECTS.md`):** `M24C64` EEPROM storing voltage, current, per-cell tap, and `1 kHz` AC IR magnitude/phase calibration coefficients + `CRC32`
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 
