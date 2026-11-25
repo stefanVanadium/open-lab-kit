@@ -41,6 +41,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Frequency counter | Up to `100 MHz` (`TLV3501` + FPGA reciprocal counter) |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `8` keys |
 | Calibration & AC | `M24C64` EEPROM, `ADuM3160` isolated USB-C, `2× Mean Well IRM-15-15` |
+| Est. prototype cost | `~$685` (`~€626` / `~3,343 RON`) landed in RO; `~$856` (`~€782`) w/ `25%` re-spin buffer — see [signal_generator.md](signal_generator.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
 

@@ -93,22 +93,44 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 ### Me (iron + flux)
 `STM32H743VIT6TR`, `DAC904E/2K5` (×2 TSSOP-28), `ADUM3160`, `TLV3501`, `REF5025`, `M24C64`, `TPS54331`, `TPS563201` (×3), `LP5907`, `G6K-2F-Y` (×4), `FH12-40S`, `KH-BNC50-3511` (×3), `B0505S`, `B1212S`, `EC11` (×2), `2×15` header.
 
-## Cost estimate (`2026-11-19`, to re-check when ordering)
+## Cost estimate (`2026-11-25`, full landed Romania budget)
 
-LCSC/JLC board parts per unit (qty 1–9): **~$136**
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
-Prototype batch (5× 4-layer Mainboards, 2 assembled with Standard PCBA; 5× 2-layer Front Panel bare):
-| What | ~$ |
-|---|---|
-| 4-layer Mainboard ×5 + 2-layer Front Panel ×5 | 38 |
-| Standard PCBA setup + stencil + BGA | 27 |
-| extended fees (~11 × $3) | 33 |
-| LCSC parts for 2 boards | 272 |
-| shipping to RO | 18 |
-| VAT 21% | 81 |
-| **total (PCBs + PCBA + LCSC)** | **~469 (~2,155 lei)** |
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
 
-External per unit: `2× IRM-15-15` (~$16), 3.5" IPS TFT (~$7), BNC cables/IEC (~$12) = **~$35 (~160 lei)**.
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 4L controlled-impedance `0.8 mm` BGA) + 5× Front Panel (`168×72 mm`, 2L) | 48 | 234 |
+| Standard PCBA setup + stencil + `0.8 mm` BGA surcharge (2 Mainboards) | 32 | 156 |
+| Extended feeder loading (`~11` types × `$3`) | 33 | 161 |
+| LCSC BOM (`~$136`/board + `5%` passives/attrition spares) × `2` boards | 286 | 1,396 |
+| Shipping JLC/LCSC → Romania (DHL / FedEx Express) | 35 | 171 |
+| Romanian customs duty (~`2.5%` blended TARIC on CIF; >€150 formal clearance) | 11 | 54 |
+| DHL / FedEx RO formal customs brokerage & disbursement (~`140 RON`) | 29 | 142 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 100 | 488 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **574** | **2,801** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| `2×` Mean Well `IRM-15-15` (`~$19`) + `3.5"` `ST7796S` TFT (`~$7`) + `2×` `50 Ω` BNC-BNC leads + IEC C14 (`~$13`) (net) | 39 | 190 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
+| Romania VAT (`21%` on external hardware + shipping) | 12 | 59 |
+| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
+| Shielded RF inductors for 7th-order `65 MHz` elliptic LPF, internal mains wiring, EMI shielding, solder/flux (landed) | 16 | 78 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **111** | **542** |
+
+### 3. Total prototype budget scenarios (sponsorship & planning)
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **685** | **626** | **3,343** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. All-in sponsor / worst-case (`+25%`)** | **856** | **782** | **4,177** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **750** | **685** | **3,660** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* Standard PCBA required for `LFE5U-25F` `0.8 mm` BGA. JLC+LCSC batch (~$399 goods) exceeds €150 IOSS limit → formal Romanian customs clearance + DHL/FedEx brokerage included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Design notes
 - **`THS3091` thermal & load short protection:** `THS3091` feeds the BNC through a series `50 Ω` (`2× 100 Ω 1206` in parallel, `0.5 W` total) back-termination resistor, which inherently limits worst-case continuous short-circuit output current safely. Keep generous copper pour on `THS3091`'s SOIC-8-EP thermal pad (`-13.5 V` or GND per datasheet — verify `THS3091DDAR` PowerPAD potential in `datasheets/THS3091DDAR.pdf` before routing!).
