@@ -19,6 +19,7 @@ A closed-loop **Hot Air SMD Rework Station** (`100–500 °C`, `550–700 W`, PW
 - **Gain-scheduled zero-cross PID**: adjusts PID gains automatically with airflow (`1–100%` PWM) for tight `±2 °C` stability
 - **Auto-cooldown**: `100%` fan blast when docked until nozzle drops below `80 °C`
 - **Shared bench UI**: `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11` encoders (`Temp` & `Air`), `3` presets, isolated USB-C telemetry
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
 
 ## How it works
 
@@ -39,6 +40,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and safety 
 | Sensing & Control | `MAX31856` K-type, `H11AA1` zero-cross, `BSC070N10NS5` `24 V` fan PWM |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `4` keys |
 | Calibration & PC | `M24C64` EEPROM, isolated USB-C telemetry |
+| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
 | Est. prototype cost | `~$266` (`~€243` / `~1,298 RON`) landed in RO; `~$332` (`~€303`) w/ `25%` re-spin buffer — see [hot_air_gun.md](hot_air_gun.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout

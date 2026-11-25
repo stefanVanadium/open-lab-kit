@@ -15,6 +15,7 @@ A closed-loop SMD hot air rework station (`100–500 °C`, `550–700 W` `230 V 
   3. **Auto-cooldown on cradle return:** placing wand in holder disables heater immediately and keeps blower at `100%` until `T_NOZZLE < 80 °C`
   4. **PE Earth & Isolation:** wand metal barrel connected via green/yellow PE conductor to IEC C14 earth (`< 0.1 Ω`); `>= 6.4 mm` PCB isolation slot between `230 V` heater triac and `24 V` / `3.3 V` electronics
 - **UI & calibration:** shared **3.5" 480×320 IPS TFT (`ST7796S`)** + `2× EC11` encoders (`Temp` + `Airflow`) + `4` keys + `M24C64` EEPROM + isolated USB-C (`CH343P` + `ISO7741` + `B0505S`)
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
 
 ## Architecture
 
