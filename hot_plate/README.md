@@ -37,6 +37,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and safety/
 | Sensing & Safety | `MAX31856` K-type + redundant `LM393` hardware OTP + `16 A` `HF115F` + `300 °C` fuse |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `EC11` encoder, `4` keys |
 | Calibration & PC | `M24C64` EEPROM (PID/profiles), isolated USB-C telemetry |
+| Est. prototype cost | `~$283` (`~€259` / `~1,381 RON`) landed in RO; `~$354` (`~€324`) w/ `25%` re-spin buffer — see [hot_plate.md](hot_plate.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout
 

@@ -83,22 +83,44 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 ### Me (iron + flux)
 `STM32G431CBT6`, `MAX31856MUD+T` (TSSOP-14), `OPA2188`, `M24C64`, `TPS54331`, `ISO7741DWR`, `MOC3063SR2M` (SOP-6), `FH12-40S`, `H11AA1M`, `BTA24-600B` (TO-220), `HF115F` relay, `IRM-10-12`, `B0505S`, `EC11`, `2×15` header.
 
-## Cost estimate (`2026-11-19`, to re-check when ordering)
+## Cost estimate (`2026-11-25`, full landed Romania budget)
 
-LCSC/JLC board parts per unit (qty 1–9): **~$25**
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
-Prototype batch (5× 2-layer Mainboards, 2 assembled at JLC; 5× 2-layer Front Panel bare):
-| What | ~$ |
-|---|---|
-| 2-layer Mainboard ×5 + 2-layer Front Panel ×5 | 18 |
-| PCBA setup + stencil | 10 |
-| extended fees (~3 × $3) | 9 |
-| LCSC parts for 2 boards | 50 |
-| shipping to RO | 15 |
-| VAT 21% | 21 |
-| **total (PCBs + PCBA + LCSC)** | **~123 (~565 lei)** |
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
 
-External per unit: plate/heater/TC/thermal fuse (~$25), 3.5" IPS TFT (~$7), IEC/fan (~$8) = **~$40 (~185 lei)**.
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 2L w/ milled `6.4 mm` isolation slot) + 5× Front Panel (`168×72 mm`, 2L) | 22 | 107 |
+| Economic PCBA setup + stencil (2 Mainboards; Front Panel hand-soldered) | 10 | 49 |
+| Extended feeder loading (`~3` types × `$3`) | 9 | 44 |
+| LCSC BOM (`~$25`/board incl. `IRM-10-12` + `5%` spares) × `2` boards | 54 | 264 |
+| Shipping JLC/LCSC → Romania (Global Standard Direct Line) | 20 | 98 |
+| EU 2026 low-value import fees (`€3` transitional duty + `€2` EU1 fee × ~2 HS categories; IOSS parcel ≤ €150) | 11 | 54 |
+| Courier customs brokerage (`$0` via Global Standard Direct Line + IOSS) | 0 | 0 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 24 | 117 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **150** | **732** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| `150×150×10 mm` 6061 aluminum plate + `550 W` `230 V` heater pad + `300 °C` thermal fuse + K-TC + secondary RTD/NTC + ceramic standoffs (`~$36`) + `3.5"` `ST7796S` TFT (`~$7`) + IEC C14 (`5 A` fuse) + `12 V` fan (`~$9`) (net) | 52 | 254 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
+| Romania VAT (`21%` on external hardware + shipping) | 14 | 68 |
+| Base `185×215×68 mm` ASA/PETG-CF 3D-printed shell + stainless steel thermal baffle/reflector + FR4 front/rear panels + M3 hardware (landed) | 35 | 171 |
+| High-temp fiberglass-insulated `230 V` silicone wire, crimp lugs, Triac heatsink, `X2` snubber cap, PE earth hardware, solder/flux (landed) | 16 | 78 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **133** | **649** |
+
+### 3. Total prototype budget scenarios (sponsorship & planning)
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **283** | **259** | **1,381** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. All-in sponsor / worst-case (`+25%`)** | **354** | **324** | **1,728** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **348** | **318** | **1,698** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* JLC+LCSC goods (`~$95`) stay **under €150 (~$164)** → eligible for **IOSS** (21% VAT collected at checkout + €3 EU transitional duty + €2 EU1 fee per HS category, no DHL brokerage). Aluminum plate + thermal baffle priced realistically for safe `230 V` mains operation. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Design notes
 - **Creepage & high-current mains traces:** route `230 V AC` heater traces (`~2.5 A` RMS, fused `5 A`) with `>= 3 mm` trace width (or `2 oz` copper + solder-mask opening/busbar wire), `>= 6.4 mm` clearance + milled PCB slot separating Live/Neutral from all `3.3 V`/`12 V` signals.
