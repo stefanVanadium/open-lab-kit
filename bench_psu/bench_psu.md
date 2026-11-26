@@ -180,6 +180,23 @@ Order: JLC reflows Mainboard first → solder `STM32G431`, `ADS1220`, `INA240`, 
 
 *Notes:* Mainboard `2 oz` outer copper adds significant JLCPCB surcharge over standard `1 oz`. `EPP-400-48` is priced at real EU distributor net (~€65–75 at Mouser/TME). Order exceeds €150 IOSS threshold → formal Romanian customs clearance applies. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
+## Wireless, Lab Hub & AI Integration (`2026-11-26`)
+- **Wireless PC connectivity (`Wi-Fi`):** adds a drop-in **`ESP32-C6-MINI-1`** wireless co-processor on the Earth/host side of the `ISO7741DWR` galvanic barrier (or via a dedicated isolated UART/SPI header, `+$3–$5` BOM). Exposes zero-config **mDNS (`bench-psu.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `V/I/W` streaming, and **`HTTP REST`** so any laptop/PC can read and control the supply wirelessly with no USB cable. Wi-Fi radio can be muted from the front panel during ultra-low-noise analog measurements.
+- **Smart Lab Hub (`lab_hub`) integration:** plugs into the unified 10-instrument `lab_hub` over isolated USB-C or Wi-Fi LAN for synchronized multi-instrument benches (e.g., automated `I-V` sweeps coordinated with `electronic_load`, `multimeter`, and `oscilloscope`, with shared timestamps and soft-triggering).
+- **AI integration (`MCP` / automated test):** exposes typed **Model Context Protocol (MCP)** tools (`psu_set_output`, `psu_set_limits`, `psu_read_telemetry`, `psu_run_ramp`, `psu_pd_status`) either directly on the host PC (via USB/Wi-Fi bridge) or centrally through `lab_hub`. An AI agent can bring up a DUT safely (current-limited ramp, anomaly detection, automatic shutdown on over-current, markdown lab report generation). **Hardware safety boundary:** AI commands can never bypass the hardware `OVP`/`OCP`/`OTP` latches or exceed front-panel hard ceiling limits; enabling output above `24 V` or `> 50 W` requires local arming (`Remote Arm` button).
+
+## Overkill Variant (Pro / High-Budget Spec)
+For advanced hobbyists, university R&D labs, or grant-funded showcase builds that want laboratory-grade performance beyond the `~$655` v1 budget:
+
+| Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
+|---|---|---|
+| **Channels & Isolation** | Single `0–60 V / 10 A` (`350 W`) + `140 W` USB-C PD | **Dual independent galvanically isolated** `0–60 V / 10 A` channels (series `120 V` / parallel `20 A` tracking) + `0–6 V / 5 A` ultra-low-noise logic rail + `240 W` USB-C PD 3.1 EPR |
+| **Noise & Ripple** | `< 1 mVrms` (`LM5177` + `2× IPP075N15N3G`) | **`< 100 µVrms`** (`< 1 mVpp`), dual-tracking synchronous pre-regulator (`LTC3895`) + active ripple canceller + `4× IXTK90N25L2` linear-rated MOSFETs |
+| **Set / Readback Accuracy** | `DAC80502` (16-bit) + `ADS1220` + `REF5025` | **`DAC11001A`** (20-bit) + **`ADS1263`** (32-bit) + **`LTZ1000` / `ADR1399`** ovenized reference + **`0.01%` Vishay Foil** (`VHP100`) shunts (`< 5 ppm/°C`) |
+| **Dynamic Response & Sinking** | Passive bleed only | **2-quadrant active sink** (`50 W` down-programmer) for fast falling edges (`< 50 µs` recovery) and battery-simulator mode (`0–5 Ω` programmable series resistance) |
+| **Enclosure & UI** | 3D-printed shell + `3.5"` non-touch TFT | CNC-milled anodized aluminum enclosure, `4.3"` high-contrast IPS + hardware LXI Gigabit Ethernet + PoE/Wi-Fi 6 + rear sense/trigger BNCs |
+| **Est. Landed Prototype Cost** | `~$655` | **`~$1,600–$2,100`** (dual-channel R&D bench class) |
+
 ## Design notes
 - **`LM5177` `60 V` ceiling check:** `V(VOUT)` recommended max is `60.0 V` (`85 V` abs max, `OVP2` programmable up to `80.5 V`). Verify `V_PRE = 62.0 V` margin at `60.0 V` output during bring-up; clamp linear output max to `58.0–60.0 V` depending on `V_DS` saturation.
 - **Kelvin sense everywhere:** route dedicated Kelvin pairs from the two parallel `10 mΩ` shunts directly to `INA240A1` and `ADS1220`; same for `LM5177` and `BQ25756` shunts.

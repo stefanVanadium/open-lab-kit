@@ -123,6 +123,23 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 *Notes:* JLC+LCSC goods (`~$95`) stay **under €150 (~$164)** → eligible for **IOSS** (21% VAT collected at checkout + €3 EU transitional duty + €2 EU1 fee per HS category, no DHL brokerage). Aluminum plate + thermal baffle priced realistically for safe `230 V` mains operation. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
+## Wireless, Lab Hub & AI Integration (`2026-11-26`)
+- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** wireless co-processor on the isolated low-voltage host side of `ISO7741DWR` (`+$3–$5` BOM, well clear of the `>= 6.4 mm` `230 V AC` mains barrier). Exposes **mDNS (`hot-plate.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live reflow temperature/PID curve streaming, and **`HTTP REST`** for uploading custom JEDEC solder-paste profiles wirelessly from any PC.
+- **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN for unified rework-station telemetry, profile library syncing across benches, and automated reflow-run archival (actual vs. target temperature curve per PCB serial).
+- **AI integration (`MCP` / profile optimization):** exposes typed **MCP** tools (`hotplate_read_temp`, `hotplate_list_profiles`, `hotplate_upload_profile`, `hotplate_get_pid_log`, `hotplate_emergency_stop`) via PC bridge or `lab_hub`. An AI assistant can analyze overshoot/soak lag from previous runs, auto-tune PID gains for different PCB thicknesses/copper weights, and verify JEDEC `SAC305` / `SnBi` compliance. **Hardware safety boundary (mandatory for `230 V AC` heater):** AI is **read + profile-upload + emergency-stop only** for heating; starting a reflow cycle **always requires physical confirmation on the front panel** (no unattended remote ignition), and the hardware `LM393` (`> 305 °C`) + watchdog `HF115F` contactor + `300 °C` thermal fuse remain 100% independent of firmware/AI.
+
+## Overkill Variant (Pro / High-Budget Spec)
+For multi-layer high-thermal-mass PCBs, BGA rework, or small-batch assembly beyond the `~$283` v1 budget:
+
+| Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
+|---|---|---|
+| **Heating Plate & Power** | `150 × 150 × 10 mm` 6061 Al, `500–600 W` single zone | **`250 × 200 × 15 mm` CNC copper-core / anodized Al** plate, **`1,500 W` dual-zone** (center + perimeter guard heater for `< ±1 °C` flatness) |
+| **Temperature Sensing** | `1×` K-type TC (`MAX31856`) + secondary OTP sensor | **`4×` independent K-type / PT1000 channels** (2× plate zones + 2× magnetic PCB-surface witness probes) + optional **`MLX90640` thermal camera** overlay |
+| **Active Cooling & Fume** | Passive cooldown | Integrated **forced-air cooldown manifold** (fast JEDEC `-3 °C/s` post-reflow cooling) + interlocked carbon/HEPA fume-extractor relay |
+| **Safety & Switching** | `BTA24-600B` TRIAC + `HF115F` contactor + thermal fuse | **Dual-pole safety contactor** (cuts both Live & Neutral) + solid-state zero-cross SSR (`40 A` crydom-class) + hardware door/hood interlock |
+| **UI & Connectivity** | `3.5"` TFT + isolated USB-C + Wi-Fi | `4.3"` IPS with live thermal-map view + magnetic PCB hold-down rails + LXI Ethernet + Wi-Fi 6 |
+| **Est. Landed Prototype Cost** | `~$283` | **`~$850–$1,250`** (mini industrial preheater / reflow bench class) |
+
 ## Design notes
 - **Creepage & high-current mains traces:** route `230 V AC` heater traces (`~2.5 A` RMS, fused `5 A`) with `>= 3 mm` trace width (or `2 oz` copper + solder-mask opening/busbar wire), `>= 6.4 mm` clearance + milled PCB slot separating Live/Neutral from all `3.3 V`/`12 V` signals.
 - **Zero-cross & RC snubber:** include `100 Ω 1 W` + `100 nF 630 V` X2/film snubber across `BTA24-600B` `MT1–MT2` and keep `BTA24-600B` isolated tab bolted to an internal heatsink.

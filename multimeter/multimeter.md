@@ -147,6 +147,23 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 *Notes:* Real certified `500 V` ceramic HRC multimeter fuses (`~$7.5` each at TME) are explicitly budgeted rather than cheap glass fuses. JLC+LCSC batch exceeds €150 IOSS limit → formal customs clearance included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
+## Wireless, Lab Hub & AI Integration (`2026-11-26`)
+- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** co-processor strictly on the **Earth/host side** (behind both the `>= 5 mm` floating CAT II isolation slot and the `ISO7741DWR` USB barrier, `+$3–$5` BOM). Exposes **mDNS (`multimeter.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `5.5-digit` datalogging, and **`HTTP REST`**. Enables hands-free wireless logging of drift, thermal coefficients, and rail stability with zero ground-loop coupling to the PC. Front-panel RF mute disables Wi-Fi during microvolt-level metrology runs.
+- **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN, acting as the precision reference meter for automated calibration and verification routines across `bench_psu`, `electronic_load`, and `battery_tester`.
+- **AI integration (`MCP` / automated metrology):** exposes typed **MCP** tools (`dmm_set_function`, `dmm_set_range`, `dmm_read_value`, `dmm_start_log`, `dmm_get_stats`, `dmm_zero_rel`) via PC bridge or `lab_hub`. An AI agent can run automated multi-point calibration scripts, compute drift (`ppm/°C`), verify board power rails against a netlist table, and flag out-of-spec voltages automatically.
+
+## Overkill Variant (Pro / High-Budget Spec)
+For precision metrology hobbyists, voltage-reference builders, or calibration benches beyond the `~$538` v1 (`5.5-digit`) budget:
+
+| Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
+|---|---|---|
+| **Resolution & Accuracy** | `5.5-digit` (`200,000` counts, `~0.012%` DCV) | **`7.5-digit` (`20,000,000` counts, `< 0.0015%` / `15 ppm` 1-yr DCV)** |
+| **Voltage Reference** | `ADR4525B` (`2 ppm/°C`) | **`LTZ1000A` / `ADR1000`** ovenized buried-Zener reference (`0.05 ppm/°C`, thermally shielded sub-module on slotted PCB) |
+| **ADC Architecture** | `AD7175-2` (24-bit sigma-delta) | **Custom multi-slope integrating ADC** (FPGA-timed + `LT5400` / Vishay **`VHP100` bulk metal foil** resistor network, `< 0.5 ppm` INL) |
+| **Front-End & Guarding** | `OPA2188` + `ADG1408` + `AD8436` (CAT II `300 V`) | **`LTC2057` / `ADA4522`** bootstrapped JFET input (`> 100 GΩ` up to `10 V`), full **driven guard terminal** + **`1000 V` CAT II / `600 V` CAT III** input protection + `10-ch` rear scanner card option |
+| **Enclosure & Thermal Stability** | 3D-printed shell + `3.5"` TFT | Fanless CNC aluminum shielded chassis with internal isothermal copper shield around reference/ADC + `4.3"` OLED/IPS + LXI Ethernet + Wi-Fi 6 |
+| **Est. Landed Prototype Cost** | `~$538` | **`~$1,600–$2,400`** (Keysight 34470A / Keithley DMM7510 class) |
+
 ## Design notes
 - **Creepage & isolation barrier:** place a continuous `>= 5 mm` milled PCB slot (no copper on any layer!) under `ISO7741DWR` (×2) and `B1212S-2WR2` separating the floating CAT II `300 V` measurement zone from Earth/MCU/display/USB.
 - **Guard ring around `AD7175-2` & `OPA2188`:** clean all solder flux thoroughly around `10 GΩ` input nodes and `ADR4525B` (`ultrasonic / IPA bath`), and surround high-impedance traces with a driven guard ring to eliminate board surface leakage!

@@ -159,6 +159,23 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 *Notes:* Highest BOM unit cost due to `HMCAD1511`, `LFE5U-25F`, `2× LMH6518`, `2× ADA4817`, and `STM32H743`. Exceeds €150 IOSS threshold → formal Romanian customs clearance + DHL/FedEx brokerage. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
+## Wireless, Lab Hub & AI Integration (`2026-11-26`)
+- **Wireless PC connectivity (`Wi-Fi`):** integrates an **`ESP32-S3-MINI-1`** wireless co-processor on the host side of the `ADUM3160` isolation barrier (or over a shielded SPI/SDIO link from `STM32H743`, `+$4–$6` BOM). Exposes **mDNS (`oscilloscope.local`)**, **`SCPI-over-TCP` (`:5025`)**, and binary **`WebSocket`** waveform/FFT streaming (`60 fps` decimated traces or full `32 MB` deep-memory dumps on demand) so any PC/tablet can inspect captures wirelessly without USB cables. Includes a front-panel RF mute switch to keep the `1 mV/div` AFE noise floor clean during sensitive probing.
+- **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C (USBTMC) or Wi-Fi LAN for cross-instrument workflows — e.g., automated Bode plots paired with `signal_generator`, or load-step transient capture triggered by `electronic_load` and `bench_psu`.
+- **AI integration (`MCP` / automated debugging):** exposes typed **MCP** tools (`scope_configure_channel`, `scope_set_trigger`, `scope_capture_waveform`, `scope_measure_stats`, `scope_decode_protocol`, `scope_fft_peaks`) via PC bridge or `lab_hub`. An AI assistant can auto-set timebase/trigger, decode `SPI/I2C/UART/CAN` captures, flag ringing/ground-bounce/EMI spikes, and correlate them directly against schematic nets.
+
+## Overkill Variant (Pro / High-Budget Spec)
+For advanced hobbyists or university RF/high-speed labs willing to scale beyond the `~$795` v1 budget:
+
+| Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
+|---|---|---|
+| **Channels & Bandwidth** | 2 analog ch (`100 MHz` BW) + 8-ch MSO | **4 analog ch (`500 MHz` BW)** with switchable `1 MΩ / 50 Ω` active termination + **16-ch MSO** (`500 MSPS`) |
+| **ADC & Resolution** | `HMCAD1511` (`8-bit`, `1 GSPS` single / `500 MSPS` dual) | **`2× ADC12DJ3200`** or **`TI ADC12J1600`** (**`12-bit` hardware HD**, `2–4 GSPS` interleaved) for true low-noise FFT & power-integrity analysis |
+| **FPGA & Memory** | Lattice ECP5 `LFE5U-25F` + `32 MB` SDRAM | **AMD/Xilinx Zynq UltraScale+ (`ZU3EG`)** or **Kintex-7** + **`2–4 GB` DDR4** (`> 100 Mpts` deep memory, hardware real-time FFT + persistence phosphor grading) |
+| **Front-End & Shielding** | `ADA4817-1` + `LMH6518` on 4L FR4 | Custom **6–8L Rogers/Isola hybrid PCB**, CNC-milled RF shield cans per channel, **10 MHz OCXO** external ref in/out (`BNC`) |
+| **Connectivity & UI** | `3.5"` non-touch TFT + isolated USB-C + Wi-Fi | `7"` `1024×600` capacitive IPS + **10 Gbps USB-C / 1 GbE LXI** + HDMI out + Wi-Fi 6 |
+| **Est. Landed Prototype Cost** | `~$795` | **`~$2,800–$4,200`** (mid-range Keysight/R&S class) |
+
 ## Design notes
 - **LVDS length matching:** route all `HMCAD1511` differential pairs (`D[0..7]±`, `LCLK±`, `FCLK±`) as `100 Ω` differential pairs matched within `±2 mm` directly to ECP5 LVDS banks over an unbroken GND plane.
 - **AFE capacitance & impedance:** remove inner GND/power planes directly under the `1 MΩ` input node, `ADA4817-1` summing junction, and `G6K` relay pads to keep parasitic input capacitance `< 15 pF`.

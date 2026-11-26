@@ -140,6 +140,23 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 *Notes:* JLC+LCSC order (~$199 goods) exceeds the €150 IOSS threshold → formal Romanian customs clearance budgeted. Ordering LCSC hand-soldered ICs separately could keep each parcel under €150. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
+## Wireless, Lab Hub & AI Integration (`2026-11-26`)
+- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** co-processor on the isolated host side of `ISO7741DWR` (`+$3–$5` BOM), exposing **mDNS (`battery-tester.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live per-cell `V / I / T / AC-IR / mAh / Wh` curves, and **`HTTP REST`**. Lets you monitor multi-hour Li-ion charge/discharge cycles wirelessly from another room and get push alerts on thermal or cell-imbalance faults.
+- **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN for automated cell-grading databases (logging cycle life, `1 kHz` AC IR, and capacity fade across batches alongside `bench_psu` and `electronic_load`).
+- **AI integration (`MCP` / cell health analytics):** exposes typed **MCP** tools (`batt_measure_ac_ir`, `batt_start_cycle`, `batt_read_cells`, `batt_get_curve`, `batt_abort`) via PC bridge or `lab_hub`. An AI agent can grade 18650/21700 cells automatically, match packs by capacity + internal resistance, detect aging/dendrite signatures from `dQ/dV` curves, and export pack-matching reports. **Hardware safety boundary:** `BQ76952` hardware OV/UV/OC/OT cell protections and polarity interlocks cannot be bypassed by AI; starting any charge/discharge cycle requires local arming (`Remote Arm`) and verified NTC attachment.
+
+## Overkill Variant (Pro / High-Budget Spec)
+For EV/drone pack builders, battery research labs, or high-precision cell characterization beyond the `~$438` v1 budget:
+
+| Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
+|---|---|---|
+| **Pack Range & Channels** | Single `1S–6S` (`26 V`), `5 A` charge / `10 A` discharge (`100 W`) | **4-channel independent** (`1S–4S` per channel) OR single **`1S–16S` (`72 V`)**, **`20 A` bidirectional** (`600 W`) |
+| **Impedance Measurement** | Fixed `1 kHz` AC IR (`AD9833` + `INA826`, `0.1 mΩ` res) | **Full Electrochemical Impedance Spectroscopy (EIS)** `0.01 Hz – 100 kHz` (Nyquist plots, `10 µΩ` resolution, lock-in `AD5940` / FPGA DDS + 24-bit ADC) |
+| **Energy Recovery** | Dissipative `2× IRFP250N` linear dump (`100 W` heat) | **Regenerative bidirectional DC-DC** (`LTC8705` / `LM5177` + grid/bus tie) returning discharge energy to a `48 V` lab bus instead of wasting heat |
+| **Precision & Thermal** | `ADS1256` + `REF5025` + 1× pack NTC | **`AD7175-2`** + **`ADR4525B`** (`2 ppm/°C`) + **8-ch isolated cell temperature array** + programmable chamber fan/heater control |
+| **Cell Fixture & Connectivity** | Banana + JST-XH balance header | Dedicated **4-wire gold-plated Kelvin 18650/21700/pouch fixture** + barcode/QR cell ID scanner + LXI Ethernet + Wi-Fi 6 |
+| **Est. Landed Prototype Cost** | `~$438` | **`~$1,400–$2,200`** (Neware / Arbin entry-level lab cycler class) |
+
 ## Design notes
 - **AC-coupling film caps for `1 kHz` IR:** use `1 µF – 10 µF` `50 V` polypropylene/X7R (with low DC leakage) on `FORCE+/-` and `SENSE+/-` so connecting a `25.2 V` `6S` pack never feeds DC into `AD9833` or `INA826`, and clamp `INA826` inputs with series resistors + `BAV99` against capacitor charging transients when plugging in a pack!
 - **Reverse cell protection:** verify `BQ76952` `VC` input protection resistors and pre-check polarity via `ADS1256` before closing `TQ2-5V` or enabling `BQ25756`/`IRFP250N`.

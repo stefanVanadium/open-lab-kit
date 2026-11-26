@@ -126,6 +126,23 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 *Notes:* JLC+LCSC goods (`~$106`) stay **under €150 (~$164)** → eligible for **IOSS** (21% VAT at checkout + €3 EU duty + €2 EU1 fee per HS category, avoiding express courier brokerage). Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
+## Wireless, Lab Hub & AI Integration (`2026-11-26`)
+- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** module on the isolated host side of `ISO7741DWR` (`+$3–$5` BOM, outside the `>= 6.4 mm` `230 V AC` zone). Exposes **mDNS (`hot-air-gun.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live nozzle-temperature / airflow-PWM / blower-current telemetry, and **`HTTP REST`** for syncing temperature/airflow presets wirelessly from a PC.
+- **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN, coordinating with `hot_plate` for synchronized bottom-preheat + top-air BGA rework logs and shared preset libraries.
+- **AI integration (`MCP` / rework guidance):** exposes typed **MCP** tools (`hotair_read_telemetry`, `hotair_set_presets`, `hotair_get_usage_log`, `hotair_emergency_stop`) via PC bridge or `lab_hub`. An AI assistant can recommend nozzle temp/airflow presets per package (`QFN`/`BGA`/`0402`), monitor blower-current degradation (early bearing/stall warning), and log rework thermal exposure. **Hardware safety boundary (mandatory for `230 V AC` heater):** AI can **never ignite the heater remotely** — heating requires the wand to be lifted from the magnetic cradle (`REED_SW`) + local front-panel arming; the hardware blower-loss interlock (`< 50 mA`), `> 520 °C` `LM393` OTP latch, watchdog `HF115F` contactor, and handle thermal fuse remain strictly hardware-enforced.
+
+## Overkill Variant (Pro / High-Budget Spec)
+For BGA/QFN rework labs, heavy ground-plane boards, or Quick 861DW / JBC JTSE-class performance beyond the `~$266` v1 budget:
+
+| Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
+|---|---|---|
+| **Heater & Airflow** | `550–700 W` 858D wand (`24 V` DC fan in handle) | **`1,000–1,300 W` ceramic core + brushless diaphragm/turbine pump** in base unit (`120 L/min` high-pressure airflow, whisper-quiet, closed-loop mass-airflow sensor) |
+| **Temperature Control** | Single K-type TC in wand (`±2 °C`) | **Dual-sensor closed loop** (nozzle K-TC + external PCB witness K-TC) with multi-step programmable BGA top-heater profiles |
+| **Ergonomics & Mechanics** | Standard 858D wand + magnetic stand | **Articulated Z-axis rework stand** with quick-change magnetic nozzles (`2–12 mm` + BGA hoods) + integrated vacuum pickup pen |
+| **Safety & Switching** | `BTA24-600B` + `HF115F` + blower-loss HW interlock | **Dual-pole safety contactor** + differential pressure/mass-flow sensor interlock + auto-cooldown backup capacitor/rail |
+| **UI & Connectivity** | `3.5"` TFT + isolated USB-C + Wi-Fi | `4.3"` IPS + foot-pedal trigger input + synced `hot_plate` preheater link + LXI Ethernet + Wi-Fi 6 |
+| **Est. Landed Prototype Cost** | `~$266` | **`~$750–$1,100`** (Quick 861DW / JBC JTSE class) |
+
 ## Design notes
 - **Wand wire check before powering:** cheap `858D` replacement wands often omit or mis-wire the green/yellow PE ground conductor and vary K-type polarity. Always disassemble the handle once to confirm PE continuity to the metal barrel and thermal fuse presence before connecting `230 V AC`.
 - **Test pads:** `24V`, `5V`, `3V3`, `FAN_PWM`, `FAN_CURR`, `REED_SW`, `ZC_PULSE`, `OTP_FAULT`, `WD_HEARTBEAT`, `SWD`.

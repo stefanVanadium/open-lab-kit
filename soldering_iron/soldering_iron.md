@@ -130,6 +130,23 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 *Notes:* JLC+LCSC goods (`~$126`) stay **under €150 (~$164)** → eligible for **IOSS** (21% VAT at checkout + €3 EU duty + €2 EU1 fee per HS category, avoiding express courier brokerage). Using `T12` handle instead of `C245` saves `~$18`. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
+## Wireless, Lab Hub & AI Integration (`2026-11-26`)
+- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** wireless co-processor on the isolated host side of `ISO7741DWR` (`+$3–$5` BOM), exposing **mDNS (`soldering-iron.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live tip-temperature / wattage / PID-duty telemetry, and **`HTTP REST`** for syncing tip calibration tables (`C245`/`C210`/`T12`) and temperature presets wirelessly from a PC.
+- **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN, unifying presets, sleep/standby timeouts, and fume-extractor auto-triggering across the entire rework station (`soldering_iron` + `hot_plate` + `hot_air_gun`).
+- **AI integration (`MCP` / tip diagnostics):** exposes typed **MCP** tools (`iron_read_telemetry`, `iron_list_tips`, `iron_set_presets`, `iron_calibrate_tip`, `iron_standby`) via PC bridge or `lab_hub`. An AI assistant can auto-characterize new cartridges (thermal mass + PID tuning), track tip oxidation/heater resistance drift over time, and suggest optimal temps for lead-free vs. leaded solder on high-copper boards. **Hardware safety boundary:** AI can switch presets or force standby/off, but **cannot remotely wake/heat the iron** without physical handle pickup / front-panel confirmation; the `< 5 µs` `LM393` `14 A` short-circuit trip and `1 MΩ` PE ESD ground remain strictly hardware-enforced.
+
+## Overkill Variant (Pro / High-Budget Spec)
+For micro-soldering (`0201`/BGA), heavy ground-plane rework, or JBC DDE / Metcal-class dual-handpiece benches beyond the `~$326` v1 budget:
+
+| Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
+|---|---|---|
+| **Channels & Handpieces** | Single `150 W` channel (`C245` / `T12`), `24 V` DC or `140 W` PD | **Dual simultaneous independent channels (`300 W` total)**: **`C245` (`150 W`) + `C210` (`40 W` micro) + `C470` (`250 W` heavy) / hot-tweezers (`PA120`/`HT140`)** with auto-cartridge ID |
+| **Power Architecture** | `24 V` DC (`LRS-150-24`) + `140 W` PD 3.1 | **Dual isolated `24 V / 200 W` toroidal / low-leakage medical-grade AC-DC** (`< 10 µA` tip leakage, `< 2 mV` tip-to-PE noise for ultra-sensitive RF/GaAs/MOSFET gates) + **`240 W` USB-C PD 3.1 EPR** portable mode |
+| **Sensing & Recovery** | `OPA2188` + `ADS1220` (`2 ms` blanking window) | **Sub-millisecond blanking + `ADS1256` 24-bit** + automatic cold-junction sensor in handle + per-tip 5-point calibration curves in FRAM (`MB85RC64`) |
+| **Stand & Accessories** | Passive stand + manual tip swap | **Smart metallic cradle** with instant sleep detect, integrated **one-hand cartridge extractor**, tip cleaner, and automatic `24 V` fume-extractor trigger output |
+| **UI & Connectivity** | `3.5"` TFT + isolated USB-C + Wi-Fi | `4.3"` IPS dual-channel graph + LXI Ethernet + Wi-Fi 6 |
+| **Est. Landed Prototype Cost** | `~$326` | **`~$750–$1,100`** (JBC DDE / CD-B dual-station class) |
+
 ## Design notes
 - **Bootstrap charge pump on `LM5109BMAX`:** because high-side `BSC070N10NS5` stays ON for `18 ms` out of `20 ms` (`90%` duty), add a tiny `BAV99` / `555` / `STM32` timer charge-pump refresh pulse into `LM5109` `HB-HS` (or clamp max duty at `90%` with `2 ms` off-time guaranteed!) — `2 ms` off-time per `20 ms` frame both refreshes the bootstrap capacitor AND serves as the thermocouple reading window!
 - **Cartridge short protection (`C245` is only `~2.5 Ω`):** at `28 V` PD, a `2.5 Ω` cartridge draws `11.2 A` peak. Set `LM393` hardware trip at `14 A` (`70 mV` across `5 mΩ` shunt × `20` gain in `INA240A1` = `1.4 V` threshold!) so a shorted tip trips `< 5 µs`, while normal `C245` heating passes smoothly.

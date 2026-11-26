@@ -133,6 +133,23 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 *Notes:* Standard PCBA required for `LFE5U-25F` `0.8 mm` BGA. JLC+LCSC batch (~$399 goods) exceeds €150 IOSS limit → formal Romanian customs clearance + DHL/FedEx brokerage included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
+## Wireless, Lab Hub & AI Integration (`2026-11-26`)
+- **Wireless PC connectivity (`Wi-Fi`):** integrates an **`ESP32-S3-MINI-1`** wireless co-processor on the host side of the `ADUM3160` galvanic barrier (`+$4–$6` BOM), exposing **mDNS (`signal-generator.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`HTTP REST`** for uploading custom arbitrary waveform `.csv`/`.npy` tables over Wi-Fi, and **`WebSocket`** live frequency-counter readout. Includes a front-panel RF mute switch to keep ultra-clean RF/audio phase-noise floors free of 2.4 GHz spurs.
+- **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C (USBTMC) or Wi-Fi LAN for synchronized stimulus-response measurements — e.g., automated Bode/FRA sweeps paired with `oscilloscope` or filter characterization with `multimeter`.
+- **AI integration (`MCP` / automated stimulus):** exposes typed **MCP** tools (`siggen_set_waveform`, `siggen_upload_arb`, `siggen_configure_sweep`, `siggen_set_modulation`, `siggen_read_counter`, `siggen_output_enable`) via PC bridge or `lab_hub`. An AI agent can synthesize custom sensor/fault waveforms (e.g., noisy automotive cranking, CAN glitches, ECG/audio test bursts), upload them directly to the FPGA AWG memory, and run closed-loop Bode/THD sweeps with `oscilloscope`.
+
+## Overkill Variant (Pro / High-Budget Spec)
+For RF engineers, audio THD+N labs, or high-speed digital stimulus benches beyond the `~$685` v1 budget:
+
+| Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
+|---|---|---|
+| **Sample Rate & Resolution** | `2× DAC904E` (`14-bit`, `165 MSPS`), `40 MHz` sine | **`2× AD9172` / `DAC38RF82`** (**`16-bit`, `1.2–2.5 GSPS`**) for `500 MHz` sine / `200 MHz` arbitrary waveforms with `-85 dBc` SFDR |
+| **Clock & Phase Noise** | Local `25 MHz` crystal + FPGA PLL | **`10 MHz` ultra-low-phase-noise OCXO** (`< -160 dBc/Hz` floor) + **`LMX2594`** fractional-N synthesizer + rear `10 MHz` Ref In/Out BNCs |
+| **Output Stage & Attenuation** | `THS3091` (`±10 Vpp` into `50 Ω`), `0/-20 dB` | Stepped **`0` to `-70 dB`** RF relay attenuator (`10 dB` steps) + dedicated ultra-low-distortion audio path (`OPA1612`, `< -115 dBc` THD+N) |
+| **Arbitrary Memory & FPGA** | Lattice ECP5 `LFE5U-25F` | **Zynq-7020 / Kintex-7** + **`1 GB` DDR3** (`> 64 Mpts` deep arbitrary memory + hardware IQ/OFDM/chirp/PRBS modulator) |
+| **Isolation & Interface** | `3.5"` TFT + isolated USB-C + Wi-Fi | Galvanically isolated **per-channel floating outputs**, `5"` IPS + LXI Gigabit Ethernet + Wi-Fi 6 |
+| **Est. Landed Prototype Cost** | `~$685` | **`~$2,200–$3,400`** (Keysight 33622A / Siglent SDG7000A class) |
+
 ## Design notes
 - **`THS3091` thermal & load short protection:** `THS3091` feeds the BNC through a series `50 Ω` (`2× 100 Ω 1206` in parallel, `0.5 W` total) back-termination resistor, which inherently limits worst-case continuous short-circuit output current safely. Keep generous copper pour on `THS3091`'s SOIC-8-EP thermal pad (`-13.5 V` or GND per datasheet — verify `THS3091DDAR` PowerPAD potential in `datasheets/THS3091DDAR.pdf` before routing!).
 - **7th-order elliptic reconstruction filter:** place tightly matched `C0G` capacitors (`1%`–`2%`) and shielded inductors right between `DAC904E` and `THS4551` (`~65 MHz` cutoff for `165 MSPS` clock) to eliminate Nyquist images cleanly.

@@ -144,6 +144,23 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 *Notes:* `2 oz` 4-layer copper pushes the JLC+LCSC batch over the €150 (~$164) IOSS limit, triggering formal Romanian customs clearance. Splitting bare PCBs and LCSC parts into two ≤€150 orders can avoid DHL brokerage (~$29). Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
+## Wireless, Lab Hub & AI Integration (`2026-11-26`)
+- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** module on the isolated host side of `ISO7741DWR` (`+$3–$5` BOM), exposing **mDNS (`electronic-load.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `V/I/W/mAh/Wh` telemetry, and **`HTTP REST`**. Ideal for long multi-hour battery discharge tests or thermal soak runs monitored wirelessly from a laptop.
+- **Smart Lab Hub (`lab_hub`) integration:** joins the 10-instrument `lab_hub` over isolated USB-C or Wi-Fi LAN, enabling closed-loop power-supply characterization (automated load-regulation sweeps with `bench_psu`, transient response capture on `oscilloscope`, and efficiency curves with `multimeter`).
+- **AI integration (`MCP` / automated testing):** exposes typed **MCP** tools (`eload_set_mode`, `eload_set_level`, `eload_configure_pulse`, `eload_start_battery_test`, `eload_read_telemetry`, `eload_abort`) via PC bridge or `lab_hub`. An AI agent can automatically run full PSU load-regulation & transient-response compliance reports and plot efficiency/derating curves. **Hardware safety boundary:** hardware `OVP`/`OCP`/`OPP`/`OTP` latches and heatsink thermal limits cannot be overridden by AI; load enable above `50 W` requires local arming (`Remote Arm`).
+
+## Overkill Variant (Pro / High-Budget Spec)
+For power-electronics labs or high-current battery/inverter testing beyond the `~$438` v1 (`150 W`) budget:
+
+| Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
+|---|---|---|
+| **Power & Range** | `0.5–60 V`, `0–15 A`, `150 W` continuous (`200 W` peak) | **`0.1–150 V`, `0–60 A`, `600 W` continuous** (`1 kW` short pulse) |
+| **Linear MOSFET Bank** | `3× IRFP260N` (`TO-247`) + `3× OPA2188` | **`8× IXTK90N25L2` / `IXTH75N10L2`** (dedicated linear-SOA MOSFETs) with `8×` independent zero-drift loops + **`10 mΩ` Vishay Foil** shunts |
+| **Transient Slew & Modes** | `10 kHz` CC pulse | **`50 kHz` arbitrary list/wave mode** (`> 2.5 A/µs` slew rate), programmable **`R_S` / `C_LOAD`** emulation, hardware OCP/OPP sweep capture |
+| **Thermal Management** | `80 mm` aluminum CPU cooler | **Copper vapor-chamber / liquid-cooled coldplate** or dual heat-pipe `600 W` tunnel heatsink with redundant `120 mm` Noctua PWM fans |
+| **Accuracy & Interface** | `DAC80502` (16-bit) + `ADS1256` (24-bit) | **`DAC11001A`** (20-bit) + **`AD7177-2`** (32-bit) + **`ADR4525B`** + isolated analog `0–10 V` external modulation BNC + LXI Ethernet + Wi-Fi 6 |
+| **Est. Landed Prototype Cost** | `~$438` | **`~$1,200–$1,650`** (Chroma / Rigol DL3031A class) |
+
 ## Design notes
 - **MOSFET gate compensation:** `IRFP260N` has high $C_{iss}$ (`~4 nF`). Add a `100 Ω` gate stopper + local RC integrator (`1 kΩ + 1 nF`) around each `OPA2188` so the three linear loops stay unconditionally stable across inductive battery leads (`oscillation = instant thermal failure`).
 - **Star ground & Kelvin sensing:** keep `3× 50 mΩ` shunts symmetric in copper length to the star negative lug; take differential sense traces directly from each shunt's inner pads.
