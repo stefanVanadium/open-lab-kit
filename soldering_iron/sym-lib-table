@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "soldering_iron")(type "KiCad")(uri "${KIPRJMOD}/lib/soldering_iron.kicad_sym")(options "")(descr "Soldering Iron parts (from LCSC/EasyEDA)"))
+)
