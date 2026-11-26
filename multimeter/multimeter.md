@@ -96,6 +96,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | encoders / keys / display | **EC11E18244AU** (×2), **K2-1102SP** (×8), **FH12-40S**, **2×15** | C202365 / C83916 / C202114 / C5337168 | THT / SMD | >1100 | $6.73 | 1 set | extended |
 
 ### External / Mechanical (non-LCSC)
+
+> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module Mean Well `IRM-20-12` or IEC C14 inlet below; replacement `DIN 41612 M` and `~20 W` reinforced-insulation isolated `48 V → 12 V` DC-DC are *TBD*.
+
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
 | 12 V / 1.8 A AC-DC | **Mean Well IRM-20-12** | TME / DigiKey | ~$9.5 | 1 | Encapsulated mains aux module |
@@ -194,7 +197,7 @@ Next:
 `code.md`
 
 ## Tests
-1. **Safety Wave 0 & Hi-Pot:** verify `> 50 MΩ` insulation resistance across the `5 mm` floating barrier (`Jacks COM ↔ USB GND / Earth PE`) and verify `HRC` fuse continuity + `MOV`/`GDT` clamp breakdown voltage safely via current-limited lab supply.
+1. **Safety Wave 0, Hi-Pot & hot-plug:** verify PE continuity from front panel to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), confirm hot-plug inrush stays below the slot eFuse limit, verify `> 50 MΩ` insulation resistance across the `5 mm` floating barrier (`Jacks COM ↔ backplane GND / Earth PE`), and verify `HRC` fuse continuity + `MOV`/`GDT` clamp breakdown voltage safely via current-limited lab supply.
 2. **Noise-floor & 5.5-digit stability:** short `V/Ω` to `COM`, log `1,000` samples at `10 SPS`, verify peak-to-peak count jitter `<= ±2 counts` (`<= ±2 µV` on `200 mV` range).
 3. **Transfer calibration:** calibrate DC ranges (`0.1 V`, `1.9 V`, `19 V`, `60 V` from `bench_psu` / reference), `4-wire Ω` (`100 Ω`, `10 kΩ`, `100 kΩ` `0.1%`), `AD8436` AC True-RMS (`50 Hz – 20 kHz` from `signal_generator`), and `10 A` shunt; commit to `M24C64`.
 

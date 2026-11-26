@@ -93,6 +93,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | TFT FPC / B2B | **FH12-40S-0.5SH(55)** + **2×15** header | C202114 / C5337168 / C2897416 | SMD / THT | >1100 | $1.61 | 1 | extended |
 
 ### External / Mechanical (non-LCSC)
+
+> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module Mean Well `IRM-20-12` or IEC C14 inlet below; replacement `DIN 41612 M` and `~25 W` isolated `48 V → 12 V` DC-DC are *TBD*.
+
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
 | 12 V / 1.8 A AC-DC | **Mean Well IRM-20-12** | TME / DigiKey | ~$9.5 | 1 | Encapsulated mains aux module |
@@ -191,7 +194,7 @@ Next:
 `code.md`
 
 ## Tests
-1. **Safety Wave 0:** PE continuity `< 0.1 Ω`; `>= 6.4 mm` primary clearance around `IRM-20-12`.
+1. **Safety Wave 0 & hot-plug:** verify PE continuity from front panel to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), verify `> 50 MΩ` isolation between floating load terminals and backplane GND/PE, and confirm hot-plug inrush stays below the slot eFuse limit.
 2. **Loop stability check:** feed `5 V` from `bench_psu` (`1 A` limit), ramp `CC` from `0.05 A` to `1 A`, verify zero oscillation across `IRFP260N` gates with `oscilloscope` (even with `1 m` twisted leads).
 3. **Current sharing balance:** measure voltage across all three `50 mΩ` shunts at `15 A` (`250 mV ± 2 mV` on each = `< 1%` mismatch).
 4. **Thermal soak:** `150 W` (`30 V @ 5 A` and `15 V @ 10 A`) for `30 min` — verify heatsink NTC stays `< 70 °C`.

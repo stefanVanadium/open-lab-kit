@@ -89,6 +89,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | encoders / keys / display | **EC11E18244AU** (×2), **K2-1102SP** (×6), **FH12-40S**, **2×15** | C202365 / C83916 / C202114 / C5337168 | THT / SMD | >1100 | $6.61 | 1 set | extended |
 
 ### External / Mechanical (non-LCSC)
+
+> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module Mean Well `LRS-150-24` or IEC C14 inlet below; replacement `DIN 41612 M` and `~150 W` isolated `48 V → 24 V` DC-DC are *TBD*.
+
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
 | 24 V / 6.5 A AC-DC | **Mean Well LRS-150-24** | TME / DigiKey | ~$15 | 1 | `159 × 97 × 30 mm` |
@@ -186,7 +189,7 @@ Next:
 `code.md`
 
 ## Tests
-1. **Safety Wave 0:** PE continuity `< 0.1 Ω` on `LRS-150-24` chassis; verify `15 A` fuse on `XT60` battery port.
+1. **Safety Wave 0 & hot-plug:** verify PE continuity from front panel to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), confirm hot-plug inrush stays below the slot eFuse limit, and verify the `15 A` fuse on the `XT60` battery port.
 2. **1 kHz AC IR precision check:** measure precision `10 mΩ`, `50 mΩ`, `100 mΩ`, `1 Ω` four-terminal shunts and compare against `YR1035+`; verify `< 0.3 mΩ` repeatability even with `0 V` vs `25.2 V` DC bias superimposed.
 3. **Charge / Discharge calibration:** calibrate `BQ25756` charge current & `IRFP250N` discharge current against `5.5-digit multimeter`; test full automatic cycle on an `EVE ICR18650/26V` cell from `powerbank/`.
 

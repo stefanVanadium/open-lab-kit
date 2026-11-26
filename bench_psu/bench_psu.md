@@ -114,6 +114,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9). Extended parts incur ~$3
 | B2B header + socket | **2.54-2*15P** + **PM254-2-15-Z-8.5** | C5337168 / C2897416 | THT 2.54 mm | >1100 | $0.92/pair | 1 | extended |
 
 ### External / Mechanical (non-LCSC)
+
+> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module Mean Well AC-DC supplies or IEC C14 inlet below; replacement `DIN 41612 M`, `~400 W` isolated `48 V → 48 V` brick, and `12 V` aux DC-DC are *TBD*.
+
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
 | 48 V / 403 W AC-DC | **Mean Well EPP-400-48** | TME / DigiKey | ~$60 | 1 | `127 × 76.2 × 35 mm`, needs airflow |
@@ -231,7 +234,7 @@ Next:
 ## Tests
 
 ### Safety Wave 0 & Mains Bring-up (before powering Mainboard)
-1. Continuity check from IEC C14 PE pin to heatsink, rear metal plate, and chassis ground (`< 0.1 Ω`).
+1. **Frame PE & hot-plug check:** verify PE continuity from the anodized front panel / chassis rails to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), verify slot ID `M24C64` reads on `+5 V_SB`, and confirm live hot-plug inrush stays below the backplane slot eFuse trip limit.
 2. Hi-pot / visual creepage inspection (`>= 6.4 mm` between AC live/neutral and any low-voltage copper).
 3. Power `EPP-400-48` and `IRM-10-12` disconnected from Mainboard through a current-limited bulb/variac or fuse; verify `48.0 V` and `12.0 V` rails.
 

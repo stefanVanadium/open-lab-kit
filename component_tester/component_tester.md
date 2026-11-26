@@ -78,6 +78,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | encoders / keys / display | **EC11E18244AU** (×2), **K2-1102SP** (×6), **FH12-40S**, **2×15** | C202365 / C83916 / C202114 / C5337168 | THT / SMD | >1100 | $6.61 | 1 set | extended |
 
 ### External / Mechanical (non-LCSC)
+
+> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module `2× Mean Well IRM-15-24` or IEC C14 inlet below; replacement `DIN 41612 M` and `~30 W` isolated `48 V → ±24 V` DC-DC are *TBD*.
+
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
 | ±24 V quiet supplies | **Mean Well IRM-15-24** | TME / DigiKey | ~$8 | 2 | Stacked as `+24 V` & `-24 V` |
@@ -175,7 +178,7 @@ Next:
 `code.md`
 
 ## Tests
-1. **Safety Wave 0:** PE continuity `< 0.1 Ω`; `>= 6.4 mm` clearance around `2× IRM-15-24`.
+1. **Safety Wave 0 & hot-plug:** verify PE continuity from front panel to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), verify isolation between floating DUT terminals and backplane GND/PE, and confirm hot-plug inrush stays below the slot eFuse limit.
 2. **2D Curve Tracer verification:** trace `2N2222A` (NPN), `2N2907A` (PNP), `2N7000` (NMOS), and `5.1 V` Zener; verify pinout auto-detection across all `6` terminal permutations and compare $h_{FE}$ / $V_{GS(th)}$ against datasheet curves.
 3. **LCR verification:** calibrate open/short/load (`100 Ω` `0.1%`, `10 nF` C0G, `100 µH`) and verify `< 0.5%` accuracy from `100 Hz` to `100 kHz`.
 

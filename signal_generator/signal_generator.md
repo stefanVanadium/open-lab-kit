@@ -83,6 +83,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | encoders / keys / display | **EC11E18244AU** (×2), **K2-1102SP** (×8), **FH12-40S**, **2×15** | C202365 / C83916 / C202114 / C5337168 | THT / SMD | >1100 | $6.73 | 1 set | extended |
 
 ### External / Mechanical (non-LCSC)
+
+> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module `2× Mean Well IRM-15-15` or IEC C14 inlet below; replacement `DIN 41612 M` and non-isolated `48 V → ±15 V` DC-DC are *TBD*.
+
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
 | ±15 V quiet supplies | **Mean Well IRM-15-15** | TME / DigiKey | ~$8 | 2 | Stacked as `+15 V` & `-15 V` |
@@ -180,7 +183,7 @@ Next:
 `code.md`
 
 ## Tests
-1. **Safety Wave 0:** PE continuity `< 0.1 Ω`; `>= 6.4 mm` clearance around `2× IRM-15-15`.
+1. **Safety Wave 0 & hot-plug:** verify PE continuity from front panel and BNC shells to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), verify slot ID `M24C64` reads on `+5 V_SB`, and confirm hot-plug inrush stays below the slot eFuse limit.
 2. **Amplitude, flatness & SFDR (`oscilloscope`):** sweep `1 kHz` to `40 MHz` into a `50 Ω` termination; verify `0 dB` and `-20 dB` attenuators, `±10 V` offset range, and THD `< -55 dBc` at `1 MHz`.
 3. **Frequency counter check:** verify `TLV3501` trigger threshold and reciprocal counter accuracy against a `10 MHz` / `100 MHz` reference oscillator; store clock ppm trim & per-channel gain/offset into `M24C64`.
 

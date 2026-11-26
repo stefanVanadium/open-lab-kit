@@ -101,6 +101,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | B2B header + socket | **2.54-2*15P** + **PM254-2-15-Z-8.5** | C5337168 / C2897416 | THT 2.54 mm | >1100 | $0.92/pair | 1 | extended |
 
 ### External / Mechanical (non-LCSC)
+
+> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module Mean Well `IRM-30-12` or IEC C14 inlet below; replacement `DIN 41612 M` and non-isolated `48 V → 12 V` buck are *TBD*.
+
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
 | 12 V / 2.5 A AC-DC | **Mean Well IRM-30-12** | TME / DigiKey | ~$13 | 1 | Encapsulated 30 W mains module |
@@ -210,7 +213,7 @@ Next:
 ## Tests
 
 ### Safety Wave 0 & Power Sequencing
-1. Verify IEC C14 PE continuity (`< 0.1 Ω`) and `>= 6.4 mm` primary-to-secondary clearance around `IRM-30-12`.
+1. **Frame PE & hot-plug check:** verify PE continuity from the anodized front panel and BNC shells to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), verify slot ID `M24C64` reads on `+5 V_SB`, and confirm hot-plug inrush stays below the backplane slot eFuse trip limit.
 2. Verify all power rails unloaded before inserting/flashing FPGA & H7: `+3V3_D`, `+1V8_ADC`, `+1V1_FPGA`, `+5V_A (±0.05 V)`, `-5V_A (±0.05 V)`.
 3. Verify galvanic isolation across `ADuM3160` (`> 10 MΩ` DC between BNC shell / AGND and USB-C VBUS/GND).
 
