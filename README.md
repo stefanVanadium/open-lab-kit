@@ -4,7 +4,7 @@
 ![Status](https://img.shields.io/badge/status-pre--schematic-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A complete, open-source electronics lab: seven bench instruments in one shared enclosure family and three soldering / rework tools on one shared heater controller. Every design file (KiCad schematics and PCBs, BOMs with live JLCPCB/LCSC prices, enclosure models, firmware notes) is in this repository under the MIT license.
+A complete, open-source electronics lab: seven bench instruments as plug-in modules in one 19" 3U desktop mainframe, and three soldering / rework tools on one shared heater controller in a separate rework dock. Every design file (KiCad schematics and PCBs, BOMs with live JLCPCB/LCSC prices, enclosure models, firmware notes) is in this repository under the MIT license.
 
 The goal is a lab starter pack that a university, a high school or a hobbyist can build for a fraction of the price of commercial equipment, and then control from a PC, wirelessly, or through an AI assistant.
 
@@ -22,15 +22,16 @@ The goal is a lab starter pack that a university, a high school or a hobbyist ca
 | [`hot_plate/`](hot_plate/) | Reflow Hot Plate | Soldering & rework |
 | [`hot_air_gun/`](hot_air_gun/) | Hot Air Rework Station | Soldering & rework |
 | [`soldering_iron/`](soldering_iron/) | Soldering Iron | Soldering & rework |
-| `lab_hub/` | Smart Lab Instrument Hub | planned |
+| `lab_hub/` | Lab hub (frame controller module) | planned |
 
 Each folder is a self-contained KiCad project. Its `<name>.md` is the source of truth: requirements, architecture, BOM, cost estimate, design notes and tests.
 
 ## Shared across the kit
 
+- **Open Lab Frame**: one desktop mainframe (two 3U Eurocard rows, 168 HP) with a 48 V DC backplane. One wall plug, one E-stop, modules plug in and run. The contract is in [FRAME.md](FRAME.md).
 - **Wired host link**: galvanically isolated USB-C on every instrument (CDC-ACM, SCPI + CSV/JSON streaming, driverless on Linux, macOS and Windows).
 - **Wireless link** (planned): an ESP32 Wi-Fi module per instrument, so a PC can read and control it without a cable.
-- **Lab hub** (planned): one box that connects all ten tools and exposes them to the network.
+- **Lab hub** (planned): the frame's controller module; it connects every slot and exposes the instruments to the network.
 - **AI integration** (planned): an AI assistant that reads and drives the instruments through the hub or the PC.
 - **Overkill variant** (planned): each project documents a higher-end version for builders with a bigger budget.
 
