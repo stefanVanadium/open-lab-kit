@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "signal_generator")(type "KiCad")(uri "${KIPRJMOD}/lib/signal_generator.kicad_sym")(options "")(descr "DDS Signal Generator parts (from LCSC/EasyEDA)"))
+)

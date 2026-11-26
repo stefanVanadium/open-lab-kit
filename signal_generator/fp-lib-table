@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "signal_generator")(type "KiCad")(uri "${KIPRJMOD}/lib/signal_generator.pretty")(options "")(descr "DDS Signal Generator footprints (from LCSC/EasyEDA)"))
+)
