@@ -1,0 +1,188 @@
+# Multimeter
+
+Author: Stefan Jipa
+
+## Goal
+A true **5.5-digit (`200,000` counts) True-RMS benchtop digital multimeter** (`~0.012%` DC accuracy target, `1 µV` resolution on `200 mV`, `4-wire` Kelvin Ohms, CAT II `300 V` input protection, and full galvanic isolation), built into the shared bench instrument enclosure family.
+
+## Requirements
+- **Resolution & accuracy (`2026-11-19`):** **5.5 digits** (`200,000` counts) around `AD7175-2` (`24-bit` Σ-Δ ADC, `24` noise-free bits at `5–20 SPS`) + `ADR4525B` (`2.5000 V`, `2 ppm/°C` reference) + `0.1%` `5 ppm/°C` thin-film divider networks
+- **Measurement functions:**
+  - **DC Volts:** `200 mV` (`1 µV` res) / `2 V` / `20 V` (`100 µV` res) / `300 V` (`> 10 GΩ` input Z on `<= 20 V`, `10 MΩ` on `300 V`)
+  - **AC Volts (True-RMS):** dedicated monolithic **`AD8436`** True-RMS-to-DC converter (`AC` or `AC+DC`, up to `100 kHz`, crest factor `<= 10`)
+  - **DC / AC Current:** `4 mA` / `400 mA` (protected by `500 mA / 500 V` HRC fuse) & `10 A` (`10 A / 500 V` HRC fuse)
+  - **Resistance (2-wire & 4-wire Kelvin):** `200 Ω` (`1 mΩ` res) up to `100 MΩ`
+  - **Diode (`3 V` compliance), Fast Continuity (`< 1 ms` hardware latch + buzzer), Capacitance**
+- **Galvanic isolation & CAT II `300 V` safety (Safety Wave 0, `2026-11-19`):**
+  - Floating analog measurement core completely isolated across a `>= 5 mm` PCB slot via `2× ISO7741DWR` + `B1212S-2WR2` from the display/Earth MCU (`STM32G431`)
+  - `CAT II 300 V` front-end clamping (`MOV-14D471K`, `B3D090L-C` GDT, `PTC`, back-to-back clamp network, `2× 5×20 mm` ceramic HRC fuses in `BLX-A-B` clips)
+  - Separate isolated USB-C (`ISO7741` + `B0505S`) for safe PC logging / SCPI
+- **Mains powered (`230 V AC`):** rear IEC C14 fused/switched inlet + PE earth → internal **Mean Well IRM-20-12** (`12 V / 1.8 A`) (`2026-11-19`)
+- **Shared bench instrument enclosure family (`2026-11-19`):**
+  - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`), `2-PCB` modular split (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`). `10 A` current jack routes directly to Mainboard shunt; `4×` shrouded `4 mm` safety banana sockets (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`)
+  - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** displaying large `5.5-digit` primary + secondary readout, fast analog bargraph, and Min/Max/Avg/Histogram + `2× EC11` / `8` keys
+- **Calibration from day one:** `M24C64` EEPROM storing per-range gain, offset, AC flatness, and 4WΩ lead null coefficients
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
+
+## Architecture
+
+```
+Front Shrouded Jacks (V/Ω, COM, mA/SENSE, 10A)
+  ├── HRC Fuses (500mA, 10A) + MOV + GDT + PTC Clamp
+  ├── 10 MΩ Divider (10x 1MΩ 1206 0.1%) + TQ2-5V Relays + ADG1408 MUX
+  ├── Shunts: 10 mΩ (10A) / 100 mΩ (400mA) / 10 Ω (4mA)
+  ├── OPA2188 (>10 GΩ Input Buffer & 4WΩ Current Source)
+  └── AD8436 (Monolithic True-RMS-to-DC, AC/AC+DC)
+        └──► AD7175-2 (24-bit ADC) ◄── ADR4525B (2.5V, 2ppm/°C)
+               ▲ (Floating Measurement Core — ±5 V linear from B1212S-2WR2)
+═══════════════╪══════ 5 mm PCB Isolation Slot ═══════════════════════════════
+               ▼ (2x ISO7741DWR SPI Isolation)
+230 V AC ─► Mean Well IRM-20-12 (12 V) ─► TPS54331 (5 V) ─► STM32G431CBT6
+                                                              ├── I2C ─► M24C64 (Cal EEPROM)
+                                                              ├── 2x15 ─► ST7796S 3.5" + EC11 + 8 keys + Buzzer
+                                                              └── ISO7741 + B0505S ─► CH343P ─► USB-C
+```
+
+- **Why `AD7175-2` + `ADR4525B` (`5.5` digits) instead of `ADS1115` or `4.5-digit` DMM chipset:** `AD7175-2` reaches `24` noise-free bits at `5–20 SPS` (`~20` bits even at `2.5 kSPS`) and integrates programmable input buffers + `50/60 Hz` simultaneous line-cycle rejection. Paired with `ADR4525B` (`2 ppm/°C`), it achieves real `200,000`-count (`0.012%` class) stability so you can use `multimeter/` to calibrate `bench_psu/` and `electronic_load/`!
+- **Why `AD8436` dedicated True-RMS IC:** calculating RMS digitally across wide bandwidths (`50 Hz – 100 kHz`) requires fast sampling and careful anti-aliasing. `AD8436` computes true RMS in analog up to `1 MHz` `-3 dB` (`1%` accuracy to `65 kHz`, crest factor up to `10`), feeding a clean DC voltage straight into `AD7175-2` (`±5 V` linear rails).
+- **Why `2× ISO7741DWR` + floating front-end:** keeps the entire measurement section floating (`±300 V` CAT II common-mode vs Earth and PC USB) without running high-voltage common-mode wires through the front panel buttons or `3.5"` TFT!
+- **Why `10× RT1206BRD071ML` (`1 MΩ 0.1%`) in series:** a single `1206` resistor is only rated to `200 V` working voltage; `10` in series shares `300 V RMS` (`425 Vpk`) across `10` elements (`< 43 V` per resistor), avoiding voltage-coefficient drift and breakdown!
+
+## Enclosure & Mechanical
+- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` shared angled desktop shell.
+- **Front Panel (`168 × 72 mm`):** `3.5"` `480×320` IPS TFT left, `2× EC11` (`Range/Rel` + `Menu/Trig`) + `8` keys (`VDC`, `VAC`, `IDC/IAC`, `OHM/4W`, `DIODE/CONT`, `CAP`, `HOLD`, `REL/NULL`) right, plus bottom cutout for `4×` shrouded `4 mm` safety banana jacks (`19.05 mm` pitch) directly on the Mainboard's floating zone!
+
+## Components (BOM v1)
+
+JLC prices / stock checked on `2026-11-19` (qty 1–9).
+
+### Isolated 5.5-Digit Measurement Core
+| What | Part | LCSC | Package | Stock | Price | Qty | Type |
+|---|---|---|---|---|---|---|---|
+| 24-bit Σ-Δ ADC | **AD7175-2BRUZ** | C68280 | TSSOP-24 | 229 | $25.14 | 1 | extended |
+| 2.5 V 2 ppm/°C ref | **ADR4525BRZ** | C395112 | SOIC-8 | 454 | $8.53 | 1 | extended |
+| True-RMS-to-DC IC | **AD8436JCPZ-R7** | C114208 | LFCSP-20 (4×4) | 719 | $10.55 | 1 | extended |
+| zero-drift input/src | **OPA2188AIDR** | C17271 | SOIC-8 | 39831 | $0.96 | 2 | extended |
+| 8:1 low-Ron MUX | **ADG1408YRUZ-REEL** | C654800 | TSSOP-16 | 213 | $8.27 | 2 | extended |
+| range/function relays | **TQ2-5V** | C46047 | DIP | 25565 | $1.20 | 3 | extended |
+| 10 MΩ HV divider | **RT1206BRD071ML** (1 MΩ, 0.1%) | C309662 | 1206 | 49011 | $0.10 | 10 | extended |
+| 5 ppm/°C 0.1% divider | **HoAR0805-10KR-0.1%-TCR5** | C2912582 | 0805 | 17641 | $0.71 | 6 | extended |
+| 25 ppm/°C 0.1% net | **HoAR0603-100KR-0.1%-TCR25** | C2912578 | 0603 | 3055 | $0.07 | 4 | extended |
+| 10 A shunt (`10 mΩ`) | **WSL2512R0100FEA** | C844901 | 2512 | 12818 | $0.36 | 1 | extended |
+| 400 mA shunt (`100 mΩ`) | **WSL2512R1000FEA** | C844904 | 2512 | 1494 | $0.36 | 1 | extended |
+
+### CAT II Protection & Galvanic Isolation
+| What | Part | LCSC | Package | Stock | Price | Qty | Type |
+|---|---|---|---|---|---|---|---|
+| CAT II MOV clamp | **MOV-14D471K** | C1527439 | THT | 3356 | $0.43 | 2 | extended |
+| 90 V surge GDT | **B3D090L-C** | C511253 | SMD 7.6×5 | 21193 | $0.69 | 2 | extended |
+| input clamp PTC | **SMD1812P110TF** | C3102 | 1812 | 1473 | $0.07 | 2 | extended |
+| 5×20 mm fuse clips | **BLX-A-B** | C41371862 | THT | 8810 | $0.17 | 2 | extended |
+| SPI & USB isolators | **ISO7741DWR** | C571196 | SOIC-16-300 | 11808 | $1.53 | 3 | extended |
+| floating ±12 V DC-DC | **B1212S-2WR2** | C2992388 | SIP | 568 | $2.18 | 1 | extended |
+| USB iso 5 V DC-DC | **B0505S-1WR3** | C497204 | SIP | 34 | $1.02 | 1 | extended |
+
+### MCU, Power & UI
+| What | Part | LCSC | Package | Stock | Price | Qty | Type |
+|---|---|---|---|---|---|---|---|
+| MCU | **STM32G431CBT6** | C529355 | LQFP-48 | 5152 | $4.77 | 1 | extended |
+| 25 MHz crystal | **XXCEELNANF-25MHZ** | C117869 | SMD3225-4P | 4002 | $0.15 | 1 | extended |
+| cal EEPROM | **M24C64-RMN6TP** | C79988 | SOIC-8 | 92991 | $0.17 | 1 | extended |
+| USB-UART / port / ESD | **CH343P** + **TYPE-C-31-M-12** + **USBLC6** | C2846043 / C165948 / C7519 | TQFN / SMD / SOT23 | >14k | $1.35 | 1 | extended |
+| 12→5 V & 3.3 V LDOs | **TPS54331DR**, **AMS1117-3.3**, **LP5907MFX-3.3** | C9865 / C6186 / C5370990 | SOIC / SOT223 / SOT23 | >176k | $0.59 | 3 | basic + ext |
+| IO / glue / NTC | **74HC595D**, **SS14/B5819W/BAV99**, **NCP18XH103** | C5947 / C2480 / C8598 / C2500 / C13564 | SO-16 / SMA / 0603 | >255k | ~$0.30 | 9 | basic + ext |
+| encoders / keys / display | **EC11E18244AU** (×2), **K2-1102SP** (×8), **FH12-40S**, **2×15** | C202365 / C83916 / C202114 / C5337168 | THT / SMD | >1100 | $6.73 | 1 set | extended |
+
+### External / Mechanical (non-LCSC)
+| What | Part | Source | Price | Qty | Notes |
+|---|---|---|---|---|---|
+| 12 V / 1.8 A AC-DC | **Mean Well IRM-20-12** | TME / DigiKey | ~$9.5 | 1 | Encapsulated mains aux module |
+| shared display | **3.5" 480×320 IPS TFT (`ST7796S`)** | AliExpress | ~$7 | 1 | Non-touch |
+| safety hardware | 4× shrouded 4 mm jacks, `500 mA/500 V` & `10 A/500 V` ceramic HRC fuses, IEC C14 | TME / DigiKey | ~$16 | 1 | CAT II probes & HRC fuses |
+
+## Who solders what
+
+### JLC (assembly) — ~9 extended types (~$27 fees)
+`AD8436JCPZ-R7`, `RT1206BRD071ML` (×10), `HoAR0805-10KR-0.1%-TCR5` (×6), `HoAR0603-100KR-0.1%-TCR25` (×4), `WSL2512R0100FEA`, `WSL2512R1000FEA`, `XXCEELNANF-25MHZ`, `CH343P`, `NCP18XH103F03RB`, plus `basic` (`AMS1117-3.3`, `74HC595D`, `SS14`, `B5819W`, `BAV99`, passives).
+
+### Me (iron + flux)
+`STM32G431CBT6`, `AD7175-2BRUZ` (TSSOP-24), `ADG1408YRUZ` (×2 TSSOP-16), `ADR4525BRZ`, `OPA2188AIDR` (×2), `M24C64`, `TPS54331`, `ISO7741DWR` (×3), `B3D090L-C`, `SMD1812P110TF`, `FH12-40S`, `TQ2-5V` (×3), `MOV-14D471K`, `BLX-A-B`, `B1212S-2WR2`, `B0505S-1WR3`, `EC11` (×2), `2×15` header.
+
+## Cost estimate (`2026-11-25`, full landed Romania budget)
+
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
+
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 4L w/ milled `≥5 mm` isolation slot) + 5× Front Panel (`168×72 mm`, 2L) | 40 | 195 |
+| Economic PCBA setup + stencil (2 Mainboards; Front Panel hand-soldered) | 10 | 49 |
+| Extended feeder loading (`~9` types × `$3`) | 27 | 132 |
+| LCSC BOM (`~$95`/board + `5%` passives/attrition spares) × `2` boards | 200 | 976 |
+| Shipping JLC/LCSC → Romania (DHL / FedEx Express) | 32 | 156 |
+| Romanian customs duty (~`2.5%` blended TARIC on CIF; >€150 formal clearance) | 8 | 39 |
+| DHL / FedEx RO formal customs brokerage & disbursement (~`140 RON`) | 29 | 142 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 73 | 356 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **419** | **2,045** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| Mean Well `IRM-20-12` (`~$9.5`) + `3.5"` `ST7796S` TFT (`~$7`) + `2×` ceramic HRC fuses (`500 mA` & `10 A / 500 V`, SIBA/Littelfuse `~$15`) + `4×` shrouded 4 mm jacks + test leads + IEC C14 (`~$14.5`) (net) | 46 | 224 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
+| Romania VAT (`21%` on external hardware + shipping) | 13 | 63 |
+| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
+| Continuity buzzer, `10 Ω` precision `4 mA` shunt, `±5 V` linear LDOs behind `B1212S`, mains wiring, solder/flux (landed) | 16 | 78 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **119** | **581** |
+
+### 3. Total prototype budget scenarios
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **538** | **492** | **2,625** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. Worst-case / re-spin budget (`+25%`)** | **672** | **614** | **3,279** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **603** | **551** | **2,943** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* Real certified `500 V` ceramic HRC multimeter fuses (`~$7.5` each at TME) are explicitly budgeted rather than cheap glass fuses. JLC+LCSC batch exceeds €150 IOSS limit → formal customs clearance included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
+
+## Design notes
+- **Creepage & isolation barrier:** place a continuous `>= 5 mm` milled PCB slot (no copper on any layer!) under `ISO7741DWR` (×2) and `B1212S-2WR2` separating the floating CAT II `300 V` measurement zone from Earth/MCU/display/USB.
+- **Guard ring around `AD7175-2` & `OPA2188`:** clean all solder flux thoroughly around `10 GΩ` input nodes and `ADR4525B` (`ultrasonic / IPA bath`), and surround high-impedance traces with a driven guard ring to eliminate board surface leakage!
+- **Thermocouple / Seebeck minimization:** route Kelvin current-shunt traces symmetrically and keep `AD7175-2` + `ADR4525B` away from the `10 A` shunt and `B1212S` heat sources.
+- **Test pads:** `+5V_FLT`, `-5V_FLT`, `V_REF_2V5`, `ADC_AIN0`, `RMS_OUT`, `12V_EARTH`, `5V_EARTH`, `3V3_D`, `SWD`.
+
+## Status (`2026-11-19`)
+
+Done:
+- [x] Requirements & architecture defined (`5.5-digit`, `AD7175-2 + ADR4525B + AD8436`, CAT II `300 V`, isolated core)
+- [x] BOM v1 verified live on JLCPCB/LCSC (`2026-11-19`)
+- [x] `37/37` datasheets saved in `datasheets/`
+- [x] KiCad library generated in `lib/` via `easyeda2kicad`
+
+Next:
+- [ ] Safety Wave 0 checklist for CAT II `300 V` clearance, HRC fuse ratings, and `5 mm` isolation slots
+- [ ] Precision resistor divider ratio calculations (`10 MΩ` + `HoAR` network) for `200 mV / 2 V / 20 V / 300 V`
+- [ ] Hierarchical schematic sheets (`mains_aux`, `isolation_barrier`, `dmm_protection_div`, `dmm_trms_4w`, `adc_ref_7175`, `mcu_usb_iso`, `front_panel`)
+
+## Schematic
+`multimeter.kicad_sch`
+
+## Software
+`code.md`
+
+## Tests
+1. **Safety Wave 0 & Hi-Pot:** verify `> 50 MΩ` insulation resistance across the `5 mm` floating barrier (`Jacks COM ↔ USB GND / Earth PE`) and verify `HRC` fuse continuity + `MOV`/`GDT` clamp breakdown voltage safely via current-limited lab supply.
+2. **Noise-floor & 5.5-digit stability:** short `V/Ω` to `COM`, log `1,000` samples at `10 SPS`, verify peak-to-peak count jitter `<= ±2 counts` (`<= ±2 µV` on `200 mV` range).
+3. **Transfer calibration:** calibrate DC ranges (`0.1 V`, `1.9 V`, `19 V`, `60 V` from `bench_psu` / reference), `4-wire Ω` (`100 Ω`, `10 kΩ`, `100 kΩ` `0.1%`), `AD8436` AC True-RMS (`50 Hz – 20 kHz` from `signal_generator`), and `10 A` shunt; commit to `M24C64`.
+
+## Resources
+- Datasheets: `datasheets/` (all 37 LCSC parts)
+- ADI AD7175-2 & ADR4525: https://www.analog.com/en/products/ad7175-2.html
+- ADI AD8436 True-RMS: https://www.analog.com/en/products/ad8436.html
+- Repo: https://github.com/stefanVanadium/multimeter
+
+## KiCad libraries
+- `lib/multimeter.kicad_sym` + `lib/multimeter.pretty` + `lib/multimeter.3dshapes`, registered in `sym-lib-table` / `fp-lib-table`
+- Generated with `easyeda2kicad --full --lcsc_id Cxxxx --output $PWD/lib/multimeter --project-relative`
