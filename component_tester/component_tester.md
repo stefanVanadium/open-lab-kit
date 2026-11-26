@@ -131,7 +131,7 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 *Notes:* Includes `±15 V` linear regulator passives noted in Design notes. JLC+LCSC batch exceeds €150 IOSS threshold → formal customs clearance + courier brokerage included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Wireless, Lab Hub & AI Integration (`2026-11-26`)
-- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** module on the isolated host side of `ISO7741DWR` (`+$3–$5` BOM), exposing **mDNS (`component-tester.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `I-V` curve / LCR sweep streaming, and **`HTTP REST`**. Lets you pull full family-of-curves datasets and Bode/impedance plots directly onto a laptop wirelessly. Radio auto-mutes during sub-microamp leakage and `100 kHz` LCR bridge measurements.
+- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** (`LCSC: TBD`, rough estimate `+$3–$5` BOM, not price-checked) on the **MCU side**, powered from the instrument's internal `3.3 V` digital rail (with RF keep-out) and linked to `STM32G431` via UART — Wi-Fi is inherently galvanically isolated over the air and **works with no USB cable connected**. Exposes **mDNS (`component-tester.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `I-V` curve / LCR sweep streaming, and **`HTTP REST`**. Lets you pull full family-of-curves datasets and Bode/impedance plots directly onto a laptop wirelessly. Radio auto-mutes during sub-microamp leakage and `100 kHz` LCR bridge measurements.
 - **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN, feeding measured part parameters (actual `ESR`, `V_th`, `h_FE`, `R_DS(on)`, `C_iss`) straight into your lab inventory, BOM verification scripts, or SPICE model generator.
 - **AI integration (`MCP` / part characterization):** exposes typed **MCP** tools (`comp_identify_part`, `comp_run_iv_curve`, `comp_measure_lcr`, `comp_sweep_impedance`, `comp_compare_golden`) via PC bridge or `lab_hub`. An AI assistant can classify unknown/unmarked parts, detect counterfeit MOSFETs/op-amps by comparing measured `I-V` and `C_iss` curves against datasheet curves, match transistor pairs, and auto-fit `.model` SPICE parameters.
 
@@ -145,7 +145,7 @@ For analog IC designers, audio pair-matchers, or failure-analysis benches beyond
 | **LCR / Impedance Bridge** | `100 Hz – 100 kHz` (`STM32G431` DAC/ADC) | **`20 Hz – 10 MHz` Vector Impedance Analyzer** (`0.05%` basic accuracy, DC bias up to `±40 V` for MLCC C-V derating curves, 4-terminal pair BNC) |
 | **Auto-Calibration & Reference** | `M24C64` + `REF5025` | **`ADR1399`** ref + Vishay `0.01%` foil reference resistors + `C0G` open/short/load auto-cal relays |
 | **Connectivity & UI** | `3.5"` non-touch TFT + isolated USB-C + Wi-Fi | `5"` IPS + hardware `SPICE` model export + LXI Ethernet + Wi-Fi 6 |
-| **Est. Landed Prototype Cost** | `~$466` | **`~$1,800–$2,600`** (Tektronix 576 / Keysight B2902 + LCR class) |
+| **Est. Landed Prototype Cost** | `~$466` | **`~$1,800–$2,600`** *(rough estimate, not price-checked; parts/LCSC TBD)* |
 
 ## Design notes
 - **`ADG1414` voltage ceiling:** power `ADG1414` strictly from `±15 V` (`LM317`/`LM337` or regulated `±15 V` from `±24 V`) and keep `±24 V` Collector/Drain sweep routed ONLY through `G6K-2F-Y` relays and `OPA454`/`LM1875` — never connect `±24 V` directly to `ADG1414` or `TMUX1208`!
