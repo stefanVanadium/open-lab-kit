@@ -12,18 +12,19 @@ A true **2D Semiconductor Curve Tracer** (`±24 V / ±600 mA` Drain/Collector sw
   - **Zener / Breakdown & Diode mode:** sweeps up to `±24 V` with programmable current limit to plot knee voltage and dynamic impedance
 - **Arbitrary 3-pin Auto-Identification:** `2× ADG1414` (`9.5 Ω` octal SPST switches) + `G6K-2F-Y` relays route any combination of DUT pins `(1, 2, 3)` to Collector/Drain, Base/Gate, or Emitter/Source — insert a BJT/MOSFET/JFET/IGBT/SCR/Diode in any orientation
 - **LCR / ESR Auto-Balancing Bridge:** `STM32G431` DAC + `OPA4192` sinusoidal excitation (`100 Hz / 1 kHz / 10 kHz / 100 kHz`) into a transimpedance I-V stage (`0.1% TCR5` reference resistors) with simultaneous dual `12-bit` ADC quadrature sampling for $R, L, C, \text{ESR}, D, Q$
-- **Mains powered (`230 V AC`):** rear IEC C14 fused/switched inlet + PE earth → internal **`2× Mean Well IRM-15-24`** stacked as quiet isolated `±24 V` (`30 W` total) (`2026-11-19`)
-- **Shared bench instrument enclosure family (`2026-11-19`):**
-  - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`), `2-PCB` modular split (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`)
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy `230 V` `2× Mean Well IRM-15-24` + IEC C14 inlet. Draws up to **`30 W`** from `+48 V` through an **isolated `48 V → ±24 V` DC-DC (`~30 W`, *TBD*, not price-checked)** so DUT test terminals remain fully floating. No `230 V` parts inside the module.
+- **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
+  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (green accent ring/strip), bottom row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 M` rear connector; optional 1-slot standalone sleeve with external `48 V` brick
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `6` tactile keys + front `3-pin ZIF` socket + `3× 4 mm` banana jacks / SMD tweezers port
-- **Calibration & PC export:** `M24C64` EEPROM + `ADS1256` 24-bit readback + isolated USB-C SCPI (`CH343P` + `ISO7741`) to export full CSV curve families to PC
-- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
+- **Calibration, slot ID & PC export:** `M24C64` calibration EEPROM on the floating MCU side + non-isolated **`M24C64` slot ID EEPROM** on `+5 V_SB`; `ADS1256` 24-bit readback; isolated USB (`CH343P` + `ISO7741DWR`) moved to the backplane interface.
+- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`) connects automatically to `lab_hub` over `DIN 41612 M` (`SCPI` + live `JSON`/`CSV` curve export), with optional standalone USB-C in a 1-slot sleeve.
 
 ## Architecture
 
 ```
-230 V AC ─ IEC C14 ─┬─ Mean Well IRM-15-24 #1 (+24 V) ─► LM1875T (+24V/-24V) & TPS54331 (5V→3.3V)
-                    └─ Mean Well IRM-15-24 #2 (-24 V) ─┘
+DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
+  ├──► Slot ID EEPROM (M24C64, non-isolated on +5 V_SB) + ISO7741DWR (USB/TRIG barrier)
+  └──► Isolated 48 V → ±24 V DC-DC (~30 W, TBD) ─► FLOATING ±24 V ─► LM1875T & TPS54331 (5V→3.3V)
 
 DAC80502 ChA ─► OPA454 ─► LM1875T (±24 V Sweep) ─► Shunt Bank (1Ω/100Ω/10kΩ) ─┐
 DAC80502 ChB ─► OPA4192 (Gate V / Base I Step) ────────────────────────────────┼─► 2x ADG1414 + G6K ─► DUT (1,2,3)
@@ -38,11 +39,11 @@ STM32 DAC1 (100Hz–100kHz Sine) ─► OPA4192 LCR Bridge (TIA) ─────
 
 - **Why `LM1875T` (`±24 V` power op-amp) driven by `OPA454` + `DAC80502`:** `LM1875T` (`$0.71`, `43k` stock, `TO-220-5`) operates up to `±30 V` (`60 V` total) and sources/sinks `> 1 A` effortlessly, while wrapping it inside `OPA454`'s outer precision loop eliminates `LM1875` DC offset (`< 50 µV`).
 - **Why `2× ADG1414` (`±15 V` switch) + `G6K-2F-Y` relays:** note `ADG1414` is rated to `±16.5 V` (`36 V` span), so `ADG1414` handles Base/Gate routing (`±15 V`), shunt range selection (`TMUX1208` on low-side sense), and LCR bridge switching, while **`G6K-2F-Y`** mechanical relays route the high-voltage/high-current `±24 V / 600 mA` Collector/Drain sweep! (Respecting `ADG1414`'s `±15 V` rail ceiling avoids silicon latch-up!)
-- **Why `2× Mean Well IRM-15-24` instead of an inverting boost:** two encapsulated `15 W` `24 V` modules give clean, symmetric `±24 V` rails (`+24 V` and `-24 V` tied at `0 V` star ground) with zero `500 kHz` inverting-converter ripple contaminating `10 µA` curve-tracer measurements.
+- **Why isolated `48 V → ±24 V` DC-DC (`~30 W`, *TBD*, `../FRAME.md`):** replaces the legacy `2× IRM-15-24` mains bricks while keeping symmetric floating `±24 V` rails (`+24 V` and `-24 V` tied at floating `0 V` star ground) with local LC filtering so switching ripple does not contaminate `10 µA` curve-tracer measurements.
 
 ## Enclosure & Mechanical
-- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` shared angled desktop shell.
-- **Front Panel (`168 × 72 mm`):** `3.5"` `480×320` IPS TFT left, `2× EC11` encoders + `6` keys (`CURVE`, `LCR`, `AUTO ID`, `STEP`, `HOLD`, `RUN`) right, plus lower-right `3-pin` ZIF test socket, SMD tweezer pads, and `3× 4 mm` banana sockets (`T1`, `T2`, `T3`) for off-board leads.
+- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the bottom row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 M`, bottom-to-top airflow).
+- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT top-left, `2× EC11` encoders (green accent rings) + `6` keys (`CURVE`, `LCR`, `AUTO ID`, `STEP`, `HOLD`, `RUN`), bottom-row `3-pin` ZIF test socket, SMD tweezer pads, and `3× 4 mm` banana sockets (`T1`, `T2`, `T3`).
 
 ## Components (BOM v1)
 
@@ -92,6 +93,8 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 `STM32G431CBT6`, `ADS1256IDBR`, `TMUX1208PWR`, `OPA4192IDR`, `REF5025`, `M24C64`, `TPS54331`, `ISO7741DWR`, `G6K-2F-Y`, `FH12-40S`, `LM1875T` (TO-220-5), `B0505S`, `B1212S`, `EC11` (×2), `2×15` header.
 
 ## Cost estimate (`2026-11-25`, full landed Romania budget)
+
+> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `2× Mean Well IRM-15-24` and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + `~30 W` isolated `48 V → ±24 V` DC-DC, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
 
 > **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 

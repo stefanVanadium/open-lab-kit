@@ -42,7 +42,8 @@ Stand Sleep Pin + ID Pin ──────────────────�
 - **Why `1 MΩ` PE soft-grounding on the tip:** matches ESD workstation standards (`ANSI/ESD S20.20`) — drains static charges without risking a short if you solder on an unpowered-yet-capacitive circuit.
 
 ## Enclosure & Mechanical
-- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` shared angled desktop shell (`LRS-150-24` is `159 × 97 × 30 mm`, identical cavity fit as `battery_tester/`).
+- **Rework Dock placement (`2026-11-26`, `../FRAME.md`):** stays outside the 3U measurement mainframe in the dedicated right-hand **Rework Dock**, fed from the frame's switched **`REWORK` mains outlet (`IEC C13`, 10 A — dropped by E-Stop, Master Switch, or Rework Kill)** when on bench AC (while retaining standalone `140 W` USB-C PD portable mode).
+- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` rework dock enclosure (`LRS-150-24` is `159 × 97 × 30 mm`, orange accent ring).
 - **Front Panel (`168 × 72 mm`):** `3.5"` `480×320` IPS TFT, `1× EC11` encoder + `4` keys (`P1 300°C`, `P2 350°C`, `P3 400°C`, `MENU/BOOST`), front `GX12-5` / `GX16-6` handpiece socket + `3.5 mm` stand sleep jack + `4 mm` ESD ground banana jack.
 
 ## Components (BOM v1)

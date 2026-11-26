@@ -13,18 +13,21 @@ A true **2-channel synchronous Arbitrary Waveform & Function Generator (AWG/DDS)
   - **`±10 Vpp` into `50 Ω`** (`±20 Vpp` into Hi-Z) with `±10 V` DC offset via `THS3091` (`±13.5 V` ultra-low-noise rails, `210 MHz`, `250 mA` output drive)
   - `G6K-2F-Y-5V` relay step attenuators (`0 dB / -20 dB`) + output enable relays (`CH1 OUT`, `CH2 OUT`)
 - **Built-in `100 MHz` frequency counter:** dedicated front BNC → `TLV3501` (`4.5 ns` comparator) → FPGA reciprocal counter (`Hz`, period, duty cycle, pulse width)
-- **Mains powered (`230 V AC`):** rear IEC C14 fused/switched inlet + PE earth → internal **`2× Mean Well IRM-15-15`** stacked as quiet isolated `±15 V` (`30 W`) feeding `TPS7A4701`/`TPS7A3301` (`±13.5 V`) LDOs (`2026-11-19`)
-- **Shared bench instrument enclosure family (`2026-11-19`):**
-  - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`), `2-PCB` modular split (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`). All `3× BNCs` mount directly on Mainboard and protrude through front bezel
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy `230 V` `2× Mean Well IRM-15-15` + IEC C14 inlet. Draws up to **`30 W`** from `+48 V` via a non-isolated `48 V → ±15 V` DC-DC (*TBD*, not price-checked) feeding `TPS7A4701`/`TPS7A3301` (`±13.5 V`) ultra-low-noise LDOs — BNC shells are earth-referenced to frame PE (no isolated DC-DC needed). No `230 V` parts inside the module.
+- **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
+  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (cyan accent ring/strip), top row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 M` rear connector (`+48 V`, `+5 V_SB`, `USB 2.0`, `I²C` slot EEPROM, `TRIG_A/B`, `REF10M` LVDS, `PPS`, `ESTOP#`). All `3× BNCs` mount directly on Mainboard on the bottom row.
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `8` tactile keys
-- **Calibration & arbitrary waveform upload:** `M24C64` EEPROM + `ADuM3160` isolated USB-C (`SCPI` + binary `.arb` upload)
-- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`ADUM3160` + `B0505S`, `2.5 kVrms`) works plug-and-play (USB-C or USB-A cable, no drivers on Linux/macOS/Windows) exposing USBTMC + CDC-ACM (`SCPI` control + live `JSON`/`CSV` data readout) directly to any computer/server or aggregated via the upcoming `lab_hub`.
+- **Calibration, slot ID & arbitrary waveform upload:** `M24C64` calibration EEPROM + `M24C64` slot ID EEPROM on `+5 V_SB`
+- **Host connectivity (backplane USB + `lab_hub`):** USB 2.0 (`USBTMC` + `CDC-ACM`, `SCPI` + binary `.arb` upload) routes over `DIN 41612 M` to `lab_hub` (plus `TRIG_A/B` and `10 MHz` LVDS reference); optional isolated USB-C (`ADuM3160` + `B0505S`) for standalone sleeve use.
 
 ## Architecture
 
 ```
-230 V AC ─ IEC C14 ─┬─ Mean Well IRM-15-15 #1 (+15 V) ─► TPS7A4701 (+13.5V A) & TPS54331 (5V→3.3/1.8/1.1V)
-                    └─ Mean Well IRM-15-15 #2 (-15 V) ─► TPS7A3301 (-13.5V A)
+DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/10MHz/ESTOP#)
+  ├──► Slot ID EEPROM (M24C64 on +5 V_SB) + REF10M/TRIG_A/B ──► ECP5
+  └──► Non-isolated 48 V → ±15 V DC-DC (~30 W, TBD; BNC shells PE-referenced)
+          ├── (+15 V) ─► TPS7A4701 (+13.5V A) & TPS54331 (5V→3.3/1.8/1.1V + ESP32-S3)
+          └── (-15 V) ─► TPS7A3301 (-13.5V A)
 
 100 MHz Osc ─► LFE5U-25F-7BG256I (2x 32k×14b LUT + DDS NCO, PLL 165 MHz)
                  ├── 14-bit Bus CH1 ─► DAC904E ─► 7th-Ord LPF ─► THS4551 ─► THS3091 ─► Atten Relays ─► CH1 BNC (50Ω)
@@ -38,12 +41,12 @@ A true **2-channel synchronous Arbitrary Waveform & Function Generator (AWG/DDS)
 ```
 
 - **Why `LFE5U-25F` + `2× DAC904E` instead of `AD9834` or `AD9954`:** `AD9834` cannot generate true arbitrary waveforms, pulses with variable duty cycle, or `25 MHz` square waves; `AD9954` costs `>$50` per channel (`$100+` for 2 channels) and still lacks arbitrary LUTs. `LFE5U-25F` (`$24.05`) + `2× DAC904E` (`$6.02` each) gives true `14-bit` `165 MSPS` arbitrary waveforms on two phase-coherent channels, plus a `100 MHz` hardware frequency counter, while sharing the exact same `ECP5 + STM32H743` platform and open-source toolchain as `oscilloscope/`!
-- **Why `THS3091` (`±13.5 V`) + `TPS7A4701`/`TPS7A3301`:** standard `5 V` op-amps clip at `±3 Vpp` (`±1.5 Vpp` into `50 Ω`). `THS3091` swings `±11.5 V` at `250 mA` (`±10 V` into `50 Ω` across a `50 Ω` back-termination resistor = `±20 Vpp` Hi-Z / `±10 Vpp` into `50 Ω` load) at `210 MHz` bandwidth, powered by `4 µVrms` LDOs fed from silent `2× IRM-15-15`.
+- **Why `THS3091` (`±13.5 V`) + `TPS7A4701`/`TPS7A3301`:** standard `5 V` op-amps clip at `±3 Vpp` (`±1.5 Vpp` into `50 Ω`). `THS3091` swings `±11.5 V` at `250 mA` (`±10 V` into `50 Ω` across a `50 Ω` back-termination resistor = `±20 Vpp` Hi-Z / `±10 Vpp` into `50 Ω` load) at `210 MHz` bandwidth, powered by `4 µVrms` LDOs filtering the `48 V → ±15 V` rail (*TBD*, `30 W` max, `../FRAME.md`).
 - **Why `DAC80502` (`16-bit` dual):** injects clean DC offset (`-10 V` to `+10 V`) into `THS3091`'s summing node independently of the `DAC904E` AC waveform swing, keeping full `14-bit` dynamic range even for tiny `10 mVpp` waveforms riding on a `5 V` DC offset!
 
 ## Enclosure & Mechanical
-- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` shared angled desktop shell.
-- **Front Panel (`168 × 72 mm`):** `3.5"` `480×320` IPS TFT left, `2× EC11` + `8` keys (`CH1`, `CH2`, `WAVE`, `MOD`, `SWEEP`, `COUNTER`, `OUT1`, `OUT2`) right; lower cutout exposes Mainboard `3× KH-BNC50-3511` (`CH1 OUT`, `CH2 OUT`, `FREQ IN`).
+- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the top row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 M`, bottom-to-top airflow).
+- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT top-left, `2× EC11` (cyan accent rings) + `8` keys (`CH1`, `CH2`, `WAVE`, `MOD`, `SWEEP`, `COUNTER`, `OUT1`, `OUT2`); bottom row exposes Mainboard `3× KH-BNC50-3511` (`CH1 OUT`, `CH2 OUT`, `FREQ IN`).
 
 ## Components (BOM v1)
 
@@ -95,6 +98,8 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 `STM32H743VIT6TR`, `DAC904E/2K5` (×2 TSSOP-28), `ADUM3160`, `TLV3501`, `REF5025`, `M24C64`, `TPS54331`, `TPS563201` (×3), `LP5907`, `G6K-2F-Y` (×4), `FH12-40S`, `KH-BNC50-3511` (×3), `B0505S`, `B1212S`, `EC11` (×2), `2×15` header.
 
 ## Cost estimate (`2026-11-25`, full landed Romania budget)
+
+> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `2× Mean Well IRM-15-15` and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + non-isolated `48 V → ±15 V` DC-DC, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
 
 > **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 

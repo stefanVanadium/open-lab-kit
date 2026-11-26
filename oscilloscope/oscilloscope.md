@@ -12,13 +12,13 @@ A serious 2-channel digital storage & mixed-signal bench oscilloscope (`50–100
 - **Mixed-Signal (MSO):** `8-channel` digital logic analyzer on a front `2×5` `2.54 mm` header (`1.8 V – 5.0 V` level-translated into FPGA, time-correlated with analog waveforms), decided `2026-11-19`
 - **Deep capture memory:** `256 Mbit` (`32 MB`) external SDRAM (`W9825G6KH-6`) attached to Lattice ECP5 FPGA for deep single-shot captures & fast hardware triggering
 - **Open-source FPGA toolchain:** Lattice ECP5 (`LFE5U-25F-7BG256I`, supported end-to-end by **Yosys + nextpnr-ecp5**)
-- **Galvanically isolated USB-C + mains powered (`230 V AC`):** rear IEC C14 fused/switched inlet + PE earth → internal **Mean Well IRM-30-12** (`12 V / 2.5 A`); USB-C (`USBTMC` / SCPI) isolated via `ADuM3160` + `B0505S-1WR3` so probing ground-referenced circuits never creates a USB ground loop (`2026-11-19`)
-- **Shared bench instrument enclosure family (`2026-11-19`):**
-  - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`) matching the bench family outline
-  - **2-PCB modular split:** `Front Panel` (`168 × 72 mm`) + `Mainboard` (`168 × 125 mm`, 4-layer controlled-impedance RF/LVDS stackup). High-frequency `CH1 / CH2 / EXT TRIG` BNCs solder directly onto the Mainboard and protrude through the front bezel (never routed through the `2×15` header)
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy `230 V` Mean Well `IRM-30-12` + IEC C14 inlet. Draws up to **`30 W`** from `+48 V` via a non-isolated `48 V → 12 V` buck (*TBD*, not price-checked) — BNC shells are earth-referenced to frame PE, same as commercial bench scopes (no isolated DC-DC needed). No `230 V` parts inside the module.
+- **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
+  - **`3U` (`128.4 mm` tall) × `28 HP` (`141.9 mm` wide)** black anodized aluminum front panel (cyan accent ring/strip), top row of the 2-tier 19" subrack
+  - **2-PCB modular split:** `Front Panel` UI PCB + **`100 × 160 mm` Eurocard `Mainboard`** (4-layer controlled-impedance RF/LVDS stackup) with rear `DIN 41612 type M` connector (`+48 V`, `+5 V_SB`, `USB 2.0`, `I²C` slot EEPROM, `TRIG_A/B`, `REF10M` LVDS, `PPS`, `ESTOP#`). High-frequency `CH1 / CH2 / EXT TRIG` BNCs solder directly onto the Mainboard and protrude through the bottom row of the front panel.
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** driven over `8-bit` 8080 parallel FMC/GPIO from `STM32H743` for smooth `60 FPS` waveform rendering + `3× EC11` encoders (`CH1`, `CH2`, `Timebase/Trigger`) + `8` tactile keys
-- **Calibration from day one:** `M24C64` EEPROM storing per-range DC offset, gain, attenuator compensation trim, and `HMCAD1511` interleave calibration
-- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`ADUM3160` + `B0505S`, `2.5 kVrms`) works plug-and-play (USB-C or USB-A cable, no drivers on Linux/macOS/Windows) exposing USBTMC + CDC-ACM (`SCPI` control + live `JSON`/`CSV` data readout) directly to any computer/server or aggregated via the upcoming `lab_hub`.
+- **Calibration & slot ID from day one:** `M24C64` calibration EEPROM storing per-range DC offset, gain, attenuator trim, and `HMCAD1511` interleave calibration + `M24C64` slot ID EEPROM on `+5 V_SB`
+- **Host connectivity (backplane USB + `lab_hub`):** USB 2.0 (`USBTMC` + `CDC-ACM`, `SCPI` + live `JSON`/`CSV`) routes directly over `DIN 41612 M` to `lab_hub` (plus `TRIG_A/B` and `10 MHz` LVDS reference); optional isolated USB-C (`ADuM3160` + `B0505S`) for standalone sleeve use.
 
 ## Architecture
 
@@ -35,20 +35,22 @@ MSO 8-ch 2x5 ─► SN74LVC8T245 ─────────┘       ├── 
                                                                     ├── I2C ─► M24C64 (Cal EEPROM) + DAC (Offset)
                                                                     └── USB FS ─► ADuM3160 + B0505S ─► USB-C (USBTMC)
 
-230 V AC ─ IEC C14 (fuse + switch + PE) ─► Mean Well IRM-30-12 (12 V / 2.5 A)
-   ├──► TPS54331 (5.0 V D) ─► TPS563201 ×3 (3.3 V D, 1.8 V ADC/IO, 1.1 V ECP5 Core)
-   └──► TPS65131 (±6.0 V) ─► TPS7A4701 (+5.0 V A) & TPS7A3301 (-5.0 V A) + LP5907 (3.3 V A)
+DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/10MHz/ESTOP#)
+   ├──► Slot ID EEPROM (M24C64 on +5 V_SB) + REF10M/TRIG_A/B ──► ECP5
+   └──► Non-isolated 48 V → 12 V Buck (~30 W, TBD; BNC shells PE-referenced)
+           ├──► TPS54331 (5.0 V D) ─► TPS563201 ×3 (3.3 V D + ESP32-S3, 1.8 V ADC/IO, 1.1 V ECP5 Core)
+           └──► TPS65131 (±6.0 V) ─► TPS7A4701 (+5.0 V A) & TPS7A3301 (-5.0 V A) + LP5907 (3.3 V A)
 ```
 
 - **Why `HMCAD1511` + `LFE5U-25F` instead of `STM32H743` internal ADCs or `AD9288-80`:** `STM32H743` internal ADCs cap at `~7.2 MSPS` interleaved (`~2 MHz` practical BW). `AD9288-80` tops at `80 MSPS/ch`, whereas `HMCAD1511` (`$26.41`, `100` stock) gives **`500 MSPS/ch` in 2-ch mode (`1 GSPS` in 1-ch mode)** and is the exact ADC family used in commercial `100 MHz` scopes (Rigol DS1054Z class). `LFE5U-25F-7BG256I` (`-7` speed grade) supports `800 Mbps` DDR LVDS per pin, handles `HMCAD1511` at `250–400 MSPS/ch` cleanly, has `1 Mb` block RAM + `32 MB` SDRAM interface, and compiles with 100% open-source `Yosys + nextpnr-ecp5`.
 - **Why `ADA4817-1` + `LMH6518` + `THS4551`:** oscilloscope front-ends need `~1 TΩ / 1.5 pF` input impedance (`ADA4817-1`, `1 GHz` FET-input op-amp) so the `1 MΩ` divider works from DC to `100 MHz`; `LMH6518` provides SPI-controlled `-2 dB` steps + hardware `20 MHz / 100 MHz` anti-aliasing filters in one chip; `THS4551` drives the differential `1.8 V` `HMCAD1511` input cleanly.
 - **Why `TPS7A4701` & `TPS7A3301` (`±5 V`) behind `TPS65131`:** switching boost-inverter rails carry `20–50 mVpp` ripple that shows up directly on `1 mV/div` scope traces. Ultra-low-noise LDOs (`~4 µVrms`) drop the front-end noise floor below `0.5 LSB`.
-- **Power budget:** `IRM-30-12` (`30 W`) easily covers `~12–15 W` typical (`HMCAD1511` `~0.6 W`, `LFE5U-25F` `~1.0 W`, `2× AFE` `~1.5 W`, `STM32H743` `~0.8 W`, `ST7796S` backlight `~0.6 W`, relays `~0.4 W`, SDRAM `~0.4 W`).
+- **Power budget (`../FRAME.md`):** **`30 W` max** from `+48 V` backplane (`~12–15 W` typical: `HMCAD1511` `~0.6 W`, `LFE5U-25F` `~1.0 W`, `2× AFE` `~1.5 W`, `STM32H743` `~0.8 W`, `ST7796S` backlight `~0.6 W`, `ESP32-S3`, relays, SDRAM).
 
 ## Enclosure & Mechanical
-- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` angled (`~15°`) shared family shell.
-- **Front Panel PCB (`168 × 72 mm`, 2-layer):** `3.5"` `480×320` IPS TFT (`ST7796S`) left-center, `3× EC11` encoders (`CH1 Scale/Pos`, `CH2 Scale/Pos`, `Time/Trig`) + `8` tactile keys (`CH1`, `CH2`, `MATH`, `TRIG`, `AUTO`, `RUN/STOP`, `SINGLE`, `MENU`) + `2×5` MSO header + `1 kHz` probe comp ground/signal lug. Lower-left cutout lets the `3× KH-BNC50-3511` connectors mount directly to the Mainboard!
-- **Mainboard PCB (`168 × 125 mm`, 4-layer controlled impedance):** Front edge holds shielded AFE cans (`CH1`, `CH2`, `EXT TRIG`); center holds `HMCAD1511`, `LFE5U-25F`, `W9825G6KH-6`, `STM32H743`; rear edge holds `IRM-30-12` (or mounted beside Mainboard on chassis standoffs with `>= 6.4 mm` clearance), IEC C14 inlet, and isolated `USB-C`.
+- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`28 HP` (`141.9 mm` wide)** Eurocard plug-in module in the top row of the 19" desktop mainframe. Bottom-to-top frame airflow.
+- **Front Panel (`3U × 28 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT (`ST7796S`) top-left, `3× EC11` encoders (cyan accent rings) + `8` tactile keys + `2×5` MSO header + `1 kHz` probe comp lug; bottom row exposes `3× KH-BNC50-3511` (`CH1`, `CH2`, `EXT TRIG`) mounted directly on the Mainboard.
+- **Mainboard PCB (`100 × 160 mm` Eurocard, 4-layer controlled impedance):** front edge holds shielded AFE cans (`CH1`, `CH2`, `EXT TRIG`); center holds `HMCAD1511`, `LFE5U-25F`, `W9825G6KH-6`, `STM32H743`; rear edge holds `DIN 41612 type M` backplane connector, `48 V → 12 V` buck (*TBD*), and `M24C64` slot ID EEPROM.
 
 ## Components (BOM v1)
 
@@ -121,6 +123,8 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | `KH-BNC50-3511` / `B0505S` / `EC11` / B2B / MSO header | THT | easy |
 
 ## Cost estimate (`2026-11-25`, full landed Romania budget)
+
+> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `Mean Well IRM-30-12` and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + non-isolated `48 V → 12 V` buck, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
 
 > **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 

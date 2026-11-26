@@ -10,31 +10,31 @@ A serious, low-ripple programmable lab bench power supply (`0–60 V / 0–10 A`
 - **Dedicated auxiliary output:** **USB-C PD 3.1 EPR up to `140 W` (`28 V / 5 A`, PPS)** on the front panel — folds the parked USB-PD decoy/source project into `bench_psu/` (`PROJECTS.md`), decided `2026-11-19`
 - **Low-ripple architecture:** switching pre-regulator tracking `V_OUT + 2.0 V` followed by a linear MOSFET post-regulator (`<1 mVrms` target ripple, fast hardware CC/CV loop), decided `2026-11-19`
 - **4-wire remote sense:** front `+S / -S` banana terminals (internally tied via `100 Ω` resistors to `+ / -` when unconnected)
-- **Mains powered (`230 V AC`) using certified internal modules:** rear IEC C14 fused + switched inlet + PE earth bonding feeding an internal **Mean Well EPP-400-48** (`48 V / 403 W` forced-air) + **Mean Well IRM-10-12** (`12 V` always-on aux). Custom offline `230 V` primary SMPS deferred to v2 once `bench_psu` and `oscilloscope` exist (`2026-11-19`)
-- **Shared bench instrument enclosure family (`2026-11-19`):**
-  - Angled (`~15°`) compact desktop shell (`185 × 88 mm` front bezel, `210 mm` deep variant to house `EPP-400-48` and heatsink while matching front height/width across all 7 instruments)
-  - **2-PCB modular split:** `Front Panel` (`168 × 72 mm`) + `Mainboard` (`168 × 125 mm`) linked via a `2×15` `2.54 mm` header (high-current `10 A` paths go directly from Mainboard lugs/busbars to the front banana jacks, never through the board-to-board header)
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy per-module `230 V` Mean Well `EPP-400-48` / `IRM-10-12` + IEC C14 inlet. Draws up to **`400 W`** from the frame's shared `+48 V` SELV bus through a **`~400 W` isolated `48 V → 48 V` DC-DC brick (*TBD*, not price-checked)** so main PSU outputs remain fully floating, plus an isolated `12 V` aux rail (*TBD*) for fan/control. No `230 V` parts inside the module.
+- **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
+  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (yellow accent ring/strip), sliding into the bottom row of the 2-tier 19" subrack; optional 1-slot standalone sleeve with external `48 V` brick.
+  - **2-PCB modular split:** `Front Panel` PCB behind the `21 HP` faceplate + **`100 × 160 mm` Eurocard `Mainboard`** with rear `DIN 41612 type M` connector (`+48 V`, `+5 V_SB`, `USB 2.0`, `I²C`, `TRIG_A/B`, `REF10M`, `PPS`, `ESTOP#`, `PWR_EN`). High-current `10 A` paths go directly from Mainboard lugs/busbars to the bottom-row front banana jacks.
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + physical `EC11` rotary encoders (V & I) + tactile keys + physical Output ON/OFF toggle
-- **Calibration & PC control from day one:** `M24C64` I2C EEPROM storing calibration coefficients + CRC32, calibration mode in firmware, and **galvanically isolated USB-C SCPI** interface
+- **Calibration, slot ID & PC control from day one:** `M24C64` calibration EEPROM on the floating MCU side, plus a non-isolated **`M24C64` slot ID EEPROM** on `+5 V_SB` (backplane `I²C`); galvanically isolated USB link (`ISO7741DWR` + `CH343P`) routed through the backplane to `lab_hub`.
 - **Safety requirements (Safety Wave 0):**
-  - `60 V` stays within the DC SELV touch-safe ceiling
-  - IEC C14 inlet with `5 A` slow-blow fuse + DPST mains switch + green/yellow PE ring lug bonded to heatsink/chassis
-  - `>= 6.4 mm` creepage/clearance between AC mains wiring (`IRM-10-12` primary / `EPP-400-48` AC terminals) and low-voltage secondary circuits
+  - `60 V` stays within the DC SELV touch-safe ceiling; **no `230 V` parts inside the module**
+  - Per-slot hot-swap eFuse on backplane + hardware `ESTOP#` / `PWR_EN` from frame cut input power independently of firmware/AI
   - Hardware output relay disconnect (`HK4100F` / back-to-back FETs), reverse-polarity clamp diode (`SS510`), over-temperature foldback/cutoff via dual NTCs (`NCP18XH103F03RB`)
-- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
+- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`, moved to the backplane interface) connects automatically to `lab_hub` over `DIN 41612 M` (exposing `SCPI` + live `JSON`/`CSV` readout and `TRIG_A/B` sync), with optional standalone USB-C when used in a 1-slot sleeve.
 
 ## Architecture
 
 ```
-230 V AC ─ IEC C14 (5A fuse + DPST switch + PE earth)
-   ├──► Mean Well EPP-400-48 (48 V / 403 W, fan-cooled) ──► 48 V BUS
+DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
+   ├──► Slot ID EEPROM (M24C64, non-isolated on +5 V_SB) + ISO7741DWR (USB/TRIG barrier)
+   ├──► Isolated 48 V → 48 V Brick (~400 W, TBD) ──► FLOATING 48 V BUS
    │       ├──► LM5177 (4-switch buck-boost, 4x BSC070N10NS5, 0.8–62 V tracking)
    │       │       └──► Linear post-reg (2x IPP075N15N3G + OPA454 CV/CC loop)
    │       │               └──► 2x 10 mΩ Kelvin shunt (5 mΩ) ─► Relay ─► + / - / +S / -S
    │       └──► BQ25756 (4x BSC070N10NS5, 10 µH) ◄──► TPS26750 ──► Front USB-C PD 140 W
-   └──► Mean Well IRM-10-12 (always-on 12 V / 0.85 A)
-           ├──► 12 V PWM cooling fan (EPP-400-48 + linear heatsink)
-           └──► TPS54331 (5 V) ──┬──► AMS1117-3.3 (digital + TFT)
+   └──► Isolated 48 V → 12 V Aux DC-DC (~10 W, TBD)
+           ├──► 12 V PWM cooling fan (if needed beyond frame fan tray)
+           └──► TPS54331 (5 V) ──┬──► AMS1117-3.3 (digital + TFT + ESP32-C6)
                                  └──► LP5907-3.3 (clean analog)
 
 STM32G431CBT6 (Mainboard)
@@ -46,16 +46,16 @@ STM32G431CBT6 (Mainboard)
   └── USART ──► ISO7741DWR + B0505S-1WR3 ──► CH343P ──► Isolated USB-C (SCPI/logging)
 ```
 
-- **Why `Mean Well EPP-400-48` (`127 × 76.2 × 35 mm`) + `LM5177` instead of `LRS-350-48` + buck-only:** `LRS-350-48` is `215 mm` long and maxes out around `~53 V`, which cannot reach `60.0 V` after a linear post-regulator drop. `EPP-400-48` is only `127 × 76.2 mm` (fits cleanly in the `185 × 210 mm` shared enclosure), and **`LM5177`** (`3.5–60 V` rec., `85 V` abs max, `80.5 V` OVP2 ceiling) is a 4-switch buck-boost controller that bucks smoothly from `48 V` down to `3.3 V` **and** boosts seamlessly from `48 V` up to `62.0 V` so the linear stage keeps `~2.0 V` headroom even at `60.0 V` output.
+- **Why isolated `48 V → 48 V` brick (`~400 W`, *TBD*) + `LM5177`:** the frame's shared `+48 V` bus is earthed (PELV), so `bench_psu` uses an isolated DC-DC brick to keep its output terminals fully floating (preventing ground loops with `electronic_load` or `oscilloscope`). **`LM5177`** (`3.5–60 V` rec., `85 V` abs max, `80.5 V` OVP2 ceiling) is a 4-switch buck-boost controller that bucks smoothly from `48 V` down to `3.3 V` **and** boosts seamlessly from `48 V` up to `62.0 V` so the linear stage keeps `~2.0 V` headroom even at `60.0 V` output.
 - **Why `LM5177` + `2× IPP075N15N3G` linear post-regulator instead of pure switching:** pure buck-boost converters produce `15–40 mVpp` switching ripple and slow capacitive load overshoot. Tracking `V_PRE = V_OUT + 2.0 V` via `LM5177`'s `ATRK` pin caps linear pass dissipation at `~20 W` total (`10 W` per TO-220 MOSFET at `10 A`) while delivering `<1 mVrms` noise and sub-`50 µs` CC limiting.
 - **Why `OPA454` (`100 V` op-amp) + `INA240A1` (`-4 V` to `+80 V` CM):** normal `36 V` op-amps fail on a `60 V` rail. `OPA454` handles `100 V` directly for the CV/CC gate drive and tracking offset, while `INA240A1` measures high-side current across `2× 10 mΩ` Kelvin shunts (`5 mΩ`, `0.5 W` at `10 A`) up to `80 V` common-mode with high PWM rejection.
 - **Why `TPS26750` + `BQ25756` for the `140 W` USB-C PD output:** reused directly from `powerbank/`; TI's standalone PPS/EPR source control works natively with `BQ25756`, and swapping `TPN2R304PL` (`40 V`) for **`BSC070N10NS5`** (`100 V`, `7 mΩ`) lets `BQ25756` buck safely from the `48 V` main bus (note `BQ25756` is rated up to `70 V` abs max / `60 V` operating).
-- **Power budget:** `EPP-400-48` delivers `403 W` with forced airflow (`>25 CFM`). Firmware caps `V_OUT × I_OUT <= 350 W` and shares total `48 V` bus power dynamically when the `140 W` PD port is loaded heavily. `IRM-10-12` (`10 W`) keeps MCU, TFT, fan, and isolation powered independently even during output short circuits.
+- **Power budget (`../FRAME.md`):** max **`400 W`** draw from the `+48 V` backplane (shared dynamically between `350 W` main output and `140 W` USB-C PD). Isolated `12 V` aux keeps MCU, TFT, Wi-Fi, and protection alive even during output short circuits.
 
 ## Enclosure & Mechanical
-- **Outer shell:** `185 mm (W) × 210 mm (D) × 88 mm (H)` angled (`~15°`) desktop enclosure (3D-printed PETG-CF/ASA shell + CNC/FR4 front & rear panels). Matches the front silhouette of the other 6 instruments.
-- **Front Panel PCB (`168 × 72 mm`, 2-layer):** `3.5"` `480×320` IPS TFT (`ST7796S`) on the left, dual `EC11` encoders (`V` and `I`) + `6` tactile keys (`ON/OFF`, `LOCK`, `PRESET 1–3`, `MENU`) + `USB-C PD 140 W` cutout on the right; `4` front `4 mm` banana sockets (`+OUT`, `-OUT`, `+SENSE`, `-SENSE` on `19.05 mm` standard pitch) wired directly to Mainboard heavy copper lugs/screws.
-- **Mainboard PCB (`168 × 125 mm`, 4-layer, 2 oz outer copper):** sits behind `Front Panel` in front of `EPP-400-48`, with `2× IPP075N15N3G` bolted vertically to an extruded aluminum heatsink cooled by a rear `60×60 mm` `12 V` PWM fan blowing across both the heatsink and `EPP-400-48`.
+- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the bottom row of the 19" desktop mainframe (optional 1-slot standalone sleeve with external `48 V` brick). Bottom-to-top frame fan-tray airflow (supplemental local fan TBD in `ARCH:`).
+- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT (`ST7796S`) top-left, dual `EC11` encoders (`V` and `I`, yellow accent rings) + `6` tactile keys (`ON/OFF`, `LOCK`, `PRESET 1–3`, `MENU`) + `USB-C PD 140 W` port; bottom row aligned with all frame modules: `4× 4 mm` banana sockets (`+OUT`, `-OUT`, `+SENSE`, `-SENSE` on `19.05 mm` pitch) wired directly to Mainboard copper lugs.
+- **Mainboard PCB (`100 × 160 mm` Eurocard, 4-layer, 2 oz outer copper):** rear edge carries `DIN 41612 type M` connector + non-isolated `M24C64` slot EEPROM + `ISO7741DWR` barrier; center holds the `~400 W` isolated `48 V → 48 V` brick (*TBD*), `LM5177`, `BQ25756`, and `2× IPP075N15N3G` on an extruded heatsink oriented for bottom-to-top airflow.
 
 ## Components (BOM v1)
 
@@ -142,6 +142,8 @@ Rule: JLC places only bottom-pad / fine-pitch leadless ICs (`QFN`/`DFN`/`WSON`/`
 Order: JLC reflows Mainboard first → solder `STM32G431`, `ADS1220`, `INA240`, `ISO7741`, SOICs, USB-C, THT caps/relays, and `IPP075N15N3G` last on heatsink. Front Panel PCB can be hand-soldered completely (`FH12` FPC, `74HC595D`, tact switches, `EC11`, `2×15` header).
 
 ## Cost estimate (`2026-11-25`, full landed Romania budget)
+
+> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `Mean Well EPP-400-48`, `IRM-10-12`, and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + `~400 W` isolated `48 V → 48 V` brick + `12 V` aux DC-DC, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
 
 > **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 

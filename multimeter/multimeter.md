@@ -17,12 +17,12 @@ A true **5.5-digit (`200,000` counts) True-RMS benchtop digital multimeter** (`~
   - Floating analog measurement core completely isolated across a `>= 5 mm` PCB slot via `2× ISO7741DWR` + `B1212S-2WR2` from the display/Earth MCU (`STM32G431`)
   - `CAT II 300 V` front-end clamping (`MOV-14D471K`, `B3D090L-C` GDT, `PTC`, back-to-back clamp network, `2× 5×20 mm` ceramic HRC fuses in `BLX-A-B` clips)
   - Separate isolated USB-C (`ISO7741` + `B0505S`) for safe PC logging / SCPI
-- **Mains powered (`230 V AC`):** rear IEC C14 fused/switched inlet + PE earth → internal **Mean Well IRM-20-12** (`12 V / 1.8 A`) (`2026-11-19`)
-- **Shared bench instrument enclosure family (`2026-11-19`):**
-  - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`), `2-PCB` modular split (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`). `10 A` current jack routes directly to Mainboard shunt; `4×` shrouded `4 mm` safety banana sockets (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`)
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy `230 V` Mean Well `IRM-20-12` + IEC C14 inlet. Draws up to **`20 W`** from `+48 V` through a **reinforced-insulation isolated `48 V → 12 V` DC-DC (`~20 W`, *TBD*, not price-checked)** on the non-floating MCU side (keeping the `>= 5 mm` floating CAT II `300 V` measurement barrier intact). No `230 V` parts inside the module.
+- **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
+  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (green accent ring/strip), top row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 M` rear connector; optional 1-slot standalone sleeve with external `48 V` brick. `10 A` current jack routes directly to Mainboard shunt; `4×` shrouded `4 mm` safety banana sockets (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`) on the bottom row.
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** displaying large `5.5-digit` primary + secondary readout, fast analog bargraph, and Min/Max/Avg/Histogram + `2× EC11` / `8` keys
-- **Calibration from day one:** `M24C64` EEPROM storing per-range gain, offset, AC flatness, and 4WΩ lead null coefficients
-- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
+- **Calibration & slot ID from day one:** `M24C64` calibration EEPROM + non-isolated **`M24C64` slot ID EEPROM** on `+5 V_SB`
+- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`, moved to the backplane interface) connects automatically to `lab_hub` over `DIN 41612 M` (`SCPI` + live `JSON`/`CSV` + `TRIG_A/B`), with optional standalone USB-C in a 1-slot sleeve.
 
 ## Architecture
 
@@ -37,10 +37,12 @@ Front Shrouded Jacks (V/Ω, COM, mA/SENSE, 10A)
                ▲ (Floating Measurement Core — ±5 V linear from B1212S-2WR2)
 ═══════════════╪══════ 5 mm PCB Isolation Slot ═══════════════════════════════
                ▼ (2x ISO7741DWR SPI Isolation)
-230 V AC ─► Mean Well IRM-20-12 (12 V) ─► TPS54331 (5 V) ─► STM32G431CBT6
-                                                              ├── I2C ─► M24C64 (Cal EEPROM)
-                                                              ├── 2x15 ─► ST7796S 3.5" + EC11 + 8 keys + Buzzer
-                                                              └── ISO7741 + B0505S ─► CH343P ─► USB-C
+DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
+  ├──► Slot ID EEPROM (M24C64, non-isolated on +5 V_SB) + ISO7741DWR (USB/TRIG barrier)
+  └──► Reinforced Isolated 48 V → 12 V DC-DC (~20 W, TBD) ─► TPS54331 (5 V) ─► STM32G431CBT6
+                                                                                ├── I2C ─► M24C64 (Cal EEPROM)
+                                                                                ├── 2x15 ─► ST7796S 3.5" + EC11 + 8 keys + Buzzer
+                                                                                └── UART ─► ESP32-C6 (Wi-Fi, MCU-side)
 ```
 
 - **Why `AD7175-2` + `ADR4525B` (`5.5` digits) instead of `ADS1115` or `4.5-digit` DMM chipset:** `AD7175-2` reaches `24` noise-free bits at `5–20 SPS` (`~20` bits even at `2.5 kSPS`) and integrates programmable input buffers + `50/60 Hz` simultaneous line-cycle rejection. Paired with `ADR4525B` (`2 ppm/°C`), it achieves real `200,000`-count (`0.012%` class) stability so you can use `multimeter/` to calibrate `bench_psu/` and `electronic_load/`!
@@ -49,8 +51,8 @@ Front Shrouded Jacks (V/Ω, COM, mA/SENSE, 10A)
 - **Why `10× RT1206BRD071ML` (`1 MΩ 0.1%`) in series:** a single `1206` resistor is only rated to `200 V` working voltage; `10` in series shares `300 V RMS` (`425 Vpk`) across `10` elements (`< 43 V` per resistor), avoiding voltage-coefficient drift and breakdown!
 
 ## Enclosure & Mechanical
-- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` shared angled desktop shell.
-- **Front Panel (`168 × 72 mm`):** `3.5"` `480×320` IPS TFT left, `2× EC11` (`Range/Rel` + `Menu/Trig`) + `8` keys (`VDC`, `VAC`, `IDC/IAC`, `OHM/4W`, `DIODE/CONT`, `CAP`, `HOLD`, `REL/NULL`) right, plus bottom cutout for `4×` shrouded `4 mm` safety banana jacks (`19.05 mm` pitch) directly on the Mainboard's floating zone!
+- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the top row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 M`, bottom-to-top airflow).
+- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT top-left, `2× EC11` (green accent rings) + `8` keys (`VDC`, `VAC`, `IDC/IAC`, `OHM/4W`, `DIODE/CONT`, `CAP`, `HOLD`, `REL/NULL`), bottom-row `4×` shrouded `4 mm` safety banana jacks (`19.05 mm` pitch) directly on the Mainboard's floating CAT II zone.
 
 ## Components (BOM v1)
 
@@ -110,6 +112,8 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 ## Cost estimate (`2026-11-25`, full landed Romania budget)
 
+> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `Mean Well IRM-20-12` and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + `~20 W` reinforced-insulation isolated `48 V → 12 V` DC-DC, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
+
 > **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
 ### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
@@ -148,7 +152,7 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 *Notes:* Real certified `500 V` ceramic HRC multimeter fuses (`~$7.5` each at TME) are explicitly budgeted rather than cheap glass fuses. JLC+LCSC batch exceeds €150 IOSS limit → formal customs clearance included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Wireless, Lab Hub & AI Integration (`2026-11-26`)
-- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** (`LCSC: TBD`, rough estimate `+$3–$5` BOM, not price-checked) on the **non-floating Earth/MCU side** (behind the `>= 5 mm` floating CAT II isolation slot), powered from the instrument's internal `IRM-20-12` → `3.3 V` digital rail (with RF keep-out) and linked to `STM32G431` via UART — Wi-Fi is inherently galvanically isolated over the air and **works with no USB cable connected**. Exposes **mDNS (`multimeter.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `5.5-digit` datalogging, and **`HTTP REST`**. Enables hands-free wireless logging of drift, thermal coefficients, and rail stability with zero ground-loop coupling to the PC. Front-panel RF mute disables Wi-Fi during microvolt-level metrology runs.
+- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** (`LCSC: TBD`, rough estimate `+$3–$5` BOM, not price-checked) on the **non-floating Earth/MCU side** (behind the `>= 5 mm` floating CAT II isolation slot), powered from the module's internal reinforced-isolated `48 V → 12 V → 3.3 V` digital rail (with RF keep-out) and linked to `STM32G431` via UART — Wi-Fi is inherently galvanically isolated over the air and **works with no USB cable connected**. Exposes **mDNS (`multimeter.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `5.5-digit` datalogging, and **`HTTP REST`**. Enables hands-free wireless logging of drift, thermal coefficients, and rail stability with zero ground-loop coupling to the PC. Front-panel RF mute disables Wi-Fi during microvolt-level metrology runs.
 - **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN, acting as the precision reference meter for automated calibration and verification routines across `bench_psu`, `electronic_load`, and `battery_tester`.
 - **AI integration (`MCP` / automated metrology):** exposes typed **MCP** tools (`dmm_set_function`, `dmm_set_range`, `dmm_read_value`, `dmm_start_log`, `dmm_get_stats`, `dmm_zero_rel`) via PC bridge or `lab_hub`. An AI agent can run automated multi-point calibration scripts, compute drift (`ppm/°C`), verify board power rails against a netlist table, and flag out-of-spec voltages automatically.
 

@@ -12,19 +12,21 @@ A `1S–6S` battery analyzer and cell-sorting instrument combining **4-wire `1 k
   - **Charge (`BQ25756`):** programmable `0.1–5.0 A` CC/CV up to `25.2 V` (`6S`) with `BQ76952` per-cell voltage monitoring and balancing
   - **Discharge (`2× IRFP250N` linear sink):** programmable `0.1–10.0 A` (`100 W` continuous on heatsink + fan), operates cleanly down to `0.5 V` for `1S` deep-discharge curves
 - **Automated cell-sorting / cycle mode:** Charge → Rest (1 h) → 1 kHz AC IR → CC Discharge (`mAh`/`Wh`) → Recharge to storage (`3.85 V/cell`) with curve plotting on the `3.5"` screen and CSV export over isolated USB-C
-- **Mains powered (`230 V AC`):** rear IEC C14 fused/switched inlet + PE earth → internal **Mean Well LRS-150-24** (`24 V / 6.5 A`, `159 × 97 × 30 mm`), decided `2026-11-19`
-- **Shared bench instrument enclosure family (`2026-11-19`):**
-  - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`), `2-PCB` modular split (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`)
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy `230 V` Mean Well `LRS-150-24` + IEC C14 inlet. Draws up to **`150 W`** from `+48 V` through an **isolated `48 V → 24 V` DC-DC (`~150 W`, *TBD*, not price-checked)** so pack terminals stay fully floating. No `230 V` parts inside the module.
+- **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
+  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (yellow accent ring/strip), bottom row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 M` rear connector; optional 1-slot standalone sleeve with external `48 V` brick
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `6` tactile keys
-- **Calibration from day one (`PROJECTS.md`):** `M24C64` EEPROM storing voltage, current, per-cell tap, and `1 kHz` AC IR magnitude/phase calibration coefficients + `CRC32`
-- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
+- **Calibration & slot ID from day one (`PROJECTS.md`):** `M24C64` calibration EEPROM on the floating MCU side + non-isolated **`M24C64` slot ID EEPROM** on `+5 V_SB`
+- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`, moved to the backplane interface) connects automatically to `lab_hub` over `DIN 41612 M` (`SCPI` + live `JSON`/`CSV`), with optional standalone USB-C in a 1-slot sleeve.
 
 ## Architecture
 
 ```
-230 V AC ─ IEC C14 (fuse + switch + PE) ─► Mean Well LRS-150-24 (24 V / 6.5 A)
-   ├──► BQ25756 (4x BSC070N10NS5, 10 µH) ──► Charge Path ──┐
-   └──► LMR36520 (12 V fan) ─► TPS54331 (5 V) ─► 3.3 V D/A │
+DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
+   ├──► Slot ID EEPROM (M24C64, non-isolated on +5 V_SB) + ISO7741DWR (USB/TRIG barrier)
+   └──► Isolated 48 V → 24 V DC-DC (~150 W, TBD) ─► FLOATING 24 V BUS
+           ├──► BQ25756 (4x BSC070N10NS5, 10 µH) ──► Charge Path ──┐
+           └──► LMR36520 (12 V fan) ─► TPS54331 (5 V) ─► 3.3 V D/A │
                                                            ├──► TQ2-5V Isolate ─► XT60 + Kelvin 4W
 2x IRFP250N + 50mΩ + 2x OPA2188 ─────────► Discharge Sink ─┘         ▲
                                                                      │ (Relay disconnects C_bulk during IR!)
@@ -40,11 +42,11 @@ Balance Header (JST-XH 7P) ─► BQ76952 (6S Monitor / Balance) ── I2C ─�
 - **Why relay-disconnect (`TQ2-5V`) the charger and load during `1 kHz` AC IR:** `BQ25756`'s output ceramic/electrolytic capacitor bank has `~10–30 mΩ` ESR at `1 kHz` — in parallel with a `15 mΩ` 18650 cell, it would cut the measured IR reading in half! Opening the `TQ2-5V` relay disconnects the power stages completely during the `200 ms` `AD9833` `1 kHz` Kelvin measurement.
 - **Why `BQ25756` + `BQ76952`:** shared directly with `powerbank/` (`powerbank` uses the exact same pair for `6S` Li-ion packs); `BQ25756` charges `1S` through `6S` seamlessly from `24 V` via 4-switch buck-boost, while `BQ76952` monitors individual cell taps and temperature during `2S–6S` cycling.
 - **Why linear `2× IRFP250N` discharge instead of switching load:** a linear sink maintains accurate `0.1–10.0 A` discharge all the way down to `0.5 V` (`1S` deeply discharged cell) with zero current ripple corrupting the capacity curve.
-- **Power budget:** `LRS-150-24` (`156 W`) covers `100 W` charging (`25.2 V @ 4 A` or `4.2 V @ 5 A`) plus `12 V` heatsink fan (`~5 W`) and control logic (`~1.5 W`).
+- **Power budget (`../FRAME.md`):** **`150 W` max** from `+48 V` backplane via isolated `48 V → 24 V` DC-DC (*TBD*) covering `100 W` charging (`25.2 V @ 4 A` or `4.2 V @ 5 A`), `12 V` heatsink fan (`~5 W`), and control/Wi-Fi logic (`~2 W`).
 
 ## Enclosure & Mechanical
-- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` angled (`~15°`) shared family shell (`LRS-150-24` is `159 × 97 × 30 mm`, fitting horizontally in the lower chassis cavity beneath/behind the Mainboard with thermal standoff clearance).
-- **Front Panel (`168 × 72 mm`):** `3.5"` `480×320` IPS TFT, `2× EC11`, `6` keys (`IR TEST`, `CHG`, `DSG`, `CYCLE`, `CELLS`, `START/STOP`), front `XT60` + `JST-XH 7P` balance socket + `4× 4 mm` banana sockets for 4-wire Kelvin probes (`FORCE+`, `SENSE+`, `SENSE-`, `FORCE-`).
+- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the bottom row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 M`, bottom-to-top airflow).
+- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT, `2× EC11` (yellow accent rings), `6` keys (`IR TEST`, `CHG`, `DSG`, `CYCLE`, `CELLS`, `START/STOP`), bottom-row `XT60` + `JST-XH 7P` balance socket + `4× 4 mm` Kelvin banana sockets (`FORCE+`, `SENSE+`, `SENSE-`, `FORCE-`).
 
 ## Components (BOM v1)
 
@@ -102,6 +104,8 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 `STM32G431CBT6`, `BQ76952PFBR`, `ADS1256IDBR`, `AD9833BRMZ` (MSOP-10), `INA826`, `OPA2188`, `REF5025`, `M24C64`, `TPS54331`, `ISO7741DWR`, `FH12-40S`, `IRFP250N` (×2 TO-247), `TQ2-5V`, `B0505S`, `EC11` (×2), `2×15` header.
 
 ## Cost estimate (`2026-11-25`, full landed Romania budget)
+
+> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `Mean Well LRS-150-24` and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + `~150 W` isolated `48 V → 24 V` DC-DC, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
 
 > **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 

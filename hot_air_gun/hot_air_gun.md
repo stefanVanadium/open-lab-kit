@@ -40,7 +40,8 @@ Blower I/S & Reed ──► OPA2188 + LM393 HW Interlock ─────┼─�
 - **Why `MAX31856MUD+T` + `BTA24-600B` + `H11AA1M`:** 100% identical heater-controller block as `hot_plate/`, cutting schematic and firmware effort in half.
 
 ## Enclosure & Mechanical
-- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` shared angled bench shell (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`), with a side-mounted magnetic wand cradle wired to the reed-switch input (`or wand's internal reed switch`).
+- **Rework Dock placement (`2026-11-26`, `../FRAME.md`):** stays outside the 3U measurement mainframe in the dedicated right-hand **Rework Dock**, fed from the frame's switched **`REWORK` mains outlet (`IEC C13`, 10 A — dropped by E-Stop, Master Switch, or Rework Kill)**. Retains its own internal hardware blower-loss/cradle/OTP contactor (`HF115F`).
+- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` rework dock enclosure (`Front Panel 168 × 72 mm` + `Mainboard 168 × 125 mm`, orange accent ring), with a side-mounted magnetic wand cradle wired to the reed-switch input (`or wand's internal reed switch`).
 - **Wand connector:** `8-pin` locking aviation plug (`GX16-8` or `GX20-8` rated `250 V / 5 A`) with separated pin grouping (Pins 1–2: `230 V` Heater, Pin 3: `PE Earth`, Pins 4–5: `24 V` Fan, Pins 6–7: `K-TC`, Pin 8: `Reed`).
 
 ## Components (BOM v1)

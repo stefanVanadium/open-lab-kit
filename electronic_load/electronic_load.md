@@ -11,13 +11,13 @@ A programmable DC electronic load (`0–60 V`, `0–15 A`, `150 W` continuous) w
 - **4-wire Kelvin remote sense:** front `+S / -S` banana terminals so `CV` and `V_DUT` readings ignore high-current lead voltage drop (`0–15 A`)
 - **Thermal-runaway-proof linear bank:** `3× IRFP260N` (`TO-247`) each driven by its own dedicated **`OPA2188`** zero-drift op-amp loop and `50 mΩ` Kelvin shunt (`5 A` max per FET = `1.25 W` per shunt, `50 W` max per FET), decided `2026-11-19`
 - **Input protection:** back-to-back reverse-polarity blocking & soft-start disconnect (`4× BSC070N10NS5`), hardware `OVP / OCP / OPP / OTP` latch, dual heatsink NTCs (`NCP18XH103F03RB`), `12 V` PWM fan
-- **Mains powered (`230 V AC`):** rear IEC C14 fused/switched inlet + PE earth → internal **Mean Well IRM-20-12** (`12 V / 1.8 A`) powering fan, analog control, display, and isolated USB-C (`2026-11-19`)
-- **Shared bench instrument enclosure family (`2026-11-19`):**
-  - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`) with rear fan exhaust & front intake
-  - **2-PCB modular split:** `Front Panel` (`168 × 72 mm`) + `Mainboard` (`168 × 125 mm`). `15 A` load paths wire directly from Mainboard copper lugs to front banana jacks
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy `230 V` Mean Well `IRM-20-12` + IEC C14 inlet. Draws up to **`25 W`** from `+48 V` through an **isolated `48 V → 12 V` DC-DC (`~25 W`, *TBD*, not price-checked)** so load input terminals stay fully floating (preventing ground loops with `bench_psu` or DUT). The `150 W` sunk power comes from the DUT, not the frame. No `230 V` parts inside the module.
+- **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
+  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (yellow accent ring/strip), bottom row of the 2-tier 19" subrack; optional 1-slot standalone sleeve with external `48 V` brick
+  - **2-PCB modular split:** `Front Panel` UI PCB + **`100 × 160 mm` Eurocard `Mainboard`** with rear `DIN 41612 type M` connector (`+48 V`, `+5 V_SB`, `USB 2.0`, `I²C`, `TRIG_A/B`, `ESTOP#`). `15 A` load paths wire directly from Mainboard copper lugs to bottom-row front banana jacks.
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `6` tactile keys + Load ON/OFF switch
-- **Calibration & PC logging from day one:** `M24C64` EEPROM + `ADS1256` 24-bit readback + isolated USB-C SCPI (`CH343P` + `ISO7741` + `B0505S`)
-- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
+- **Calibration, slot ID & PC logging from day one:** `M24C64` calibration EEPROM on the floating MCU side + non-isolated **`M24C64` slot ID EEPROM** on `+5 V_SB`; `ADS1256` 24-bit readback; isolated USB (`CH343P` + `ISO7741DWR`) moved to the backplane interface.
+- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`) connects automatically to `lab_hub` over `DIN 41612 M` (`SCPI` + live `JSON`/`CSV` + `TRIG_A/B` transient sync), with optional standalone USB-C in a 1-slot sleeve.
 
 ## Architecture
 
@@ -35,19 +35,21 @@ STM32G431CBT6
   ├── 2x15 header ──► Front Panel (ST7796S 3.5", 2x EC11, 6 keys, LEDs)
   └── USART ──► ISO7741DWR + B0505S-1WR3 ──► CH343P ──► Isolated USB-C (SCPI/CSV)
 
-230 V AC ─ IEC C14 ─► Mean Well IRM-20-12 (12 V) ─┬─► 12 V PWM CPU Fan
-                                                  └─► TPS54331 (5 V) ─► AMS1117 / LP5907 (3.3 V D/A)
+DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
+  ├──► Slot ID EEPROM (M24C64, non-isolated on +5 V_SB) + ISO7741DWR (USB/TRIG barrier)
+  └──► Isolated 48 V → 12 V DC-DC (~25 W, TBD) ─┬─► 12 V PWM Heatsink Fan (if needed)
+                                                 └─► TPS54331 (5 V) ─► AMS1117 / LP5907 (3.3 V D/A + ESP32-C6)
 ```
 
 - **Why `3× IRFP260N` with 3 independent `OPA2188` loops instead of 1 big FET or shared gate resistor:** MOSFETs in linear mode have a negative $V_{GS(th)}$ tempco (Spirito effect); paralleling gates directly causes the hottest FET to hog all current and fail. Three independent `OPA2188` (`55 µV` max offset, zero-drift) loops force exact `I_TOTAL / 3` current sharing (`<= 5 A` and `<= 50 W` per `TO-247` die).
 - **Why `ADS1256` (`24-bit`) + `REF5025`:** gives sub-`100 µV` voltage readback and sub-`100 µA` current resolution for accurate `mAh`/`Wh` battery integration and `CR`/`CP` digital outer loops without trimming pots.
 - **Why `4× BSC070N10NS5` (`2S2P` back-to-back) at the input:** protects the MOSFET bank against accidental reversed battery connections without a `0.7 V × 15 A = 10.5 W` series Schottky diode drop, letting the load sink down to `< 0.5 V` at `15 A`!
-- **Power budget:** `IRM-20-12` (`21.6 W`) handles `12 V` CPU heatsink fan (`~4–6 W`), `STM32G431 + ST7796S` (`~1.5 W`), and `ISO7741/B0505S` (`~0.5 W`) with huge margin.
+- **Power budget (`../FRAME.md`):** **`25 W` max** from `+48 V` backplane via isolated `48 V → 12 V` DC-DC (*TBD*) for fan (`~4–6 W`), `STM32G431 + ST7796S + ESP32-C6` (`~2 W`), and analog control.
 
 ## Enclosure & Mechanical
-- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` angled (`~15°`) shared family shell.
-- **Thermal assembly:** `3× IRFP260N` bolted horizontally/vertically (via ceramic `Al2O3` or Sil-Pad insulators + M3 screws) to an `~80 × 80 × 35 mm` skived/extruded aluminum CPU cooler with `80 mm` `12 V` PWM fan exhausting out the rear grill.
-- **Front Panel PCB (`168 × 72 mm`):** `3.5"` `480×320` IPS TFT, `2× EC11` encoders (`Value` + `Step/Mode`), `6` tactile keys (`CC/CV/CR/CP`, `PULSE`, `BATT`, `TRIG`, `MENU`, `LOAD ON/OFF`), and front cutout for `4× 4 mm` banana jacks (`+LOAD`, `-LOAD`, `+SENSE`, `-SENSE` on `19.05 mm` pitch) wired via `12 AWG` / M4 lugs to the Mainboard.
+- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the bottom row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 M`).
+- **Thermal assembly:** `3× IRFP260N` bolted via ceramic `Al2O3` / Sil-Pad insulators to an extruded aluminum heatsink oriented vertically for the frame's bottom-to-top fan-tray airflow (dedicated local fan TBD in `ARCH:` for `150 W` continuous in `21 HP`).
+- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT, `2× EC11` encoders (yellow accent rings), `6` tactile keys (`CC/CV/CR/CP`, `PULSE`, `BATT`, `TRIG`, `MENU`, `LOAD ON/OFF`), and bottom-row `4× 4 mm` banana jacks (`+LOAD`, `-LOAD`, `+SENSE`, `-SENSE` on `19.05 mm` pitch) wired via `12 AWG` / M4 lugs to the Mainboard.
 
 ## Components (BOM v1)
 
@@ -106,6 +108,8 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 `STM32G431CBT6` (LQFP-48), `ADS1256IDBR` (SSOP-28), `INA240A1PWR` (TSSOP-8), `OPA2188AIDR` / `REF5025` / `M24C64` / `TPS54331` / `ISO7741DWR` (SOIC), `FH12-40S-0.5SH(55)` (FPC), `IRFP260N` (×3 TO-247), `B0505S-1WR3`, `EC11`, `2×15` header, banana lugs.
 
 ## Cost estimate (`2026-11-25`, full landed Romania budget)
+
+> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `Mean Well IRM-20-12` and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + `~25 W` isolated `48 V → 12 V` DC-DC, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
 
 > **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 

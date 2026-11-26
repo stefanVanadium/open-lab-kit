@@ -39,7 +39,8 @@ Secondary Sensor (RTD/TC) ─► OPA2188 ─► LM393 HW OTP + STM32 ADC ──�
 - **Why dual independent sensors + `HF115F` relay:** triacs typically fail short-circuit (`100%` ON). Software alone cannot save a shorted triac; the hardware `LM393` + `HF115F` relay (`16 A`) breaks AC Live unconditionally before the `300 °C` one-shot thermal fuse even has to sacrifice itself.
 
 ## Enclosure & Mechanical
-- **Layout:** `150 × 150 mm` aluminum hot plate mounted on ceramic/stainless standoffs above an insulated air-gap + reflector tray; slanted `~15°` front bezel (`185 × 88 mm` matching the bench aesthetic) sits forward/below a stainless thermal shield so the `3.5"` TFT and `EC11` stay `< 45 °C` during `260 °C` reflows.
+- **Rework Dock placement (`2026-11-26`, `../FRAME.md`):** stays outside the 3U measurement mainframe in the dedicated right-hand **Rework Dock**, fed from the frame's switched **`REWORK` mains outlet (`IEC C13`, 10 A — dropped by E-Stop, Master Switch, or Rework Kill)**. Retains its own internal hardware OTP contactor (`HF115F`) and `300 °C` thermal fuse.
+- **Layout:** `150 × 150 mm` aluminum hot plate mounted on ceramic/stainless standoffs above an insulated air-gap + reflector tray; slanted `~15°` front bezel (`185 × 88 mm`, orange accent ring) sits forward/below a stainless thermal shield so the `3.5"` TFT and `EC11` stay `< 45 °C` during `260 °C` reflows.
 
 ## Components (BOM v1)
 
