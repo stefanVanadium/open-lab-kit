@@ -1,0 +1,186 @@
+# Electronic Load
+
+Author: Stefan Jipa
+
+## Goal
+A programmable DC electronic load (`0–60 V`, `0–15 A`, `150 W` continuous) with independent parallel linear MOSFET current loops, 4-wire remote sense, `CC / CV / CR / CP / Pulse` modes, battery capacity cutoff, and `M24C64` EEPROM calibration.
+
+## Requirements
+- **Sink range:** `0.5–60.0 V`, `0.000–15.000 A`, **`150 W` continuous** dissipation (`200 W` peak `< 30 s` while heatsink `< 65 °C`), decided `2026-11-19`
+- **Operating modes:** Constant Current (`CC`), Constant Voltage (`CV`), Constant Resistance (`CR`), Constant Power (`CP`), **Dynamic Transient Pulse** (up to `10 kHz` slew testing for power supplies), and **Battery Discharge** (`mAh`/`Wh` integration + programmable cutoff voltage)
+- **4-wire Kelvin remote sense:** front `+S / -S` banana terminals so `CV` and `V_DUT` readings ignore high-current lead voltage drop (`0–15 A`)
+- **Thermal-runaway-proof linear bank:** `3× IRFP260N` (`TO-247`) each driven by its own dedicated **`OPA2188`** zero-drift op-amp loop and `50 mΩ` Kelvin shunt (`5 A` max per FET = `1.25 W` per shunt, `50 W` max per FET), decided `2026-11-19`
+- **Input protection:** back-to-back reverse-polarity blocking & soft-start disconnect (`4× BSC070N10NS5`), hardware `OVP / OCP / OPP / OTP` latch, dual heatsink NTCs (`NCP18XH103F03RB`), `12 V` PWM fan
+- **Mains powered (`230 V AC`):** rear IEC C14 fused/switched inlet + PE earth → internal **Mean Well IRM-20-12** (`12 V / 1.8 A`) powering fan, analog control, display, and isolated USB-C (`2026-11-19`)
+- **Shared bench instrument enclosure family (`2026-11-19`):**
+  - Angled (`~15°`) desktop shell (`185 × 165 × 88 mm`) with rear fan exhaust & front intake
+  - **2-PCB modular split:** `Front Panel` (`168 × 72 mm`) + `Mainboard` (`168 × 125 mm`). `15 A` load paths wire directly from Mainboard copper lugs to front banana jacks
+  - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `6` tactile keys + Load ON/OFF switch
+- **Calibration & PC logging from day one:** `M24C64` EEPROM + `ADS1256` 24-bit readback + isolated USB-C SCPI (`CH343P` + `ISO7741` + `B0505S`)
+- **Host connectivity (PC / laptop / server)**: galvanically isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`) works plug-and-play (USB-C or USB-A cable, driverless CDC-ACM on Linux/macOS/Windows) exposing `SCPI` control and live `JSON`/`CSV` data readout directly to any computer/server or aggregated via the upcoming `lab_hub`.
+
+## Architecture
+
+```
+DUT + / - ─► 4x BSC070N10NS5 (Rev-Pol + Enable) ─┬─► Q1 (IRFP260N) ─ 50 mΩ ─┐ (Loop 1: OPA2188)
+                                                 ├─► Q2 (IRFP260N) ─ 50 mΩ ─┼─► Star GND
+                                                 └─► Q3 (IRFP260N) ─ 50 mΩ ─┘ (Loop 3: OPA2188)
+DUT +S / -S ─► OPA2188 Diff Sense ──► ADS1256 (24-bit) & CV Error Amp
+
+STM32G431CBT6
+  ├── SPI1 ──► DAC80502 (16-bit I_SET, V_LIM) + ADS1256 (24-bit V_SENSE, I_SENSE)
+  ├── DAC1 ──► Analog MUX / Pulse Switch (CC transient square wave up to 10 kHz)
+  ├── ADC  ──► 2x Heatsink NTC + INA240A1 (fast over-current) + Fan Tach
+  ├── I2C1 ──► M24C64 (EEPROM calibration)
+  ├── 2x15 header ──► Front Panel (ST7796S 3.5", 2x EC11, 6 keys, LEDs)
+  └── USART ──► ISO7741DWR + B0505S-1WR3 ──► CH343P ──► Isolated USB-C (SCPI/CSV)
+
+230 V AC ─ IEC C14 ─► Mean Well IRM-20-12 (12 V) ─┬─► 12 V PWM CPU Fan
+                                                  └─► TPS54331 (5 V) ─► AMS1117 / LP5907 (3.3 V D/A)
+```
+
+- **Why `3× IRFP260N` with 3 independent `OPA2188` loops instead of 1 big FET or shared gate resistor:** MOSFETs in linear mode have a negative $V_{GS(th)}$ tempco (Spirito effect); paralleling gates directly causes the hottest FET to hog all current and fail. Three independent `OPA2188` (`55 µV` max offset, zero-drift) loops force exact `I_TOTAL / 3` current sharing (`<= 5 A` and `<= 50 W` per `TO-247` die).
+- **Why `ADS1256` (`24-bit`) + `REF5025`:** gives sub-`100 µV` voltage readback and sub-`100 µA` current resolution for accurate `mAh`/`Wh` battery integration and `CR`/`CP` digital outer loops without trimming pots.
+- **Why `4× BSC070N10NS5` (`2S2P` back-to-back) at the input:** protects the MOSFET bank against accidental reversed battery connections without a `0.7 V × 15 A = 10.5 W` series Schottky diode drop, letting the load sink down to `< 0.5 V` at `15 A`!
+- **Power budget:** `IRM-20-12` (`21.6 W`) handles `12 V` CPU heatsink fan (`~4–6 W`), `STM32G431 + ST7796S` (`~1.5 W`), and `ISO7741/B0505S` (`~0.5 W`) with huge margin.
+
+## Enclosure & Mechanical
+- **Outer shell:** `185 mm (W) × 165 mm (D) × 88 mm (H)` angled (`~15°`) shared family shell.
+- **Thermal assembly:** `3× IRFP260N` bolted horizontally/vertically (via ceramic `Al2O3` or Sil-Pad insulators + M3 screws) to an `~80 × 80 × 35 mm` skived/extruded aluminum CPU cooler with `80 mm` `12 V` PWM fan exhausting out the rear grill.
+- **Front Panel PCB (`168 × 72 mm`):** `3.5"` `480×320` IPS TFT, `2× EC11` encoders (`Value` + `Step/Mode`), `6` tactile keys (`CC/CV/CR/CP`, `PULSE`, `BATT`, `TRIG`, `MENU`, `LOAD ON/OFF`), and front cutout for `4× 4 mm` banana jacks (`+LOAD`, `-LOAD`, `+SENSE`, `-SENSE` on `19.05 mm` pitch) wired via `12 AWG` / M4 lugs to the Mainboard.
+
+## Components (BOM v1)
+
+JLC prices / stock checked on `2026-11-19` (qty 1–9).
+
+### Power Sink & Protection
+| What | Part | LCSC | Package | Stock | Price | Qty | Type |
+|---|---|---|---|---|---|---|---|
+| linear sink MOSFETs | **IRFP260N** (200 V) | C33129608 | TO-247 | 612 | $0.90 | 3 | extended |
+| 50 mΩ Kelvin shunts | **WSL2512R0500FEA** (1%, 2 W) | C413486 | 2512 | 37174 | $0.20 | 3 | extended |
+| rev-pol / enable FETs | **BSC070N10NS5** (100 V, 7 mΩ) | C534364 | TDSON-8 (5×6) | 20466 | $0.57 | 4 | extended |
+| input TVS clamp | **SMB15J28AX** | C3038081 | SMB | 1540 | $0.15 | 2 | extended |
+| clamp diode | **SS510** | C65010 | SMA | 227882 | $0.05 | 2 | extended |
+| 12 V → 5 V buck | **TPS54331DR** | C9865 | SOIC-8 | 346905 | $0.29 | 1 | extended |
+| 3.3 V digital LDO | **AMS1117-3.3** | C6186 | SOT-223 | 1337340 | $0.20 | 1 | **basic** |
+| 3.3 V analog LDO | **LP5907MFX-3.3** | C5370990 | SOT-23-5 | 176565 | $0.10 | 1 | extended |
+
+### Precision Analog & Readback
+| What | Part | LCSC | Package | Stock | Price | Qty | Type |
+|---|---|---|---|---|---|---|---|
+| zero-drift loop amp | **OPA2188AIDR** | C17271 | SOIC-8 | 39831 | $0.96 | 2 | extended |
+| 16-bit dual DAC | **DAC80502DRXR** | C1880990 | WSON-10 | 958 | $8.20 | 1 | extended |
+| 24-bit ADC | **ADS1256IDBR** | C28186 | SSOP-28 | 5206 | $5.71 | 1 | extended |
+| 80 V CM current amp | **INA240A1PWR** | C93965 | TSSOP-8 | 4043 | $3.17 | 1 | extended |
+| 2.5 V precision ref | **REF5025AIDR** | C11341 | SOIC-8 | 22708 | $0.91 | 1 | extended |
+| heatsink NTCs | **NCP18XH103F03RB** | C13564 | 0603 | 255884 | $0.05 | 3 | extended |
+
+### Control, Isolation & UI
+| What | Part | LCSC | Package | Stock | Price | Qty | Type |
+|---|---|---|---|---|---|---|---|
+| MCU | **STM32G431CBT6** | C529355 | LQFP-48 | 5152 | $4.77 | 1 | extended |
+| 25 MHz crystal | **XXCEELNANF-25MHZ** | C117869 | SMD3225-4P | 4002 | $0.15 | 1 | extended |
+| cal EEPROM | **M24C64-RMN6TP** | C79988 | SOIC-8 | 92991 | $0.17 | 1 | extended |
+| USB-UART | **CH343P** | C2846043 | TQFN-16-EP | 14736 | $1.00 | 1 | extended |
+| digital isolator | **ISO7741DWR** | C571196 | SOIC-16-300 | 11808 | $1.53 | 1 | extended |
+| isolated 5 V DC-DC | **B0505S-1WR3** | C497204 | SIP | 34 | $1.02 | 1 | extended |
+| USB-C / ESD | **TYPE-C-31-M-12** + **USBLC6-2SC6** | C165948 / C7519 | SMD / SOT-23-6 | >30k | $0.35 | 1 | extended |
+| IO / glue diodes | **74HC595D** / **SS14** / **B5819W** / **BAV99** | C5947 / C2480 / C8598 / C2500 | SO-16 / SMA / SOT23 | >316k | ~$0.25 | 8 | **basic** |
+| rotary encoders | **EC11E18244AU** | C202365 | THT | 3180 | $2.32 | 2 | extended |
+| tact buttons | **K2-1102SP-A4SC-04** | C83916 | SMD 6×6 | 53969 | $0.06 | 6 | extended |
+| TFT FPC / B2B | **FH12-40S-0.5SH(55)** + **2×15** header | C202114 / C5337168 / C2897416 | SMD / THT | >1100 | $1.61 | 1 | extended |
+
+### External / Mechanical (non-LCSC)
+| What | Part | Source | Price | Qty | Notes |
+|---|---|---|---|---|---|
+| 12 V / 1.8 A AC-DC | **Mean Well IRM-20-12** | TME / DigiKey | ~$9.5 | 1 | Encapsulated mains aux module |
+| shared display | **3.5" 480×320 IPS TFT (`ST7796S`)** | AliExpress | ~$7 | 1 | Non-touch |
+| heatsink / fan / jacks | 150 W CPU heatsink + 80 mm PWM fan, 4× banana jacks, IEC C14 | Local / TME | ~$20 | 1 | `19.05 mm` jack pitch |
+
+## Who solders what
+
+### JLC (assembly) — ~6 extended types (~$18 fees)
+`WSL2512R0500FEA` (×3), `DAC80502DRXR`, `BSC070N10NS5` (×4), `XXCEELNANF-25MHZ`, `CH343P`, `NCP18XH103F03RB` (×3), plus `basic` (`AMS1117-3.3`, `74HC595D`, `SS14`, `B5819W`, `BAV99`, 0603/0805 passives).
+
+### Me (iron + flux)
+`STM32G431CBT6` (LQFP-48), `ADS1256IDBR` (SSOP-28), `INA240A1PWR` (TSSOP-8), `OPA2188AIDR` / `REF5025` / `M24C64` / `TPS54331` / `ISO7741DWR` (SOIC), `FH12-40S-0.5SH(55)` (FPC), `IRFP260N` (×3 TO-247), `B0505S-1WR3`, `EC11`, `2×15` header, banana lugs.
+
+## Cost estimate (`2026-11-25`, full landed Romania budget)
+
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
+
+### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| 5× Mainboard (`168×125 mm`, 4L, `2 oz` copper) + 5× Front Panel (`168×72 mm`, 2L) | 85 | 415 |
+| Economic PCBA setup + stencil (2 Mainboards; Front Panel hand-soldered) | 10 | 49 |
+| Extended feeder loading (`~6` types × `$3`) | 18 | 88 |
+| LCSC BOM (`~$42`/board + `5%` passives/attrition spares) × `2` boards | 88 | 429 |
+| Shipping JLC/LCSC → Romania (DHL / FedEx Express) | 30 | 146 |
+| Romanian customs duty (~`2.5%` blended TARIC on CIF; >€150 formal clearance) | 6 | 29 |
+| DHL / FedEx RO formal customs brokerage & disbursement (~`140 RON`) | 29 | 142 |
+| Romania VAT (`21%` on CIF + duty + brokerage) | 56 | 273 |
+| **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **322** | **1,571** |
+
+### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+
+| Line item | ~$ | ~RON |
+|---|---:|---:|
+| Mean Well `IRM-20-12` (`~$9.5`) + `3.5"` `ST7796S` TFT (`~$7`) + `150 W` CPU heatsink + `80 mm` PWM fan + `4×` banana jacks + IEC C14 (`~$25.5`) (net) | 42 | 205 |
+| Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
+| Romania VAT (`21%` on external hardware + shipping) | 12 | 59 |
+| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
+| `12 AWG` high-current wiring, M4 ring lugs, `3×` TO-247 `Al2O3`/Sil-Pad thermal insulators + paste, solder/flux (landed) | 18 | 88 |
+| **Subtotal — External, enclosure & consumables (1 unit landed)** | **116** | **566** |
+
+### 3. Total prototype budget scenarios
+
+| Scenario | ~$ | ~€ | ~RON | What it covers |
+|---|---:|---:|---:|---|
+| **A. Realistic v1 prototype (baseline)** | **438** | **400** | **2,137** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
+| **B. Worst-case / re-spin budget (`+25%`)** | **548** | **501** | **2,674** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
+| **C. Sheet-metal Al enclosure upgrade** | **503** | **460** | **2,455** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+
+*Notes:* `2 oz` 4-layer copper pushes the JLC+LCSC batch over the €150 (~$164) IOSS limit, triggering formal Romanian customs clearance. Splitting bare PCBs and LCSC parts into two ≤€150 orders can avoid DHL brokerage (~$29). Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
+
+## Design notes
+- **MOSFET gate compensation:** `IRFP260N` has high $C_{iss}$ (`~4 nF`). Add a `100 Ω` gate stopper + local RC integrator (`1 kΩ + 1 nF`) around each `OPA2188` so the three linear loops stay unconditionally stable across inductive battery leads (`oscillation = instant thermal failure`).
+- **Star ground & Kelvin sensing:** keep `3× 50 mΩ` shunts symmetric in copper length to the star negative lug; take differential sense traces directly from each shunt's inner pads.
+- **Transient pulse switching:** switch a small `BAV99`/`2N7002` mux between `DAC80502` steady `I_SET` and a second `I_PULSE` level so hardware pulse edges don't wait on SPI writes.
+- **Test pads:** `+12V_AUX`, `+5V`, `+3V3_D`, `+3V3_A`, `V_REF_2V5`, `I_SET_DAC`, `GATE_1..3`, `SHUNT_1..3`, `VSENSE_DIFF`, `SWD`.
+
+## Status (`2026-11-19`)
+
+Done:
+- [x] Requirements & architecture defined (`0–60 V / 0–15 A / 150 W`, 3× independent `OPA2188` + `IRFP260N` loops)
+- [x] BOM v1 verified live on JLCPCB/LCSC (`2026-11-19`)
+- [x] `31/31` datasheets saved in `datasheets/`
+- [x] KiCad library generated in `lib/` via `easyeda2kicad`
+
+Next:
+- [ ] Buy CPU heatsink/fan, `IRM-20-12`, and `3.5"` TFT; finalize `enclosure/` thermal airflow
+- [ ] Safety Wave 0 mains wiring check (`IRM-20-12`) + `15 A` copper pour sizing
+- [ ] Hierarchical schematic sheets (`mains_aux`, `sink_bank`, `sense_adc`, `mcu_iso`, `front_panel`)
+
+## Schematic
+`electronic_load.kicad_sch`
+
+## Software
+`code.md`
+
+## Tests
+1. **Safety Wave 0:** PE continuity `< 0.1 Ω`; `>= 6.4 mm` primary clearance around `IRM-20-12`.
+2. **Loop stability check:** feed `5 V` from `bench_psu` (`1 A` limit), ramp `CC` from `0.05 A` to `1 A`, verify zero oscillation across `IRFP260N` gates with `oscilloscope` (even with `1 m` twisted leads).
+3. **Current sharing balance:** measure voltage across all three `50 mΩ` shunts at `15 A` (`250 mV ± 2 mV` on each = `< 1%` mismatch).
+4. **Thermal soak:** `150 W` (`30 V @ 5 A` and `15 V @ 10 A`) for `30 min` — verify heatsink NTC stays `< 70 °C`.
+5. **EEPROM calibration:** 4-point voltage & current calibration against `5.5-digit multimeter`, save to `M24C64`.
+
+## Resources
+- Datasheets: `datasheets/` (all 31 LCSC parts)
+- TI OPA2188 precision current sink app notes: https://www.ti.com/product/OPA2188
+- Repo: https://github.com/stefanVanadium/electronic-load
+
+## KiCad libraries
+- `lib/electronic_load.kicad_sym` + `lib/electronic_load.pretty` + `lib/electronic_load.3dshapes`, registered in `sym-lib-table` / `fp-lib-table`
+- Generated with `easyeda2kicad --full --lcsc_id Cxxxx --output $PWD/lib/electronic_load --project-relative`
