@@ -37,7 +37,28 @@ Each folder is a self-contained KiCad project. Its `<name>.md` is the source of 
 
 ## Budget
 
-Prototype cost for all ten projects, landed in Romania: about **$4,900** (v1), **$6,100** worst case with a re-spin. The per-project breakdown and the funding sources are in [FUNDING.md](FUNDING.md).
+Estimated landed prototype cost in Romania (parts, PCBs/PCBA, enclosure, shipping, customs and 21 % VAT), from the per-project BOMs checked on 2026-11-25. **Scenario A** is the first build; **scenario B** adds 25 % for a board re-spin.
+
+| Project | A — v1 | B — worst case |
+|---|---:|---:|
+| `bench_psu` | $655 / €599 / 3,196 RON | $819 / €748 / 3,997 RON |
+| `oscilloscope` | $795 / €727 / 3,880 RON | $994 / €908 / 4,851 RON |
+| `electronic_load` | $438 / €400 / 2,137 RON | $548 / €501 / 2,674 RON |
+| `battery_tester` | $438 / €400 / 2,137 RON | $548 / €501 / 2,674 RON |
+| `component_tester` | $466 / €426 / 2,274 RON | $582 / €532 / 2,840 RON |
+| `signal_generator` | $685 / €626 / 3,343 RON | $856 / €782 / 4,177 RON |
+| `multimeter` | $538 / €492 / 2,625 RON | $672 / €614 / 3,279 RON |
+| `hot_plate` | $283 / €259 / 1,381 RON | $354 / €324 / 1,728 RON |
+| `hot_air_gun` | $266 / €243 / 1,298 RON | $332 / €303 / 1,620 RON |
+| `soldering_iron` | $326 / €298 / 1,591 RON | $408 / €373 / 1,991 RON |
+| **All 10** | **$4,890 / €4,469 / 23,863 RON** | **$6,113 / €5,586 / 29,831 RON** |
+| All 10, batched orders (~15 % off) | ~$4,156 / ~€3,798 / ~20,284 RON | ~$5,196 / ~€4,748 / ~25,357 RON |
+
+These figures are **preliminary**: they still assume one mains supply per instrument. The [Open Lab Frame](FRAME.md) replaces those with one shared 48 V supply, a backplane and isolated DC-DC converters, and is being re-priced. The lab hub is not included yet.
+
+Each project also documents an **overkill variant** for the future: a higher-end version for labs or builders who need better specs and have the budget for it (see the *Overkill Variant* section in each `<name>.md`).
+
+Funding sources: [FUNDING.md](FUNDING.md).
 
 ## History
 
