@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "hot_air_gun")(type "KiCad")(uri "${KIPRJMOD}/lib/hot_air_gun.kicad_sym")(options "")(descr "Hot Air Rework Station parts (from LCSC/EasyEDA)"))
+)
