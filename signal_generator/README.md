@@ -5,12 +5,12 @@
 ![Status](https://img.shields.io/badge/status-pre--schematic-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A 2-channel synchronous **Arbitrary Waveform & DDS Signal Generator** (`14-bit / 165 MSPS`, sine up to `40 MHz`, `±10 Vpp` into `50 Ω`) with relay step attenuators and a `100 MHz` reciprocal frequency counter — built into the shared bench instrument enclosure family.
+A 2-channel synchronous **Arbitrary Waveform & DDS Signal Generator** (`14-bit / 165 MSPS`, sine up to `40 MHz`, `±10 Vpp` into `50 Ω`) with relay step attenuators and a `100 MHz` reciprocal frequency counter — built as a `3U × 21 HP` Eurocard plug-in module for the [Open Lab Frame](../FRAME.md).
 
 <p align="center">
-  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+  <img src="enclosure/out/hero_v0.1.png" alt="Pre-frame concept render" width="680">
 </p>
-<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm angled desktop shell, 3.5" IPS TFT, 3× BNC). Not final.</sub></p>
+<p align="center"><sub>Pre-frame concept render (superseded by <a href="../FRAME.md">FRAME.md</a>); new render pending.</sub></p>
 
 ## Highlights
 
@@ -41,9 +41,10 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Output swing / Offset | `±10 Vpp` (`50 Ω`) / `±20 Vpp` (`Hi-Z`), `±10 V` offset, `0 / -20 dB` attenuator |
 | Frequency counter | Up to `100 MHz` (`TLV3501` + FPGA reciprocal counter) |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `8` keys |
-| Calibration & AC | `M24C64` EEPROM, `ADuM3160` isolated USB-C, `2× Mean Well IRM-15-15` |
-| Host / PC link | Isolated USB-C (`ADUM3160` + `B0505S`, `2.5 kVrms`), driverless USBTMC + CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
-| Est. prototype cost | `~$685` (`~€626` / `~3,343 RON`) landed in RO; `~$856` (`~€782`) w/ `25%` re-spin buffer — see [signal_generator.md](signal_generator.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
+| Form factor & Power | `3U × 21 HP` Eurocard (`100 × 160 mm` Mainboard), `+48 V` SELV via `DIN 41612 F` (`Harting 09061486901`), Mean Well `DKMW30G-15` (30 W, `±15 V`), no `230 V` parts |
+| Calibration & Isolation | `M24C64` cal + slot ID EEPROMs, `ADuM3160` isolated USB (`USBTMC`), earth-referenced BNC shells |
+| Host / PC link | Backplane USB 2.0 to `lab_hub` (`DIN 41612 F`, plus `TRIG_A/B` & `10 MHz` ref) or isolated USB-C (`ADuM3160` + `B0505S`, `2.5 kVrms`), driverless USBTMC + CDC-ACM (SCPI + CSV/JSON) |
+| Est. prototype cost (`2026-11-28`) | `~$709` (`~€648` / `~3,460 RON`) landed in RO; `~$886` (`~€810`) w/ `25%` re-spin buffer (frame priced separately in [FRAME.md](../FRAME.md)) — see [signal_generator.md](signal_generator.md#cost-estimate-2026-11-28-open-lab-frame-module-landed-romania) |
 
 ## Repo layout
 
@@ -60,7 +61,7 @@ signal_generator.tex         printable writeup
 
 - [x] Requirements, architecture, full BOM (`2026-11-19`)
 - [x] KiCad libraries (`lib/`) + datasheets (`datasheets/`)
-- [ ] Enclosure CAD (`enclosure/`) + 7th-order filter simulation
+- [ ] `3U × 21 HP` front panel & `100 × 160 mm` Eurocard layout + 7th-order filter simulation
 - [ ] Schematic & 4-layer PCB
 - [ ] FPGA RTL + Firmware + Calibration
 

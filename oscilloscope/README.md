@@ -5,12 +5,12 @@
 ![Status](https://img.shields.io/badge/status-pre--schematic-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A serious 2-channel + 8-channel mixed-signal bench oscilloscope (`500 MSPS/ch` dual / `1 GSPS` single, `50–100 MHz` analog bandwidth) powered by `HMCAD1511`, a Lattice `ECP5` FPGA, and `STM32H743`, built into the shared bench instrument enclosure family.
+A 2-channel + 8-channel mixed-signal bench oscilloscope (`500 MSPS/ch` dual / `1 GSPS` single, `50–100 MHz` analog bandwidth) powered by `HMCAD1511`, a Lattice `ECP5` FPGA, and `STM32H743` — built as a `3U × 28 HP` Eurocard plug-in module for the [Open Lab Frame](../FRAME.md).
 
 <p align="center">
-  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+  <img src="enclosure/out/hero_v0.1.png" alt="Pre-frame concept render" width="680">
 </p>
-<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm angled desktop shell, 3.5" IPS TFT, 3× BNC, 8-ch MSO header). Not final.</sub></p>
+<p align="center"><sub>Pre-frame concept render (superseded by <a href="../FRAME.md">FRAME.md</a>); new render pending.</sub></p>
 
 ## Highlights
 
@@ -43,9 +43,10 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Logic Analyzer (MSO) | `8` digital channels (`1.8–5.0 V` tolerant) |
 | Memory / FPGA / MCU | `32 MB` SDRAM + `LFE5U-25F` (`Yosys/nextpnr`) + `STM32H743VIT6` |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `3× EC11`, `8` keys |
-| Calibration & Isolation | `M24C64` EEPROM, `ADuM3160` isolated USB-C, `Mean Well IRM-30-12` AC-DC |
-| Host / PC link | Isolated USB-C (`ADUM3160` + `B0505S`, `2.5 kVrms`), driverless USBTMC + CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
-| Est. prototype cost | `~$795` (`~€727` / `~3,880 RON`) landed in RO; `~$994` (`~€908`) w/ `25%` re-spin buffer — see [oscilloscope.md](oscilloscope.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
+| Form factor & Power | `3U × 28 HP` Eurocard (`100 × 160 mm` Mainboard), `+48 V` SELV via `DIN 41612 F` (`Harting 09061486901`), Mean Well `SKM30C-12` (30 W), no `230 V` parts |
+| Calibration & Isolation | `M24C64` cal + slot ID EEPROMs, `ADuM3160` isolated USB (`USBTMC`), earth-referenced BNC shells |
+| Host / PC link | Backplane USB 2.0 to `lab_hub` (`DIN 41612 F`, plus `TRIG_A/B` & `10 MHz` ref) or isolated USB-C (`ADuM3160` + `B0505S`, `2.5 kVrms`), driverless USBTMC + CDC-ACM (SCPI + CSV/JSON) |
+| Est. prototype cost (`2026-11-28`) | `~$822` (`~€751` / `~4,011 RON`) landed in RO; `~$1,028` (`~€939`) w/ `25%` re-spin buffer (frame priced separately in [FRAME.md](../FRAME.md)) — see [oscilloscope.md](oscilloscope.md#cost-estimate-2026-11-28-open-lab-frame-module-landed-romania) |
 
 ## Repo layout
 
@@ -62,7 +63,7 @@ oscilloscope.tex         printable writeup
 
 - [x] Requirements, architecture, full BOM (`2026-11-19`)
 - [x] KiCad libraries (`lib/`) + datasheets (`datasheets/`)
-- [ ] Enclosure CAD & display verification (`enclosure/`)
+- [ ] `3U × 28 HP` front panel & `100 × 160 mm` Eurocard layout (`../FRAME.md`)
 - [ ] ECP5 ↔ HMCAD1511 LVDS RTL timing verification
 - [ ] Schematic & 4-layer controlled-impedance PCB
 - [ ] Firmware & front-end calibration

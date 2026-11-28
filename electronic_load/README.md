@@ -5,12 +5,12 @@
 ![Status](https://img.shields.io/badge/status-pre--schematic-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A programmable `0–60 V / 0–15 A / 150 W` DC electronic load with three independent zero-drift linear MOSFET loops, 4-wire remote sense, `10 kHz` transient pulsing, battery discharge analysis, and `M24C64` EEPROM calibration — built into the shared bench instrument enclosure family.
+A programmable `0–60 V / 0–15 A / 150 W` DC electronic load with three independent zero-drift linear MOSFET loops, 4-wire remote sense, `10 kHz` transient pulsing, battery discharge analysis, and `M24C64` EEPROM calibration — a `3U × 21 HP` plug-in module of the [Open Lab Frame](../FRAME.md) (`+48 V` SELV backplane, no mains parts in the module).
 
 <p align="center">
   <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
 </p>
-<p align="center"><sub>Estimated v0.1 concept model (185 × 165 × 88 mm angled desktop shell, 3.5" IPS TFT, 4-wire load jacks, rear fan). Not final.</sub></p>
+<p align="center"><sub>Pre-frame concept render (v0.1 standalone desktop shell), superseded by <a href="../FRAME.md">FRAME.md</a>. A render of the 3U module is pending.</sub></p>
 
 ## Highlights
 
@@ -20,7 +20,7 @@ A programmable `0–60 V / 0–15 A / 150 W` DC electronic load with three indep
 - **24-bit precision + 4-wire Kelvin sense**: `ADS1256` + `DAC80502` + `REF5025` + `M24C64` EEPROM calibration
 - **Active reverse-polarity & enable protection**: `4× BSC070N10NS5` back-to-back FETs (sinks down to `< 0.5 V` at `15 A` without diode losses)
 - **Shared family UI**: `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `6` keys, isolated USB-C SCPI (`ISO7741` + `CH343P`)
-- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
+- **Plug-and-play PC / laptop / server telemetry**: galvanically isolated (`ISO7741`, `5 kVrms`) USB 2.0 over the frame backplane to `lab_hub`, driverless on Linux, macOS and Windows (CDC-ACM, SCPI + CSV/JSON streaming); USB-C directly when the module runs alone in a 1-slot sleeve
 
 ## How it works
 
@@ -40,9 +40,9 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and stabili
 | Precision | `DAC80502` (16-bit), `ADS1256` (24-bit), `REF5025`, `4-wire` sense |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `6` keys |
 | Calibration & PC | `M24C64` EEPROM (`CRC32`), isolated USB-C SCPI (`ISO7741` + `B0505S`) |
-| AC input | `230 V AC` via IEC C14 (`Mean Well IRM-20-12`) |
-| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
-| Est. prototype cost | `~$438` (`~€400` / `~2,137 RON`) landed in RO; `~$548` (`~€501`) w/ `25%` re-spin buffer — see [electronic_load.md](electronic_load.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
+| Power input | frame `+48 V` backplane → isolated Mean Well `SKM30C-12` (`25 W`); the `150 W` it sinks comes from the DUT |
+| Host / PC link | Isolated USB 2.0 (`CH343P` + `ISO7741`, `5 kVrms`) over the `DIN 41612` type F backplane to `lab_hub`, or USB-C when used alone in a 1-slot sleeve; driverless CDC-ACM (SCPI + CSV/JSON) |
+| Est. prototype cost | `~$466` (`~€426` / `~2,274 RON`) landed in RO; `~$583` (`~€532`) w/ `25%` re-spin buffer; the shared frame is costed in [FRAME.md](../FRAME.md) — see [electronic_load.md](electronic_load.md#cost-estimate-2026-11-28-open-lab-frame-module-full-landed-romania-budget) |
 
 ## Repo layout
 
@@ -59,7 +59,7 @@ electronic_load.tex         printable writeup
 
 - [x] Requirements, architecture, full BOM (`2026-11-19`)
 - [x] KiCad libraries (`lib/`) + datasheets (`datasheets/`)
-- [ ] Enclosure CAD & heatsink layout (`enclosure/`)
+- [ ] `3U × 21 HP` front panel & heatsink layout
 - [ ] Schematic & 4-layer 2 oz PCB
 - [ ] Firmware & EEPROM calibration
 
