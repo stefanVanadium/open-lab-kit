@@ -12,19 +12,19 @@ A `1S–6S` battery analyzer and cell-sorting instrument combining **4-wire `1 k
   - **Charge (`BQ25756`):** programmable `0.1–5.0 A` CC/CV up to `25.2 V` (`6S`) with `BQ76952` per-cell voltage monitoring and balancing
   - **Discharge (`2× IRFP250N` linear sink):** programmable `0.1–10.0 A` (`100 W` continuous on heatsink + fan), operates cleanly down to `0.5 V` for `1S` deep-discharge curves
 - **Automated cell-sorting / cycle mode:** Charge → Rest (1 h) → 1 kHz AC IR → CC Discharge (`mAh`/`Wh`) → Recharge to storage (`3.85 V/cell`) with curve plotting on the `3.5"` screen and CSV export over isolated USB-C
-- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy `230 V` Mean Well `LRS-150-24` + IEC C14 inlet. Draws up to **`150 W`** from `+48 V` through an **isolated `48 V → 24 V` DC-DC (`~150 W`, *TBD*, not price-checked)** so pack terminals stay fully floating. No `230 V` parts inside the module.
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 F` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the mains supply and inlet of the standalone design. Draws up to **`150 W`** from `+48 V` through an **isolated `48 V → 24 V` DC-DC (`~150 W`, Cincon `CQB150W-48S24`, price-checked `2026-11-28`)** so pack terminals stay fully floating. No `230 V` parts inside the module.
 - **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
-  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (yellow accent ring/strip), bottom row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 M` rear connector; optional 1-slot standalone sleeve with external `48 V` brick
+  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (yellow accent ring/strip), bottom row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 F` rear connector; optional 1-slot standalone sleeve with external `48 V` brick
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** + `2× EC11` encoders + `6` tactile keys
 - **Calibration & slot ID from day one (`PROJECTS.md`):** `M24C64` calibration EEPROM on the floating MCU side + non-isolated **`M24C64` slot ID EEPROM** on `+5 V_SB`
-- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`, moved to the backplane interface) connects automatically to `lab_hub` over `DIN 41612 M` (`SCPI` + live `JSON`/`CSV`), with optional standalone USB-C in a 1-slot sleeve.
+- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`, moved to the backplane interface) connects automatically to `lab_hub` over `DIN 41612 F` (`SCPI` + live `JSON`/`CSV`), with optional standalone USB-C in a 1-slot sleeve.
 
 ## Architecture
 
 ```
-DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
+DIN 41612 F Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
    ├──► Slot ID EEPROM (M24C64, non-isolated on +5 V_SB) + ISO7741DWR (USB/TRIG barrier)
-   └──► Isolated 48 V → 24 V DC-DC (~150 W, TBD) ─► FLOATING 24 V BUS
+   └──► Isolated 48 V → 24 V DC-DC (CQB150W-48S24, 150 W) ─► FLOATING 24 V BUS
            ├──► BQ25756 (4x BSC070N10NS5, 10 µH) ──► Charge Path ──┐
            └──► LMR36520 (12 V fan) ─► TPS54331 (5 V) ─► 3.3 V D/A │
                                                            ├──► TQ2-5V Isolate ─► XT60 + Kelvin 4W
@@ -42,10 +42,10 @@ Balance Header (JST-XH 7P) ─► BQ76952 (6S Monitor / Balance) ── I2C ─�
 - **Why relay-disconnect (`TQ2-5V`) the charger and load during `1 kHz` AC IR:** `BQ25756`'s output ceramic/electrolytic capacitor bank has `~10–30 mΩ` ESR at `1 kHz` — in parallel with a `15 mΩ` 18650 cell, it would cut the measured IR reading in half! Opening the `TQ2-5V` relay disconnects the power stages completely during the `200 ms` `AD9833` `1 kHz` Kelvin measurement.
 - **Why `BQ25756` + `BQ76952`:** shared directly with `powerbank/` (`powerbank` uses the exact same pair for `6S` Li-ion packs); `BQ25756` charges `1S` through `6S` seamlessly from `24 V` via 4-switch buck-boost, while `BQ76952` monitors individual cell taps and temperature during `2S–6S` cycling.
 - **Why linear `2× IRFP250N` discharge instead of switching load:** a linear sink maintains accurate `0.1–10.0 A` discharge all the way down to `0.5 V` (`1S` deeply discharged cell) with zero current ripple corrupting the capacity curve.
-- **Power budget (`../FRAME.md`):** **`150 W` max** from `+48 V` backplane via isolated `48 V → 24 V` DC-DC (*TBD*) covering `100 W` charging (`25.2 V @ 4 A` or `4.2 V @ 5 A`), `12 V` heatsink fan (`~5 W`), and control/Wi-Fi logic (`~2 W`).
+- **Power budget (`../FRAME.md`):** **`150 W` max** from `+48 V` backplane via isolated `48 V → 24 V` DC-DC (Cincon `CQB150W-48S24`) covering `100 W` charging (`25.2 V @ 4 A` or `4.2 V @ 5 A`), `12 V` heatsink fan (`~5 W`), and control/Wi-Fi logic (`~2 W`).
 
 ## Enclosure & Mechanical
-- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the bottom row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 M`, bottom-to-top airflow).
+- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the bottom row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 F`, bottom-to-top airflow).
 - **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT, `2× EC11` (yellow accent rings), `6` keys (`IR TEST`, `CHG`, `DSG`, `CYCLE`, `CELLS`, `START/STOP`), bottom-row `XT60` + `JST-XH 7P` balance socket + `4× 4 mm` Kelvin banana sockets (`FORCE+`, `SENSE+`, `SENSE-`, `FORCE-`).
 
 ## Components (BOM v1)
@@ -90,13 +90,16 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 ### External / Mechanical (non-LCSC)
 
-> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module Mean Well `LRS-150-24` or IEC C14 inlet below; replacement `DIN 41612 M` and `~150 W` isolated `48 V → 24 V` DC-DC are *TBD*.
+Open Lab Frame module (`../FRAME.md`): no mains parts in the module. Prices checked on `2026-11-28` unless the row says otherwise.
 
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
-| 24 V / 6.5 A AC-DC | **Mean Well LRS-150-24** | TME / DigiKey | ~$15 | 1 | `159 × 97 × 30 mm` |
-| shared display | **3.5" 480×320 IPS TFT (`ST7796S`)** | AliExpress | ~$7 | 1 | Non-touch |
-| Kelvin clips / heatsink | 4-wire Kelvin probe clips, heatsink + 60 mm fan, XT60, JST-XH 7P, IEC C14 | AliExpress / TME | ~$18 | 1 | For 1S–6S cells & packs |
+| 48 V → 24 V isolated brick (150 W) | **Cincon `CQB150W-48S24`** (quarter brick, `18–75 V` in, `2.25 kVAC`) | DigiKey UK, `2026-11-28` | £104.50 (~$137) | 1 | Floating `24 V` bus; 207 in stock on the day |
+| backplane connector | **Harting `09061486901`** (DIN 41612 type F, 48-pin, 6 A/contact, male, 90° THT) | TME, `2026-11-28` | €5.10 (~$5.60) | 1 | Mates with `09062486834` on the backplane (`../FRAME.md`) |
+| slot ID EEPROM | **`M24C64-RMN6TP`** | LCSC `C79988`, `2026-11-28` | $0.17 | 1 | Non-isolated side, `+5 V_SB`; goes in the LCSC order |
+| shared display | **3.5" 480×320 IPS TFT (`ST7796S`)** | AliExpress | ~$7 | 1 | Non-touch; price from the `2026-11-25` check |
+| Kelvin clips / heatsink | 4-wire Kelvin probe clips, heatsink + 60 mm fan, XT60, JST-XH 7P, `15 A` fuse, 4× banana jacks | AliExpress / TME | ~$21 | 1 | For 1S–6S cells & packs; `2026-11-25` price minus ~$1 for the removed mains inlet (a plain inlet is €0.99–1.50 at Farnell / TME, `2026-11-28`) |
+| front panel | `3U 21 HP` black anodised aluminium panel (JLC aluminium PCB with cut-outs + legend, yellow accent) | JLC | ~$15 | 1 | *rough estimate, not price-checked* |
 
 ## Who solders what
 
@@ -106,9 +109,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 ### Me (iron + flux)
 `STM32G431CBT6`, `BQ76952PFBR`, `ADS1256IDBR`, `AD9833BRMZ` (MSOP-10), `INA826`, `OPA2188`, `REF5025`, `M24C64`, `TPS54331`, `ISO7741DWR`, `FH12-40S`, `IRFP250N` (×2 TO-247), `TQ2-5V`, `B0505S`, `EC11` (×2), `2×15` header.
 
-## Cost estimate (`2026-11-25`, full landed Romania budget)
+## Cost estimate (`2026-11-28`, Open Lab Frame module, full landed Romania budget)
 
-> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `Mean Well LRS-150-24` and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + `~150 W` isolated `48 V → 24 V` DC-DC, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
+> **Open Lab Frame module (`2026-11-28`, `../FRAME.md`):** the per-module mains supply, mains inlet and 3D-printed shell are gone. The module carries its own DC-DC converter, the DIN 41612 type F connector and a `3U` aluminium front panel. The shared `48 V` supply, backplane, eFuses and subracks are costed once, in `../FRAME.md`.
 
 > **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
@@ -126,26 +129,25 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | Romania VAT (`21%` on CIF + duty + brokerage) | 55 | 268 |
 | **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **319** | **1,557** |
 
-### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+### 2. External hardware, front panel & consumables (1 module, landed in RO)
 
 | Line item | ~$ | ~RON |
 |---|---:|---:|
-| Mean Well `LRS-150-24` (`~$17`) + `3.5"` `ST7796S` TFT (`~$7`) + 4-wire Kelvin clips, heatsink + `60 mm` fan, XT60, `4×` banana jacks, JST-XH 7P, `15 A` fuse, IEC C14 (`~$22`) (net) | 46 | 224 |
+| Cincon `CQB150W-48S24` (`~$137`) + Harting DIN 41612 F `09061486901` (`~$6`) + `3.5"` `ST7796S` TFT (`~$7`) + 4-wire Kelvin clips, heatsink + `60 mm` fan, XT60, `4×` banana jacks, JST-XH 7P, `15 A` fuse (`~$21`) (net) | 171 | 834 |
 | Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
-| Romania VAT (`21%` on external hardware + shipping) | 13 | 63 |
-| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
+| Romania VAT (`21%` on external hardware + shipping) | 39 | 190 |
+| `3U 21 HP` aluminium front panel (JLC aluminium PCB, cut-outs + legend), *rough estimate, not price-checked* | 15 | 73 |
 | Silicone battery leads, polypropylene AC-coupling film caps for `1 kHz` EIS, TO-247 thermal pads, solder/flux (landed) | 16 | 78 |
-| **Subtotal — External, enclosure & consumables (1 unit landed)** | **119** | **581** |
+| **Subtotal — External, front panel & consumables (1 module landed)** | **257** | **1,254** |
 
 ### 3. Total prototype budget scenarios
 
 | Scenario | ~$ | ~€ | ~RON | What it covers |
 |---|---:|---:|---:|---|
-| **A. Realistic v1 prototype (baseline)** | **438** | **400** | **2,137** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
-| **B. Worst-case / re-spin budget (`+25%`)** | **548** | **501** | **2,674** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
-| **C. Sheet-metal Al enclosure upgrade** | **503** | **460** | **2,455** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+| **A. Realistic v1 prototype (baseline)** | **576** | **526** | **2,811** | 1 working module + 1 spare assembled Mainboard, aluminium front panel, all taxes/customs/shipping included; the frame is costed once in `../FRAME.md` |
+| **B. Worst-case / re-spin budget (`+25%`)** | **720** | **658** | **3,514** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
 
-*Notes:* JLC+LCSC order (~$199 goods) exceeds the €150 IOSS threshold → formal Romanian customs clearance budgeted. Ordering LCSC hand-soldered ICs separately could keep each parcel under €150. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
+*Notes:* `CQB150W-48S24` is priced at DigiKey UK net, converted at `1 £ = $1.312` (ECB, `2026-11-27`). Section 1 still uses the PCB quote for the old `168×125 mm` board; the `100 × 160 mm` Eurocard is smaller, so it is conservative (re-quote TBD). JLC+LCSC order (~$199 goods) exceeds the €150 IOSS threshold → formal Romanian customs clearance budgeted. Ordering LCSC hand-soldered ICs separately could keep each parcel under €150. Batching shared parts across the instrument/rework families (DC-DC converters and DIN 41612 connectors from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Wireless, Lab Hub & AI Integration (`2026-11-26`)
 - **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** (`LCSC: TBD`, rough estimate `+$3–$5` BOM, not price-checked) on the **MCU side**, powered from the instrument's internal `3.3 V` digital rail (with RF keep-out) and linked to `STM32G431` via UART — Wi-Fi is inherently galvanically isolated over the air and **works with no USB cable connected**. Exposes **mDNS (`battery-tester.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live per-cell `V / I / T / AC-IR / mAh / Wh` curves, and **`HTTP REST`**, with RF mute during `1 kHz` AC IR reads. Lets you monitor multi-hour Li-ion charge/discharge cycles wirelessly from another room and get push alerts on thermal or cell-imbalance faults.
@@ -153,7 +155,7 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 - **AI integration (`MCP` / cell health analytics):** exposes typed **MCP** tools (`batt_measure_ac_ir`, `batt_start_cycle`, `batt_read_cells`, `batt_get_curve`, `batt_abort`) via PC bridge or `lab_hub`. An AI agent can grade 18650/21700 cells automatically, match packs by capacity + internal resistance, detect aging/dendrite signatures from `dQ/dV` curves, and export pack-matching reports. **Hardware safety boundary:** `BQ76952` hardware OV/UV/OC/OT cell protections and polarity interlocks cannot be bypassed by AI; starting any charge/discharge cycle requires local arming (`Remote Arm`) and verified NTC attachment.
 
 ## Overkill Variant (Pro / High-Budget Spec)
-For EV/drone pack builders, battery research labs, or high-precision cell characterization beyond the `~$438` v1 budget:
+For EV/drone pack builders, battery research labs, or high-precision cell characterization beyond the `~$576` v1 budget:
 
 | Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
 |---|---|---|
@@ -162,7 +164,7 @@ For EV/drone pack builders, battery research labs, or high-precision cell charac
 | **Energy Recovery** | Dissipative `2× IRFP250N` linear dump (`100 W` heat) | **Regenerative bidirectional DC-DC** (`LTC8705` / `LM5177` + grid/bus tie) returning discharge energy to a `48 V` lab bus instead of wasting heat |
 | **Precision & Thermal** | `ADS1256` + `REF5025` + 1× pack NTC | **`AD7175-2`** + **`ADR4525B`** (`2 ppm/°C`) + **8-ch isolated cell temperature array** + programmable chamber fan/heater control |
 | **Cell Fixture & Connectivity** | Banana + JST-XH balance header | Dedicated **4-wire gold-plated Kelvin 18650/21700/pouch fixture** + barcode/QR cell ID scanner + LXI Ethernet + Wi-Fi 6 |
-| **Est. Landed Prototype Cost** | `~$438` | **`~$1,400–$2,200`** *(rough estimate, not price-checked; parts/LCSC TBD)* |
+| **Est. Landed Prototype Cost** | `~$576` | **`~$1,400–$2,200`** *(rough estimate, not price-checked; parts/LCSC TBD)* |
 
 ## Design notes
 - **AC-coupling film caps for `1 kHz` IR:** use `1 µF – 10 µF` `50 V` polypropylene/X7R (with low DC leakage) on `FORCE+/-` and `SENSE+/-` so connecting a `25.2 V` `6S` pack never feeds DC into `AD9833` or `INA826`, and clamp `INA826` inputs with series resistors + `BAV99` against capacitor charging transients when plugging in a pack!
@@ -179,7 +181,7 @@ Done:
 
 Next:
 - [ ] Verify `AD9833` + `INA826` + `ADS1256` synchronous 1 kHz demodulation math & film-cap settling time
-- [ ] Safety Wave 0 mains wiring check (`LRS-150-24` + Li-ion cell fuse/protection)
+- [ ] Safety Wave 0: backplane `48 V` / PE check + Li-ion cell fuse/protection
 - [ ] Hierarchical schematic sheets (`mains_aux`, `charger_bq25756`, `discharge_sink`, `ir_1khz`, `bms_taps`, `mcu_iso`, `front_panel`)
 
 ## Schematic
@@ -189,7 +191,7 @@ Next:
 `code.md`
 
 ## Tests
-1. **Safety Wave 0 & hot-plug:** verify PE continuity from front panel to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), confirm hot-plug inrush stays below the slot eFuse limit, and verify the `15 A` fuse on the `XT60` battery port.
+1. **Safety Wave 0 & hot-plug:** verify PE continuity from front panel to `DIN 41612 F` PE pin (`< 0.1 Ω`), confirm hot-plug inrush stays below the slot eFuse limit, and verify the `15 A` fuse on the `XT60` battery port.
 2. **1 kHz AC IR precision check:** measure precision `10 mΩ`, `50 mΩ`, `100 mΩ`, `1 Ω` four-terminal shunts and compare against `YR1035+`; verify `< 0.3 mΩ` repeatability even with `0 V` vs `25.2 V` DC bias superimposed.
 3. **Charge / Discharge calibration:** calibrate `BQ25756` charge current & `IRFP250N` discharge current against `5.5-digit multimeter`; test full automatic cycle on an `EVE ICR18650/26V` cell from `powerbank/`.
 

@@ -12,13 +12,13 @@ A serious 2-channel digital storage & mixed-signal bench oscilloscope (`50–100
 - **Mixed-Signal (MSO):** `8-channel` digital logic analyzer on a front `2×5` `2.54 mm` header (`1.8 V – 5.0 V` level-translated into FPGA, time-correlated with analog waveforms), decided `2026-11-19`
 - **Deep capture memory:** `256 Mbit` (`32 MB`) external SDRAM (`W9825G6KH-6`) attached to Lattice ECP5 FPGA for deep single-shot captures & fast hardware triggering
 - **Open-source FPGA toolchain:** Lattice ECP5 (`LFE5U-25F-7BG256I`, supported end-to-end by **Yosys + nextpnr-ecp5**)
-- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy `230 V` Mean Well `IRM-30-12` + IEC C14 inlet. Draws up to **`30 W`** from `+48 V` via a non-isolated `48 V → 12 V` buck (*TBD*, not price-checked) — BNC shells are earth-referenced to frame PE, same as commercial bench scopes (no isolated DC-DC needed). No `230 V` parts inside the module.
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 F` backplane, `2026-11-28`, see `../FRAME.md`):** draws up to **`30 W`** from `+48 V` via a Mean Well `SKM30C-12` (`48 V → 12 V`, 30 W) — BNC shells are earth-referenced to frame PE, same as commercial bench scopes (no isolated DC-DC needed). No `230 V` parts inside the module.
 - **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
   - **`3U` (`128.4 mm` tall) × `28 HP` (`141.9 mm` wide)** black anodized aluminum front panel (cyan accent ring/strip), top row of the 2-tier 19" subrack
-  - **2-PCB modular split:** `Front Panel` UI PCB + **`100 × 160 mm` Eurocard `Mainboard`** (4-layer controlled-impedance RF/LVDS stackup) with rear `DIN 41612 type M` connector (`+48 V`, `+5 V_SB`, `USB 2.0`, `I²C` slot EEPROM, `TRIG_A/B`, `REF10M` LVDS, `PPS`, `ESTOP#`). High-frequency `CH1 / CH2 / EXT TRIG` BNCs solder directly onto the Mainboard and protrude through the bottom row of the front panel.
+  - **2-PCB modular split:** `Front Panel` UI PCB + **`100 × 160 mm` Eurocard `Mainboard`** (4-layer controlled-impedance RF/LVDS stackup) with rear `DIN 41612 type F` connector (`Harting 09061486901`; `+48 V`, `+5 V_SB`, `USB 2.0`, `I²C` slot EEPROM, `TRIG_A/B`, `REF10M` LVDS, `PPS`, `ESTOP#`). High-frequency `CH1 / CH2 / EXT TRIG` BNCs solder directly onto the Mainboard and protrude through the bottom row of the front panel.
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** driven over `8-bit` 8080 parallel FMC/GPIO from `STM32H743` for smooth `60 FPS` waveform rendering + `3× EC11` encoders (`CH1`, `CH2`, `Timebase/Trigger`) + `8` tactile keys
 - **Calibration & slot ID from day one:** `M24C64` calibration EEPROM storing per-range DC offset, gain, attenuator trim, and `HMCAD1511` interleave calibration + `M24C64` slot ID EEPROM on `+5 V_SB`
-- **Host connectivity (backplane USB + `lab_hub`):** USB 2.0 (`USBTMC` + `CDC-ACM`, `SCPI` + live `JSON`/`CSV`) routes directly over `DIN 41612 M` to `lab_hub` (plus `TRIG_A/B` and `10 MHz` LVDS reference); optional isolated USB-C (`ADuM3160` + `B0505S`) for standalone sleeve use.
+- **Host connectivity (backplane USB + `lab_hub`):** USB 2.0 (`USBTMC` + `CDC-ACM`, `SCPI` + live `JSON`/`CSV`) routes directly over `DIN 41612 F` to `lab_hub` (plus `TRIG_A/B` and `10 MHz` LVDS reference); optional isolated USB-C (`ADuM3160` + `B0505S`) for standalone sleeve use.
 
 ## Architecture
 
@@ -35,9 +35,9 @@ MSO 8-ch 2x5 ─► SN74LVC8T245 ─────────┘       ├── 
                                                                     ├── I2C ─► M24C64 (Cal EEPROM) + DAC (Offset)
                                                                     └── USB FS ─► ADuM3160 + B0505S ─► USB-C (USBTMC)
 
-DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/10MHz/ESTOP#)
+DIN 41612 F Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/10MHz/ESTOP#)
    ├──► Slot ID EEPROM (M24C64 on +5 V_SB) + REF10M/TRIG_A/B ──► ECP5
-   └──► Non-isolated 48 V → 12 V Buck (~30 W, TBD; BNC shells PE-referenced)
+   └──► Mean Well SKM30C-12 (48 V → 12 V, 30 W; BNC shells PE-referenced)
            ├──► TPS54331 (5.0 V D) ─► TPS563201 ×3 (3.3 V D + ESP32-S3, 1.8 V ADC/IO, 1.1 V ECP5 Core)
            └──► TPS65131 (±6.0 V) ─► TPS7A4701 (+5.0 V A) & TPS7A3301 (-5.0 V A) + LP5907 (3.3 V A)
 ```
@@ -50,7 +50,7 @@ DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/10MHz/ESTOP#)
 ## Enclosure & Mechanical
 - **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`28 HP` (`141.9 mm` wide)** Eurocard plug-in module in the top row of the 19" desktop mainframe. Bottom-to-top frame airflow.
 - **Front Panel (`3U × 28 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT (`ST7796S`) top-left, `3× EC11` encoders (cyan accent rings) + `8` tactile keys + `2×5` MSO header + `1 kHz` probe comp lug; bottom row exposes `3× KH-BNC50-3511` (`CH1`, `CH2`, `EXT TRIG`) mounted directly on the Mainboard.
-- **Mainboard PCB (`100 × 160 mm` Eurocard, 4-layer controlled impedance):** front edge holds shielded AFE cans (`CH1`, `CH2`, `EXT TRIG`); center holds `HMCAD1511`, `LFE5U-25F`, `W9825G6KH-6`, `STM32H743`; rear edge holds `DIN 41612 type M` backplane connector, `48 V → 12 V` buck (*TBD*), and `M24C64` slot ID EEPROM.
+- **Mainboard PCB (`100 × 160 mm` Eurocard, 4-layer controlled impedance):** front edge holds shielded AFE cans (`CH1`, `CH2`, `EXT TRIG`); center holds `HMCAD1511`, `LFE5U-25F`, `W9825G6KH-6`, `STM32H743`; rear edge holds `DIN 41612 type F` backplane connector (`Harting 09061486901`), Mean Well `SKM30C-12` (`48 V → 12 V`, 30 W), and `M24C64` slot ID EEPROM.
 
 ## Components (BOM v1)
 
@@ -100,15 +100,16 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | TFT FPC connector | **FH12-40S-0.5SH(55)** | C202114 | 40P 0.5 mm | 11033 | $0.69 | 1 | extended |
 | B2B header + socket | **2.54-2*15P** + **PM254-2-15-Z-8.5** | C5337168 / C2897416 | THT 2.54 mm | >1100 | $0.92/pair | 1 | extended |
 
-### External / Mechanical (non-LCSC)
-
-> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module Mean Well `IRM-30-12` or IEC C14 inlet below; replacement `DIN 41612 M` and non-isolated `48 V → 12 V` buck are *TBD*.
+### External / Mechanical (non-LCSC, checked `2026-11-28`)
 
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
-| 12 V / 2.5 A AC-DC | **Mean Well IRM-30-12** | TME / DigiKey | ~$13 | 1 | Encapsulated 30 W mains module |
+| 48 V → 12 V DC-DC (30 W) | **Mean Well `SKM30C-12`** | TME (`2026-11-28`) | $39.11 | 1 | 36–75 V in, 12 V / 2.5 A out (in stock) |
+| backplane connector (male) | **Harting `09061486901`** | TME (`2026-11-28`) | $5.60 | 1 | DIN 41612 Type F, 48-pin, 90° THT, 6 A/pin |
+| slot ID EEPROM | **M24C64-RMN6TP** (`C79988`) | LCSC API (`2026-11-28`) | $0.17 | 1 | Non-isolated side on `+5 V_SB` (63k stock) |
+| front panel (`3U × 28 HP`) | Black anodized 2 mm Al PCB | JLCPCB | ~$15 | 1 | *rough estimate, not price-checked* |
 | shared display | **3.5" 480×320 IPS TFT (`ST7796S`)** | AliExpress | ~$7 | 1 | Non-touch, 8-bit 8080 mode |
-| probes / IEC / shields | `2× 100 MHz` 1x/10x probes, IEC C14 inlet, EMI tin shields | AliExpress / TME | ~$20 | 1 | Solder-on tin cans over AFE |
+| probes & EMI shields | `2× 100 MHz` P6100 1x/10x probes, AFE EMI tin shields | AliExpress / TME | ~$23 | 1 | Solder-on tin cans over AFE |
 
 ## Who solders what
 
@@ -125,13 +126,13 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | `FH12-40S-0.5SH(55)` / `TYPE-C-31-M-12` | 0.5 mm FPC / SMD | medium |
 | `KH-BNC50-3511` / `B0505S` / `EC11` / B2B / MSO header | THT | easy |
 
-## Cost estimate (`2026-11-25`, full landed Romania budget)
+## Cost estimate (`2026-11-28`, Open Lab Frame module, landed Romania)
 
-> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `Mean Well IRM-30-12` and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + non-isolated `48 V → 12 V` buck, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
-
-> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
+> **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`; ECB `2026-11-27` `1 EUR = $1.0957`, `1 GBP = $1.312` for distributor conversions). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
 ### 1. Prototype PCB / PCBA / LCSC batch (5 bare PCBs + 2 JLC-assembled Mainboards, landed in RO)
+
+*Note: priced at the old `168×125 mm` board; the `100×160 mm` Eurocard is smaller, re-quote TBD.*
 
 | Line item | ~$ | ~RON |
 |---|---:|---:|
@@ -145,26 +146,25 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | Romania VAT (`21%` on CIF + duty + brokerage) | 118 | 576 |
 | **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **681** | **3,323** |
 
-### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+### 2. External hardware, front panel & consumables (1 complete unit, landed in RO)
 
 | Line item | ~$ | ~RON |
 |---|---:|---:|
-| Mean Well `IRM-30-12` (`~$11`) + `3.5"` `ST7796S` TFT (`~$7`) + `2× 100 MHz` P6100 probes (`~$8`) + IEC C14 + AFE EMI tin shields (`~$16`) (net) | 42 | 205 |
+| Mean Well `SKM30C-12` (`$39.11`, TME `2026-11-28`) + Harting `09061486901` DIN-F male (`$5.60`, TME) + `M24C64` (`$0.17`, LCSC) + `3.5"` `ST7796S` TFT (`~$7`) + `2× 100 MHz` P6100 probes (`~$8`) + AFE EMI tin shields (`~$15`, old $16 minus ~$1 simple C14) (net) | 75 | 366 |
 | Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
-| Romania VAT (`21%` on external hardware + shipping) | 12 | 59 |
-| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
-| Coax/shielding tape, internal mains wiring, MSO header cable, solder/flux consumables (landed) | 16 | 78 |
-| **Subtotal — External, enclosure & consumables (1 unit landed)** | **114** | **556** |
+| Romania VAT (`21%` on external hardware + shipping) | 19 | 93 |
+| `3U × 28 HP` black anodized Al PCB front panel (JLCPCB, *rough estimate, not price-checked*, landed) | 15 | 73 |
+| Coax/shielding tape, MSO header cable, solder/flux consumables (landed) | 16 | 78 |
+| **Subtotal — External, front panel & consumables (1 unit landed)** | **141** | **688** |
 
 ### 3. Total prototype budget scenarios
 
 | Scenario | ~$ | ~€ | ~RON | What it covers |
 |---|---:|---:|---:|---|
-| **A. Realistic v1 prototype (baseline)** | **795** | **727** | **3,880** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
-| **B. Worst-case / re-spin budget (`+25%`)** | **994** | **908** | **4,851** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
-| **C. Sheet-metal Al enclosure upgrade** | **860** | **786** | **4,197** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+| **A. Realistic v1 prototype (baseline)** | **822** | **751** | **4,011** | 1 working Open Lab Frame module + 1 spare assembled Mainboard, all taxes/customs/shipping included |
+| **B. Worst-case / re-spin budget (`+25%`)** | **1,028** | **939** | **5,017** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
 
-*Notes:* Highest BOM unit cost due to `HMCAD1511`, `LFE5U-25F`, `2× LMH6518`, `2× ADA4817`, and `STM32H743`. Exceeds €150 IOSS threshold → formal Romanian customs clearance + DHL/FedEx brokerage. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
+*Notes:* Section 1 is still priced at the old `168×125 mm` board (`100×160 mm` Eurocard is smaller, re-quote TBD). Highest BOM unit cost due to `HMCAD1511`, `LFE5U-25F`, `2× LMH6518`, `2× ADA4817`, and `STM32H743`. Exceeds €150 IOSS threshold → formal Romanian customs clearance + DHL/FedEx brokerage. Shared frame infrastructure is priced separately in `../FRAME.md`. Batching shared parts across the kit (Mean Well DC-DCs & Harting DIN-F from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Wireless, Lab Hub & AI Integration (`2026-11-26`)
 - **Wireless PC connectivity (`Wi-Fi`):** integrates an **`ESP32-S3-MINI-1`** (`LCSC: TBD`, rough estimate `+$4–$6` BOM, not price-checked) on the **MCU side**, powered from the instrument's internal `3.3 V` digital rail (with RF keep-out and shielded SPI/UART link to `STM32H743`) — Wi-Fi is inherently galvanically isolated over the air and **works with no USB cable connected**. Exposes **mDNS (`oscilloscope.local`)**, **`SCPI-over-TCP` (`:5025`)**, and binary **`WebSocket`** waveform/FFT streaming (`60 fps` decimated traces or full `32 MB` deep-memory dumps on demand) so any PC/tablet can inspect captures wirelessly. Includes a front-panel RF mute switch to keep the `1 mV/div` AFE noise floor clean during sensitive probing.
@@ -172,7 +172,7 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 - **AI integration (`MCP` / automated debugging):** exposes typed **MCP** tools (`scope_configure_channel`, `scope_set_trigger`, `scope_capture_waveform`, `scope_measure_stats`, `scope_decode_protocol`, `scope_fft_peaks`) via PC bridge or `lab_hub`. An AI assistant can auto-set timebase/trigger, decode `SPI/I2C/UART/CAN` captures, flag ringing/ground-bounce/EMI spikes, and correlate them directly against schematic nets.
 
 ## Overkill Variant (Pro / High-Budget Spec)
-For advanced hobbyists or university RF/high-speed labs willing to scale beyond the `~$795` v1 budget:
+For advanced hobbyists or university RF/high-speed labs willing to scale beyond the `~$822` v1 budget:
 
 | Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
 |---|---|---|
@@ -181,7 +181,7 @@ For advanced hobbyists or university RF/high-speed labs willing to scale beyond 
 | **FPGA & Memory** | Lattice ECP5 `LFE5U-25F` + `32 MB` SDRAM | **AMD/Xilinx Zynq UltraScale+ (`ZU3EG`)** or **Kintex-7** + **`2–4 GB` DDR4** (`> 100 Mpts` deep memory, hardware real-time FFT + persistence phosphor grading) |
 | **Front-End & Shielding** | `ADA4817-1` + `LMH6518` on 4L FR4 | Custom **6–8L Rogers/Isola hybrid PCB**, CNC-milled RF shield cans per channel, **10 MHz OCXO** external ref in/out (`BNC`) |
 | **Connectivity & UI** | `3.5"` non-touch TFT + isolated USB-C + Wi-Fi | `7"` `1024×600` capacitive IPS + **10 Gbps USB-C / 1 GbE LXI** + HDMI out + Wi-Fi 6 |
-| **Est. Landed Prototype Cost** | `~$795` | **`~$2,800–$4,200`** *(rough estimate, not price-checked; parts/LCSC TBD)* |
+| **Est. Landed Prototype Cost** | `~$822` | **`~$2,800–$4,200`** *(rough estimate, not price-checked; parts/LCSC TBD)* |
 
 ## Design notes
 - **LVDS length matching:** route all `HMCAD1511` differential pairs (`D[0..7]±`, `LCLK±`, `FCLK±`) as `100 Ω` differential pairs matched within `±2 mm` directly to ECP5 LVDS banks over an unbroken GND plane.
@@ -199,7 +199,7 @@ Done:
 - [x] KiCad library generated in `lib/` via `easyeda2kicad`
 
 Next:
-- [ ] Buy 3.5" `ST7796S` TFT, `IRM-30-12`, and probes; lock `enclosure/` mechanical cutouts
+- [ ] Buy 3.5" `ST7796S` TFT, `SKM30C-12`, Harting `09061486901`, and probes; lock `3U × 28 HP` front-panel cutouts
 - [ ] Prototype & verify ECP5 ↔ `HMCAD1511` LVDS timing in `Yosys + nextpnr-ecp5`
 - [ ] Hierarchical schematic sheets (`mains_power`, `afe_ch` ×2, `adc_hmcad`, `fpga_ecp5_sdram`, `mcu_usb_iso`, `mso_trig`, `front_panel`)
 - [ ] Verify EasyEDA QFN/BGA footprints (`HMCAD1511`, `LFE5U-25F`, `LMH6518`, `THS4551`) against `datasheets/`
@@ -213,7 +213,7 @@ Next:
 ## Tests
 
 ### Safety Wave 0 & Power Sequencing
-1. **Frame PE & hot-plug check:** verify PE continuity from the anodized front panel and BNC shells to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), verify slot ID `M24C64` reads on `+5 V_SB`, and confirm hot-plug inrush stays below the backplane slot eFuse trip limit.
+1. **Frame PE & hot-plug check:** verify PE continuity from the anodized front panel and BNC shells to `DIN 41612 F` PE pin (`< 0.1 Ω`), verify slot ID `M24C64` reads on `+5 V_SB`, and confirm hot-plug inrush stays below the backplane slot eFuse trip limit.
 2. Verify all power rails unloaded before inserting/flashing FPGA & H7: `+3V3_D`, `+1V8_ADC`, `+1V1_FPGA`, `+5V_A (±0.05 V)`, `-5V_A (±0.05 V)`.
 3. Verify galvanic isolation across `ADuM3160` (`> 10 MΩ` DC between BNC shell / AGND and USB-C VBUS/GND).
 

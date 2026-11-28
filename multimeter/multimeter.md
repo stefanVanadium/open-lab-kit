@@ -17,12 +17,12 @@ A true **5.5-digit (`200,000` counts) True-RMS benchtop digital multimeter** (`~
   - Floating analog measurement core completely isolated across a `>= 5 mm` PCB slot via `2× ISO7741DWR` + `B1212S-2WR2` from the display/Earth MCU (`STM32G431`)
   - `CAT II 300 V` front-end clamping (`MOV-14D471K`, `B3D090L-C` GDT, `PTC`, back-to-back clamp network, `2× 5×20 mm` ceramic HRC fuses in `BLX-A-B` clips)
   - Separate isolated USB-C (`ISO7741` + `B0505S`) for safe PC logging / SCPI
-- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 M` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the legacy `230 V` Mean Well `IRM-20-12` + IEC C14 inlet. Draws up to **`20 W`** from `+48 V` through a **reinforced-insulation isolated `48 V → 12 V` DC-DC (`~20 W`, *TBD*, not price-checked)** on the non-floating MCU side (keeping the `>= 5 mm` floating CAT II `300 V` measurement barrier intact). No `230 V` parts inside the module.
+- **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 F` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the mains supply and inlet of the standalone design. Draws up to **`20 W`** from `+48 V` through a **reinforced-insulation isolated `48 V → 12 V` DC-DC (`~20 W`, TRACO `THM 20-4812WI`, price-checked `2026-11-28`)** on the non-floating MCU side (keeping the `>= 5 mm` floating CAT II `300 V` measurement barrier intact). No `230 V` parts inside the module.
 - **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
-  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (green accent ring/strip), top row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 M` rear connector; optional 1-slot standalone sleeve with external `48 V` brick. `10 A` current jack routes directly to Mainboard shunt; `4×` shrouded `4 mm` safety banana sockets (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`) on the bottom row.
+  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (green accent ring/strip), top row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 F` rear connector; optional 1-slot standalone sleeve with external `48 V` brick. `10 A` current jack routes directly to Mainboard shunt; `4×` shrouded `4 mm` safety banana sockets (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`) on the bottom row.
   - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** displaying large `5.5-digit` primary + secondary readout, fast analog bargraph, and Min/Max/Avg/Histogram + `2× EC11` / `8` keys
 - **Calibration & slot ID from day one:** `M24C64` calibration EEPROM + non-isolated **`M24C64` slot ID EEPROM** on `+5 V_SB`
-- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`, moved to the backplane interface) connects automatically to `lab_hub` over `DIN 41612 M` (`SCPI` + live `JSON`/`CSV` + `TRIG_A/B`), with optional standalone USB-C in a 1-slot sleeve.
+- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`, moved to the backplane interface) connects automatically to `lab_hub` over `DIN 41612 F` (`SCPI` + live `JSON`/`CSV` + `TRIG_A/B`), with optional standalone USB-C in a 1-slot sleeve.
 
 ## Architecture
 
@@ -37,9 +37,9 @@ Front Shrouded Jacks (V/Ω, COM, mA/SENSE, 10A)
                ▲ (Floating Measurement Core — ±5 V linear from B1212S-2WR2)
 ═══════════════╪══════ 5 mm PCB Isolation Slot ═══════════════════════════════
                ▼ (2x ISO7741DWR SPI Isolation)
-DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
+DIN 41612 F Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
   ├──► Slot ID EEPROM (M24C64, non-isolated on +5 V_SB) + ISO7741DWR (USB/TRIG barrier)
-  └──► Reinforced Isolated 48 V → 12 V DC-DC (~20 W, TBD) ─► TPS54331 (5 V) ─► STM32G431CBT6
+  └──► Reinforced Isolated 48 V → 12 V DC-DC (THM 20-4812WI, 20 W) ─► TPS54331 (5 V) ─► STM32G431CBT6
                                                                                 ├── I2C ─► M24C64 (Cal EEPROM)
                                                                                 ├── 2x15 ─► ST7796S 3.5" + EC11 + 8 keys + Buzzer
                                                                                 └── UART ─► ESP32-C6 (Wi-Fi, MCU-side)
@@ -51,7 +51,7 @@ DIN 41612 M Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
 - **Why `10× RT1206BRD071ML` (`1 MΩ 0.1%`) in series:** a single `1206` resistor is only rated to `200 V` working voltage; `10` in series shares `300 V RMS` (`425 Vpk`) across `10` elements (`< 43 V` per resistor), avoiding voltage-coefficient drift and breakdown!
 
 ## Enclosure & Mechanical
-- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the top row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 M`, bottom-to-top airflow).
+- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the top row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 F`, bottom-to-top airflow).
 - **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT top-left, `2× EC11` (green accent rings) + `8` keys (`VDC`, `VAC`, `IDC/IAC`, `OHM/4W`, `DIODE/CONT`, `CAP`, `HOLD`, `REL/NULL`), bottom-row `4×` shrouded `4 mm` safety banana jacks (`19.05 mm` pitch) directly on the Mainboard's floating CAT II zone.
 
 ## Components (BOM v1)
@@ -97,13 +97,16 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 ### External / Mechanical (non-LCSC)
 
-> **Legacy standalone v1 — superseded by `../FRAME.md` (`2026-11-26`):** Do not order the per-module Mean Well `IRM-20-12` or IEC C14 inlet below; replacement `DIN 41612 M` and `~20 W` reinforced-insulation isolated `48 V → 12 V` DC-DC are *TBD*.
+Open Lab Frame module (`../FRAME.md`): no mains parts in the module. Prices checked on `2026-11-28` unless the row says otherwise.
 
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
-| 12 V / 1.8 A AC-DC | **Mean Well IRM-20-12** | TME / DigiKey | ~$9.5 | 1 | Encapsulated mains aux module |
-| shared display | **3.5" 480×320 IPS TFT (`ST7796S`)** | AliExpress | ~$7 | 1 | Non-touch |
-| safety hardware | 4× shrouded 4 mm jacks, `500 mA/500 V` & `10 A/500 V` ceramic HRC fuses, IEC C14 | TME / DigiKey | ~$16 | 1 | CAT II probes & HRC fuses |
+| 48 V → 12 V reinforced isolated DC-DC (20 W) | **TRACO `THM 20-4812WI`** (`18–75 V` in, `5 kVAC` reinforced, 2× MOPP) | DigiKey, `2026-11-28` | ~$79.37 | 1 | Reinforced insulation as `../FRAME.md` requires; confirm in the datasheet before the BOM is frozen |
+| backplane connector | **Harting `09061486901`** (DIN 41612 type F, 48-pin, 6 A/contact, male, 90° THT) | TME, `2026-11-28` | €5.10 (~$5.60) | 1 | Mates with `09062486834` on the backplane (`../FRAME.md`) |
+| slot ID EEPROM | **`M24C64-RMN6TP`** | LCSC `C79988`, `2026-11-28` | $0.17 | 1 | Non-isolated side, `+5 V_SB`; goes in the LCSC order |
+| shared display | **3.5" 480×320 IPS TFT (`ST7796S`)** | AliExpress | ~$7 | 1 | Non-touch; price from the `2026-11-25` check |
+| safety hardware | 4× shrouded 4 mm jacks, `500 mA/500 V` & `10 A/500 V` ceramic HRC fuses, test leads | TME / DigiKey | ~$28.5 | 1 | CAT II probes & HRC fuses; `2026-11-25` price minus ~$1 for the removed mains inlet (a plain inlet is €0.99–1.50 at Farnell / TME, `2026-11-28`) |
+| front panel | `3U 21 HP` black anodised aluminium panel (JLC aluminium PCB with cut-outs + legend, green accent) | JLC | ~$15 | 1 | *rough estimate, not price-checked* |
 
 ## Who solders what
 
@@ -113,9 +116,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 ### Me (iron + flux)
 `STM32G431CBT6`, `AD7175-2BRUZ` (TSSOP-24), `ADG1408YRUZ` (×2 TSSOP-16), `ADR4525BRZ`, `OPA2188AIDR` (×2), `M24C64`, `TPS54331`, `ISO7741DWR` (×3), `B3D090L-C`, `SMD1812P110TF`, `FH12-40S`, `TQ2-5V` (×3), `MOV-14D471K`, `BLX-A-B`, `B1212S-2WR2`, `B0505S-1WR3`, `EC11` (×2), `2×15` header.
 
-## Cost estimate (`2026-11-25`, full landed Romania budget)
+## Cost estimate (`2026-11-28`, Open Lab Frame module, full landed Romania budget)
 
-> **Open Lab Frame update (`2026-11-26`, `../FRAME.md`):** Per-module `Mean Well IRM-20-12` and IEC C14 inlet are removed in favor of the `3U Eurocard` `+48 V` backplane (`DIN 41612 M` + `~20 W` reinforced-insulation isolated `48 V → 12 V` DC-DC, all *TBD*, not price-checked yet). The legacy standalone v1 table below is retained for reference until `FRAME.md` parts are price-checked on LCSC/TME.
+> **Open Lab Frame module (`2026-11-28`, `../FRAME.md`):** the per-module mains supply, mains inlet and 3D-printed shell are gone. The module carries its own DC-DC converter, the DIN 41612 type F connector and a `3U` aluminium front panel. The shared `48 V` supply, backplane, eFuses and subracks are costed once, in `../FRAME.md`.
 
 > **Tax, customs & FX assumptions (Romania, Nov 2026):** BNR rates `1 USD = 4.88 RON`, `1 EUR = 5.34 RON` (`€150 ≈ $164`). Romania VAT is **`21%`** on CIF (goods + shipping + duty). Non-EU parcels **≤ €150** use **IOSS** (21% VAT at checkout + `€3` EU transitional customs duty + `€2` EU1 processing fee per HS category; Romania's 25 RON parcel tax was repealed). Non-EU parcels **> €150** undergo formal customs clearance (`~2.5%` blended TARIC duty + `~140 RON / $29` DHL/FedEx RO brokerage + `21%` VAT).
 
@@ -133,26 +136,25 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | Romania VAT (`21%` on CIF + duty + brokerage) | 73 | 356 |
 | **Subtotal — PCB / PCBA / LCSC (landed, 2 assembled boards)** | **419** | **2,045** |
 
-### 2. External hardware, enclosure & consumables (1 complete unit, landed in RO)
+### 2. External hardware, front panel & consumables (1 module, landed in RO)
 
 | Line item | ~$ | ~RON |
 |---|---:|---:|
-| Mean Well `IRM-20-12` (`~$9.5`) + `3.5"` `ST7796S` TFT (`~$7`) + `2×` ceramic HRC fuses (`500 mA` & `10 A / 500 V`, SIBA/Littelfuse `~$15`) + `4×` shrouded 4 mm jacks + test leads + IEC C14 (`~$14.5`) (net) | 46 | 224 |
+| TRACO `THM 20-4812WI` (`~$79`) + Harting DIN 41612 F `09061486901` (`~$6`) + `3.5"` `ST7796S` TFT (`~$7`) + `2×` ceramic HRC fuses (`500 mA` & `10 A / 500 V`, SIBA/Littelfuse `~$15`) + `4×` shrouded 4 mm jacks + test leads (`~$13.5`) (net) | 120 | 586 |
 | Shipping + EU `€5` low-value fees on external EU/AliExpress orders | 16 | 78 |
-| Romania VAT (`21%` on external hardware + shipping) | 13 | 63 |
-| Standard `185×165×88 mm` PETG-CF/ASA 3D-printed shell + matte FR4 front/rear panels + M3 brass inserts/standoffs/feet (landed) | 28 | 137 |
+| Romania VAT (`21%` on external hardware + shipping) | 29 | 142 |
+| `3U 21 HP` aluminium front panel (JLC aluminium PCB, cut-outs + legend), *rough estimate, not price-checked* | 15 | 73 |
 | Continuity buzzer, `10 Ω` precision `4 mA` shunt, `±5 V` linear LDOs behind `B1212S`, mains wiring, solder/flux (landed) | 16 | 78 |
-| **Subtotal — External, enclosure & consumables (1 unit landed)** | **119** | **581** |
+| **Subtotal — External, front panel & consumables (1 module landed)** | **196** | **956** |
 
 ### 3. Total prototype budget scenarios
 
 | Scenario | ~$ | ~€ | ~RON | What it covers |
 |---|---:|---:|---:|---|
-| **A. Realistic v1 prototype (baseline)** | **538** | **492** | **2,625** | 1 working unit + 1 spare assembled Mainboard, 3D-printed shell, all taxes/customs/shipping included |
-| **B. Worst-case / re-spin budget (`+25%`)** | **672** | **614** | **3,279** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
-| **C. Sheet-metal Al enclosure upgrade** | **603** | **551** | **2,943** | Scenario A + `~$65` (`~317 RON`) bent aluminum shell via JLCCNC (5-pc batch amortized, incl. `6%` Al duty + `21%` VAT) |
+| **A. Realistic v1 prototype (baseline)** | **615** | **562** | **3,001** | 1 working module + 1 spare assembled Mainboard, aluminium front panel, all taxes/customs/shipping included; the frame is costed once in `../FRAME.md` |
+| **B. Worst-case / re-spin budget (`+25%`)** | **769** | **703** | **3,752** | Scenario A + `25%` contingency for 1× v1.1 PCB re-spin, bring-up spares, stock swaps & FX swings |
 
-*Notes:* Real certified `500 V` ceramic HRC multimeter fuses (`~$7.5` each at TME) are explicitly budgeted rather than cheap glass fuses. JLC+LCSC batch exceeds €150 IOSS limit → formal customs clearance included. Batching shared parts across the instrument/rework families (Mean Well PSUs from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
+*Notes:* `THM 20-4812WI` is priced at DigiKey net. Section 1 still uses the PCB quote for the old `168×125 mm` board; the `100 × 160 mm` Eurocard is smaller, so it is conservative (re-quote TBD). Real certified `500 V` ceramic HRC multimeter fuses (`~$7.5` each at TME) are explicitly budgeted rather than cheap glass fuses. JLC+LCSC batch exceeds €150 IOSS limit → formal customs clearance included. Batching shared parts across the instrument/rework families (DC-DC converters and DIN 41612 connectors from TME, `3.5"` `ST7796S` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Wireless, Lab Hub & AI Integration (`2026-11-26`)
 - **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** (`LCSC: TBD`, rough estimate `+$3–$5` BOM, not price-checked) on the **non-floating Earth/MCU side** (behind the `>= 5 mm` floating CAT II isolation slot), powered from the module's internal reinforced-isolated `48 V → 12 V → 3.3 V` digital rail (with RF keep-out) and linked to `STM32G431` via UART — Wi-Fi is inherently galvanically isolated over the air and **works with no USB cable connected**. Exposes **mDNS (`multimeter.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `5.5-digit` datalogging, and **`HTTP REST`**. Enables hands-free wireless logging of drift, thermal coefficients, and rail stability with zero ground-loop coupling to the PC. Front-panel RF mute disables Wi-Fi during microvolt-level metrology runs.
@@ -160,7 +162,7 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 - **AI integration (`MCP` / automated metrology):** exposes typed **MCP** tools (`dmm_set_function`, `dmm_set_range`, `dmm_read_value`, `dmm_start_log`, `dmm_get_stats`, `dmm_zero_rel`) via PC bridge or `lab_hub`. An AI agent can run automated multi-point calibration scripts, compute drift (`ppm/°C`), verify board power rails against a netlist table, and flag out-of-spec voltages automatically.
 
 ## Overkill Variant (Pro / High-Budget Spec)
-For precision metrology hobbyists, voltage-reference builders, or calibration benches beyond the `~$538` v1 (`5.5-digit`) budget:
+For precision metrology hobbyists, voltage-reference builders, or calibration benches beyond the `~$615` v1 (`5.5-digit`) budget:
 
 | Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
 |---|---|---|
@@ -168,8 +170,8 @@ For precision metrology hobbyists, voltage-reference builders, or calibration be
 | **Voltage Reference** | `ADR4525B` (`2 ppm/°C`) | **`LTZ1000A` / `ADR1000`** ovenized buried-Zener reference (`0.05 ppm/°C`, thermally shielded sub-module on slotted PCB) |
 | **ADC Architecture** | `AD7175-2` (24-bit sigma-delta) | **Custom multi-slope integrating ADC** (FPGA-timed + `LT5400` / Vishay **`VHP100` bulk metal foil** resistor network, `< 0.5 ppm` INL) |
 | **Front-End & Guarding** | `OPA2188` + `ADG1408` + `AD8436` (CAT II `300 V`) | **`LTC2057` / `ADA4522`** bootstrapped JFET input (`> 100 GΩ` up to `10 V`), full **driven guard terminal** + **`1000 V` CAT II / `600 V` CAT III** input protection + `10-ch` rear scanner card option |
-| **Enclosure & Thermal Stability** | 3D-printed shell + `3.5"` TFT | Fanless CNC aluminum shielded chassis with internal isothermal copper shield around reference/ADC + `4.3"` OLED/IPS + LXI Ethernet + Wi-Fi 6 |
-| **Est. Landed Prototype Cost** | `~$538` | **`~$1,600–$2,400`** *(rough estimate, not price-checked; parts/LCSC TBD)* |
+| **Enclosure & Thermal Stability** | `3U` aluminium front panel in the frame + `3.5"` TFT | Fanless CNC aluminum shielded chassis with internal isothermal copper shield around reference/ADC + `4.3"` OLED/IPS + LXI Ethernet + Wi-Fi 6 |
+| **Est. Landed Prototype Cost** | `~$615` | **`~$1,600–$2,400`** *(rough estimate, not price-checked; parts/LCSC TBD)* |
 
 ## Design notes
 - **Creepage & isolation barrier:** place a continuous `>= 5 mm` milled PCB slot (no copper on any layer!) under `ISO7741DWR` (×2) and `B1212S-2WR2` separating the floating CAT II `300 V` measurement zone from Earth/MCU/display/USB.
@@ -197,7 +199,7 @@ Next:
 `code.md`
 
 ## Tests
-1. **Safety Wave 0, Hi-Pot & hot-plug:** verify PE continuity from front panel to `DIN 41612 M` pin `P8` (`< 0.1 Ω`), confirm hot-plug inrush stays below the slot eFuse limit, verify `> 50 MΩ` insulation resistance across the `5 mm` floating barrier (`Jacks COM ↔ backplane GND / Earth PE`), and verify `HRC` fuse continuity + `MOV`/`GDT` clamp breakdown voltage safely via current-limited lab supply.
+1. **Safety Wave 0, Hi-Pot & hot-plug:** verify PE continuity from front panel to `DIN 41612 F` PE pin (`< 0.1 Ω`), confirm hot-plug inrush stays below the slot eFuse limit, verify `> 50 MΩ` insulation resistance across the `5 mm` floating barrier (`Jacks COM ↔ backplane GND / Earth PE`), and verify `HRC` fuse continuity + `MOV`/`GDT` clamp breakdown voltage safely via current-limited lab supply.
 2. **Noise-floor & 5.5-digit stability:** short `V/Ω` to `COM`, log `1,000` samples at `10 SPS`, verify peak-to-peak count jitter `<= ±2 counts` (`<= ±2 µV` on `200 mV` range).
 3. **Transfer calibration:** calibrate DC ranges (`0.1 V`, `1.9 V`, `19 V`, `60 V` from `bench_psu` / reference), `4-wire Ω` (`100 Ω`, `10 kΩ`, `100 kΩ` `0.1%`), `AD8436` AC True-RMS (`50 Hz – 20 kHz` from `signal_generator`), and `10 A` shunt; commit to `M24C64`.
 

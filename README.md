@@ -37,24 +37,26 @@ Each folder is a self-contained KiCad project. Its `<name>.md` is the source of 
 
 ## Budget
 
-Estimated landed prototype cost in Romania (parts, PCBs/PCBA, enclosure, shipping, customs and 21 % VAT), from the per-project BOMs checked on 2026-11-25. **Scenario A** is the first build; **scenario B** adds 25 % for a board re-spin.
+Estimated landed prototype cost in Romania (parts, PCBs/PCBA, front panels, shipping, customs and 21 % VAT). Each row is copied from the cost section of that project's `<name>.md` (the frame's from [FRAME.md](FRAME.md)), with the date its prices were checked. **Scenario A** is the first build; **scenario B** adds 25 % for a board re-spin. A few lines inside those totals are marked *rough estimate, not price-checked* in the project files: the aluminium front panels, and the frame's outer case, guide rails and backplane PCB.
 
-| Project | A — v1 | B — worst case |
-|---|---:|---:|
-| `bench_psu` | $655 / €599 / 3,196 RON | $819 / €748 / 3,997 RON |
-| `oscilloscope` | $795 / €727 / 3,880 RON | $994 / €908 / 4,851 RON |
-| `electronic_load` | $438 / €400 / 2,137 RON | $548 / €501 / 2,674 RON |
-| `battery_tester` | $438 / €400 / 2,137 RON | $548 / €501 / 2,674 RON |
-| `component_tester` | $466 / €426 / 2,274 RON | $582 / €532 / 2,840 RON |
-| `signal_generator` | $685 / €626 / 3,343 RON | $856 / €782 / 4,177 RON |
-| `multimeter` | $538 / €492 / 2,625 RON | $672 / €614 / 3,279 RON |
-| `hot_plate` | $283 / €259 / 1,381 RON | $354 / €324 / 1,728 RON |
-| `hot_air_gun` | $266 / €243 / 1,298 RON | $332 / €303 / 1,620 RON |
-| `soldering_iron` | $326 / €298 / 1,591 RON | $408 / €373 / 1,991 RON |
-| **All 10** | **$4,890 / €4,469 / 23,863 RON** | **$6,113 / €5,586 / 29,831 RON** |
-| All 10, batched orders (~15 % off) | ~$4,156 / ~€3,798 / ~20,284 RON | ~$5,196 / ~€4,748 / ~25,357 RON |
+| Project | Checked | A — v1 | B — worst case |
+|---|---|---:|---:|
+| `bench_psu` | 2026-11-28 | $701 / €641 / 3,421 RON | $876 / €801 / 4,276 RON |
+| `oscilloscope` | 2026-11-28 | $822 / €751 / 4,011 RON | $1,028 / €939 / 5,017 RON |
+| `electronic_load` | 2026-11-28 | $466 / €426 / 2,274 RON | $583 / €532 / 2,843 RON |
+| `battery_tester` | 2026-11-28 | $576 / €526 / 2,811 RON | $720 / €658 / 3,514 RON |
+| `component_tester` | 2026-11-28 | $497 / €454 / 2,425 RON | $621 / €568 / 3,030 RON |
+| `signal_generator` | 2026-11-28 | $709 / €648 / 3,460 RON | $886 / €810 / 4,324 RON |
+| `multimeter` | 2026-11-28 | $615 / €562 / 3,001 RON | $769 / €703 / 3,752 RON |
+| [Open Lab Frame](FRAME.md) (shared 48 V supply, mains entry, subracks, backplane, eFuses) | 2026-11-28 | $1,411 / €1,289 / 6,886 RON | $1,764 / €1,612 / 8,608 RON |
+| **7 bench instruments + frame** | | **$5,797 / €5,298 / 28,289 RON** | **$7,247 / €6,623 / 35,365 RON** |
+| `hot_plate` | 2026-11-25 | $283 / €259 / 1,381 RON | $354 / €324 / 1,728 RON |
+| `hot_air_gun` | 2026-11-25 | $266 / €243 / 1,298 RON | $332 / €303 / 1,620 RON |
+| `soldering_iron` | 2026-11-25 | $326 / €298 / 1,591 RON | $408 / €373 / 1,991 RON |
+| **All 10 + frame** | | **$6,672 / €6,097 / 32,559 RON** | **$8,341 / €7,622 / 40,704 RON** |
+| All 10 + frame, batched orders (~15 % off, *rough estimate, not price-checked*) | | ~$5,671 / ~€5,183 / ~27,675 RON | ~$7,090 / ~€6,479 / ~34,598 RON |
 
-These figures are **preliminary**: they still assume one mains supply per instrument. The [Open Lab Frame](FRAME.md) replaces those with one shared 48 V supply, a backplane and isolated DC-DC converters, and is being re-priced. The lab hub is not included yet.
+Not included yet: `lab_hub`, the 14 HP hub module, which has no BOM yet, and the ESP32 Wi-Fi modules (`+$3–6` per instrument, *rough estimate, not price-checked*).
 
 Each project also documents an **overkill variant** for the future: a higher-end version for labs or builders who need better specs and have the budget for it (see the *Overkill Variant* section in each `<name>.md`).
 

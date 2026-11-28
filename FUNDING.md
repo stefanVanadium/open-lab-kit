@@ -4,7 +4,7 @@ The plan is to build all ten projects with money from grants, scholarships, spon
 
 ## What we ask for
 
-- **The pitch**: an open-source, AI-ready electronics lab starter pack for universities, high schools and hobbyists. Ten instruments and tools for about €4,500 in parts, a fraction of the price of comparable commercial equipment.
+- **The pitch**: an open-source, AI-ready electronics lab starter pack for universities, high schools and hobbyists. Ten instruments and tools plus the shared frame for about €6,097 landed (prototype estimate of 2026-11-28, see Budget), a fraction of the price of comparable commercial equipment.
 - **What makes it different** (planned for every project):
   1. **Wireless link**: an ESP32 Wi-Fi module, so a PC reads and controls each instrument without a cable, next to the isolated USB-C link.
   2. **Lab hub**: one box that connects all ten tools and exposes them to the network.
@@ -14,29 +14,29 @@ The plan is to build all ten projects with money from grants, scholarships, spon
 
 ## Budget
 
-Full landed prototype costs in Romania (BNR `1 USD = 4.88 RON`, `1 EUR = 5.34 RON`, `21%` VAT, EU Nov 2026 import fees: `€3` duty + `€2` EU1 for IOSS ≤ €150, or `~2.5%` TARIC + `~140 RON` DHL/FedEx brokerage for > €150, 3D-printed shared enclosure + FR4 panels, wiring/consumables). Full per-project breakdowns are in each `<project>/<project>.md`.
+Full landed prototype costs in Romania (BNR `1 USD = 4.88 RON`, `1 EUR = 5.34 RON`, `21%` VAT, EU Nov 2026 import fees: `€3` duty + `€2` EU1 for IOSS ≤ €150, or `~2.5%` TARIC + `~140 RON` DHL/FedEx brokerage for > €150, wiring/consumables). Bench instruments and the frame were re-priced on `2026-11-28` for the [Open Lab Frame](FRAME.md) (own DC-DC converter, DIN 41612 type F connector and `3U` aluminium front panel per module; no mains parts); the three rework tools keep their `2026-11-25` figures (3D-printed shell + FR4 panels, on mains in the rework dock). Every row is copied from the cost section of the project's `<project>/<project>.md` or from `FRAME.md`. Lines marked *rough estimate, not price-checked* there (front panels; frame outer case, guide rails, backplane PCB) are included.
 
-| Group / Project | JLC+LCSC landed ($) | Ext+Enc+Wire landed ($) | Scenario A — v1 landed ($ / € / RON) | Scenario B — Worst-case / Re-spin (+25%) ($ / € / RON) |
+| Group / Project | JLC+LCSC landed ($) | Ext+Panel+Wire landed ($) | Scenario A — v1 landed ($ / € / RON) | Scenario B — Worst-case / Re-spin (+25%) ($ / € / RON) |
 |---|---:|---:|---:|---:|
-| **`bench_psu`** | 454 | 201 | **$655** / €599 / 3,196 RON | **$819** / €748 / 3,997 RON |
-| **`oscilloscope`** | 681 | 114 | **$795** / €727 / 3,880 RON | **$994** / €908 / 4,851 RON |
-| **`electronic_load`** | 322 | 116 | **$438** / €400 / 2,137 RON | **$548** / €501 / 2,674 RON |
-| **`battery_tester`** | 319 | 119 | **$438** / €400 / 2,137 RON | **$548** / €501 / 2,674 RON |
-| **`component_tester`** | 356 | 110 | **$466** / €426 / 2,274 RON | **$582** / €532 / 2,840 RON |
-| **`signal_generator`** | 574 | 111 | **$685** / €626 / 3,343 RON | **$856** / €782 / 4,177 RON |
-| **`multimeter`** | 419 | 119 | **$538** / €492 / 2,625 RON | **$672** / €614 / 3,279 RON |
-| **Subtotal — Bench Instruments (7)** | **3,125** | **890** | **$4,015** / **€3,669** / **19,593 RON** | **$5,019** / **€4,587** / **24,493 RON** |
+| **`bench_psu`** | 454 | 247 | **$701** / €641 / 3,421 RON | **$876** / €801 / 4,276 RON |
+| **`oscilloscope`** | 681 | 141 | **$822** / €751 / 4,011 RON | **$1,028** / €939 / 5,017 RON |
+| **`electronic_load`** | 322 | 144 | **$466** / €426 / 2,274 RON | **$583** / €532 / 2,843 RON |
+| **`battery_tester`** | 319 | 257 | **$576** / €526 / 2,811 RON | **$720** / €658 / 3,514 RON |
+| **`component_tester`** | 356 | 141 | **$497** / €454 / 2,425 RON | **$621** / €568 / 3,030 RON |
+| **`signal_generator`** | 574 | 135 | **$709** / €648 / 3,460 RON | **$886** / €810 / 4,324 RON |
+| **`multimeter`** | 419 | 196 | **$615** / €562 / 3,001 RON | **$769** / €703 / 3,752 RON |
+| **Subtotal — Bench Instruments (7)** | **3,125** | **1,261** | **$4,386** / **€4,008** / **21,404 RON** | **$5,483** / **€5,011** / **26,757 RON** |
+| **Open Lab Frame** (`FRAME.md`: 48 V supply, mains entry, subracks, backplane, 8 eFuses) | — | — | **$1,411** / €1,289 / 6,886 RON | **$1,764** / €1,612 / 8,608 RON |
+| **Subtotal — Bench Instruments + Frame** | — | — | **$5,797** / **€5,298** / **28,289 RON** | **$7,247** / **€6,623** / **35,365 RON** |
 | **`hot_plate`** | 150 | 133 | **$283** / €259 / 1,381 RON | **$354** / €324 / 1,728 RON |
 | **`hot_air_gun`** | 163 | 103 | **$266** / €243 / 1,298 RON | **$332** / €303 / 1,620 RON |
 | **`soldering_iron`** | 190 | 136 | **$326** / €298 / 1,591 RON | **$408** / €373 / 1,991 RON |
 | **Subtotal — Soldering & Rework (3)** | **503** | **372** | **$875** / **€800** / **4,270 RON** | **$1,094** / **€1,000** / **5,339 RON** |
-| **ALL 10 PROJECTS (ordered individually)** | **3,628** | **1,262** | **$4,890** / **€4,469** / **23,863 RON** | **$6,113** / **€5,586** / **29,831 RON** |
-| **ALL 10 PROJECTS (batched orders, ~15% off)** | — | — | **~$4,156** / **~€3,798** / **~20,284 RON** | **~$5,196** / **~€4,748** / **~25,357 RON** |
+| **ALL 10 PROJECTS + FRAME (ordered individually)** | — | — | **$6,672** / **€6,097** / **32,559 RON** | **$8,341** / **€7,622** / **40,704 RON** |
+| **ALL 10 PROJECTS + FRAME (batched orders, ~15% off, *rough estimate, not price-checked*)** | — | — | **~$5,671** / **~€5,183** / **~27,675 RON** | **~$7,090** / **~€6,479** / **~34,598 RON** |
 
-- **Optional sheet-metal aluminum enclosure upgrade (JLCCNC, 10-unit shared family batch, incl. 6% Al TARIC duty + 21% VAT):** `+$655` (`~€599` / `~3,197 RON`) across all 10 units.
+- **Not included yet:** `lab_hub` (14 HP hub module, no BOM yet) and the ESP32 Wi-Fi modules (`+$3–6` per instrument, *rough estimate, not price-checked*).
 - **Note on spare boards:** Each prototype batch produces 5 bare PCBs and 2 assembled Mainboards (1 working unit + 1 spare board for testing/backup).
-
-The lab hub and the Wi-Fi modules are not in this table yet.
 
 ## Sources
 
