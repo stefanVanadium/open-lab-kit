@@ -13,3 +13,5 @@ fp-info-cache
 # Enclosure
 enclosure/.venv/
 __pycache__/
+# Generated CAD export (regenerate with media/frame_concept.py)
+media/*.step

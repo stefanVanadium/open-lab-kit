@@ -6,6 +6,11 @@ Status: **draft v0.2 (`2026-11-28`)**. Backplane connector changed from DIN 4161
 
 ## Concept
 
+<p align="center">
+  <img src="media/open_lab_frame_v0.2.png" alt="CAD concept render of the Open Lab Frame: two 3U rows with eight modules" width="640">
+</p>
+<p align="center"><sub>CAD concept render v0.2 (2026-11-28, <code>media/frame_concept.py</code>). Front panels are placeholders. The module on its own: <a href="media/open_lab_frame_module_v0.2.png">media/open_lab_frame_module_v0.2.png</a>.</sub></p>
+
 One desktop mainframe holds the measurement instruments as plug-in modules, the same way PXI or the Tektronix TM500 do. The frame supplies **DC power, the host link and timing**. A module slides in, mates with the backplane and runs. No module has a mains inlet, a mains cable or a 230 V part.
 
 The three soldering / rework tools stay out of the frame, in a **rework dock** next to the hand you solder with. Heat, flux fumes and 230 V heaters stay away from the measurement modules. The dock gets its mains power from one switched outlet on the frame.
@@ -28,6 +33,7 @@ The three soldering / rework tools stay out of the frame, in a **rework dock** n
 ## Mechanics
 
 - **Standard:** 19" 3U Eurocard (IEC 60297-3-101). Off-the-shelf subracks, guide rails and front panels (nVent Schroff, Vector, Hammond class).
+- **Layout decision (2026-11-28):** a single-row 168 HP "bookshelf" layout (~93 × 18 cm, [render](media/open_lab_frame_shelf_v0.2.png)) was considered and rejected; the frame stays two 84 HP rows (~46 × 37 × 34 cm).
 - **Frame:** desktop case with **two 3U subracks** stacked (6U), **84 HP** per row, a fan tray, and a rear bay for the 48 V supply. Fold-out front feet tilt it about 10° towards the user.
 - **Card:** **Eurocard 100 × 160 mm** mainboard, plus a front-panel PCB behind the aluminium panel (the two-board split stays as it was, only the sizes change).
 - **Front panel:** 3U, **128.4 mm** tall, width in HP (1 HP = 5.08 mm). A **21 HP** panel (106.3 mm) is the narrowest that fits the shared 3.5" 480×320 TFT in landscape, plus encoders and jacks.

@@ -8,6 +8,12 @@ A complete, open-source electronics lab: seven bench instruments as plug-in modu
 
 The goal is a lab starter pack that a university, a high school or a hobbyist can build for a fraction of the price of commercial equipment, and then control from a PC, wirelessly, or through an AI assistant.
 
+
+<p align="center">
+  <img src="media/open_lab_frame_v0.2_photo.png" alt="AI-generated concept image of the Open Lab Frame with eight instrument modules" width="720">
+</p>
+<p align="center"><sub>AI-generated concept image based on the CAD render in <a href="FRAME.md">FRAME.md</a>, not a photo of hardware. Panels and screens are illustrative.</sub></p>
+
 ## Projects
 
 | Folder | Project | Group |
