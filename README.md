@@ -66,7 +66,7 @@ Not included yet: `lab_hub`, the 14 HP hub module, which has no BOM yet, and the
 
 Each project also documents an **overkill variant** for the future: a higher-end version for labs or builders who need better specs and have the budget for it (see the *Overkill Variant* section in each `<name>.md`).
 
-Funding sources: [FUNDING.md](FUNDING.md).
+Funding sources: [FUNDING.md](FUNDING.md). What comes next, including the planned pro modules (SMU, LCR meter, logic analyzer, VNA): [ROADMAP.md](ROADMAP.md).
 
 ## History
 

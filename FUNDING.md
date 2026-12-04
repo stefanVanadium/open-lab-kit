@@ -2,6 +2,10 @@
 
 The plan is to build all ten projects with money from grants, scholarships, sponsorships and prizes, not out of pocket. This file lists the sources that fit, checked on their official sites on **2026-11-26**. Deadlines change: check the official page again before applying.
 
+## Who we are
+
+A team of **three students in the same year**: Stefan Ciprian Jipa, Cosmin Marian Rosu and Alexandru Mihai Iordache, Automation and Applied Informatics, Faculty of Electrical Engineering and Computer Science, Transilvania University of Brașov, Romania. Being a team matters for several sources below: the team tier of the Fondul de Burse pentru Robotică și Programare, and the 3-student minimum of the Fondul Științescu.
+
 ## What we ask for
 
 - **The pitch**: an open-source, AI-ready electronics lab starter pack for universities, high schools and hobbyists. Ten instruments and tools plus the shared frame for about €6,097 landed (prototype estimate of 2026-11-28, see Budget), a fraction of the price of comparable commercial equipment.
@@ -11,6 +15,13 @@ The plan is to build all ten projects with money from grants, scholarships, spon
   3. **AI integration**: an AI assistant that reads and drives the instruments, through the hub or the PC (open control protocol: SCPI over USB / Wi-Fi).
   4. **Two tiers**: the buildable v1 documented here, plus an "overkill" variant per project for builders with a bigger budget.
 - **Two pitches from the same repository**: the *education starter pack* (foundations, schools, university funds) and the *pro / overkill lab* (semiconductor companies, manufacturer sponsorships).
+- **Pro modules for the pro pitch** (phase 3 of the [roadmap](ROADMAP.md#phase-3-pro-modules-third-row), ideas only, not in the budget below): a third 84 HP row with four 21 HP modules:
+  - `smu`: four-quadrant source-measure unit, the standard semiconductor characterisation instrument;
+  - `lcr_meter`: LCR / impedance analyzer, 20 Hz – 100 kHz;
+  - `logic_analyzer`: 16-channel logic and protocol analyzer (I²C, SPI, UART, CAN);
+  - `vna`: vector network / spectrum analyzer for the RF bench;
+  - plus an OCXO / GPS-disciplined 10 MHz reference in the hub, shared by every instrument in the frame.
+- **Order of work**: one working `bench_psu` first, then the frame and hub, then the other modules (see [ROADMAP.md](ROADMAP.md)). Sponsors get a tested board to show, not only plans.
 
 ## Budget
 
@@ -46,9 +57,9 @@ Status: **open** = accepting applications now, **next** = has a known next round
 
 | Source | What it gives | Eligibility | Next deadline | Status | Link |
 |---|---|---|---|---|---|
-| Fondul de Burse pentru Robotică și Programare (Fundația Comunitară București, ING) | 5,000–10,000 RON individual; 10,000–25,000 RON for a team of 2–10 students | Students at a Romanian public university; no NGO needed | Round I Apr–Jun 2027 (Round II was 7 Sep – 5 Oct 2026) | next | https://fundatiacomunitarabucuresti.ro |
+| Fondul de Burse pentru Robotică și Programare (Fundația Comunitară București, ING) | 5,000–10,000 RON individual; 10,000–25,000 RON for a team of 2–10 students | Students at a Romanian public university; no NGO needed. **We qualify for the team tier (3 students)** | Round I Apr–Jun 2027 (Round II was 7 Sep – 5 Oct 2026) | next | https://fundatiacomunitarabucuresti.ro |
 | NLnet open call (Open Internet Stack) | €5,000–50,000 per project | Individuals can apply; open-source license required | 3 Jan 2027, then the 3rd of every odd month | open | https://nlnet.nl/funding.html |
-| Fondul Științescu (local community foundations) | typically 15,000–20,000 RON | Initiative groups of 3+ students allowed; beneficiaries must be pupils aged 6–19 (needs a partner high school) | per local foundation | check | https://stiintescu.ro |
+| Fondul Științescu (local community foundations) | typically 15,000–20,000 RON | Initiative groups of 3+ students allowed (**our team of 3 meets the minimum**); beneficiaries must be pupils aged 6–19 (needs a partner high school) | per local foundation | check | https://stiintescu.ro |
 | SAS (student entrepreneurial society) at the university, funded by FDI Domain 4 (CNFIS) | a few thousand RON for student prototypes / MVPs | Students of that university | internal calls, autumn and spring | check | ask the university SAS |
 | Emergent Ventures (Mercatus Center) | flexible, from hundreds to tens of thousands of USD | Global, individuals; the application must be written by the applicant without AI | rolling | open | https://www.mercatus.org/emergent-ventures |
 | IEEE student branch / SAC programmes | small grants for branch activities | IEEE student members, through the faculty branch | per programme | check | https://students.ieee.org/student-opportunities/sac-awards-programs/ |
@@ -72,8 +83,8 @@ These usually fund an NGO, a student association or a faculty, not a private per
 
 | Company / foundation | Fit |
 |---|---|
-| Infineon Romania (Bucharest, Iași, Brașov, Cluj) | power electronics: `bench_psu`, `electronic_load`, `hot_plate` |
-| NXP Semiconductors Romania (Bucharest, Sibiu, Iași, Timișoara) | sponsors university labs |
+| Infineon Romania (Bucharest, Iași, Brașov, Cluj) | power electronics: `bench_psu`, `electronic_load`, `hot_plate`; the pro `smu` (semiconductor characterisation) |
+| NXP Semiconductors Romania (Bucharest, Sibiu, Iași, Timișoara) | sponsors university labs; the pro `smu` and `logic_analyzer` |
 | Bosch Romania (Cluj, Blaj) and Fundația Bosch | technical education |
 | Continental Automotive (Timișoara, Iași, Sibiu, Brașov) | scholarships, lab equipment |
 | Microchip, Emerson (Cluj) | parts, boards, instrumentation |
@@ -112,5 +123,5 @@ These usually fund an NGO, a student association or a faculty, not a private per
 | Dec 2026 | PCBWay and Eurocircuits requests; ask the university SAS and the IEEE branch about spring calls; find a professor / student association as partner |
 | by 3 Jan 2027 | NLnet application (protocol + hub) |
 | by 4 Jan 2027 | Hackster.io Infineon entry with `bench_psu` or `electronic_load` |
-| Apr–Jun 2027 | Fondul de Burse pentru Robotică și Programare, ideally as a team for the 25,000 RON tier |
+| Apr–Jun 2027 | Fondul de Burse pentru Robotică și Programare, as our team of three, for the team tier (up to 25,000 RON) |
 | any time | Emergent Ventures; corporate sponsors through the faculty |
