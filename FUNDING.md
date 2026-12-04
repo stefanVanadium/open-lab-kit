@@ -1,6 +1,6 @@
 # Funding
 
-The plan is to build all ten projects with money from grants, scholarships, sponsorships and prizes, not out of pocket. This file lists the sources that fit, checked on their official sites on **2026-11-26**. Deadlines change: check the official page again before applying.
+The plan is to build all ten projects with money from grants, scholarships, sponsorships and prizes, not out of pocket. This file lists the sources that fit, checked on their official sites on **2026-11-26** (Burse@E.ON, Siemens and the E.ON Energy Challenge added on 2026-12-04 from faculty announcements). Deadlines change: check the official page again before applying.
 
 ## Who we are
 
@@ -62,6 +62,7 @@ Status: **open** = accepting applications now, **next** = has a known next round
 | Fondul Științescu (local community foundations) | typically 15,000–20,000 RON | Initiative groups of 3+ students allowed (**our team of 3 meets the minimum**); beneficiaries must be pupils aged 6–19 (needs a partner high school) | per local foundation | check | https://stiintescu.ro |
 | SAS (student entrepreneurial society) at the university, funded by FDI Domain 4 (CNFIS) | a few thousand RON for student prototypes / MVPs | Students of that university | internal calls, autumn and spring | check | ask the university SAS |
 | Emergent Ventures (Mercatus Center) | flexible, from hundreds to tens of thousands of USD | Global, individuals; the application must be written by the applicant without AI | rolling | open | https://www.mercatus.org/emergent-ventures |
+| Burse@E.ON (E.ON / Delgaz Grid) | 1,500 RON / month, internships with mentors, support for the bachelor thesis | Female students in years II–IV of partner faculties, including the Faculty of Electrical Engineering and Computer Science at UniTBv; individual, not for the project | 11 Dec 2026 (applications 2 Nov – 11 Dec 2026) | open | https://www.eon-romania.ro/ro/cariera/burse-eon.html |
 | IEEE student branch / SAC programmes | small grants for branch activities | IEEE student members, through the faculty branch | per programme | check | https://students.ieee.org/student-opportunities/sac-awards-programs/ |
 
 NLnet funds open internet technology, so the application has to be about the open network control protocol and the hub, not about the instruments themselves. Treat it as a long shot.
@@ -91,6 +92,7 @@ These usually fund an NGO, a student association or a faculty, not a private per
 | Fundația Orange, Fundația Vodafone | digital labs, education kits |
 | Raiffeisen Comunități, Start ONG (Kaufland) | community and education grants, through an NGO |
 | BRD (BRD Hubs, Mindcraft) | university STEAM ecosystem |
+| Siemens SRL Brașov | already co-organises the IESC Students @ Code the Future hackathon with our faculty; a local partner the professor can approach |
 
 ### Competitions and prizes
 
@@ -100,6 +102,8 @@ These usually fund an NGO, a student association or a faculty, not a private per
 | Hackster.io: Nordic "Sustain the System" | Wi-Fi / wireless angle | 26 Apr 2027 | https://www.hackster.io/contests |
 | Hackster.io: Arduino / Renesas "Emotion in Motion" | — | 28 Jun 2027 | https://www.hackster.io/contests |
 | Innovation Labs (Romania) | the hub + Wi-Fi + AI angle | check | https://www.innovationlabs.ro |
+| IESC Students @ Code the Future Hackathon (faculty + Siemens SRL Brașov) | teams of exactly 3 students, which is our team; 2nd edition was 23–25 Apr 2026 | next edition not announced (2026 deadline was 15 Apr) | https://iesc.unitbv.ro/ro/stiri-si-evenimente/668-iesc-students-code-the-future-hackathon-2026-powered-by-siemens.html |
+| E.ON Energy Challenge, 13th edition (E.ON Energie România / Delgaz Grid) | student competition open to IESC Brașov; the power instruments fit an energy theme | online presentation 10 Dec 2026, then check | announced by the faculty |
 | TIE (PCB design), Hard & Soft Suceava, Digilent Design Contest | prizes and contact with industry sponsors | check | — |
 
 ## Checked and ruled out (2026-11-26)
@@ -120,6 +124,8 @@ These usually fund an NGO, a student association or a faculty, not a private per
 
 | When | What |
 |---|---|
+| 10 Dec 2026 | E.ON Energy Challenge online presentation |
+| by 11 Dec 2026 | Burse@E.ON, for any team member it applies to (female students, years II–IV) |
 | Dec 2026 | PCBWay and Eurocircuits requests; ask the university SAS and the IEEE branch about spring calls; find a professor / student association as partner |
 | by 3 Jan 2027 | NLnet application (protocol + hub) |
 | by 4 Jan 2027 | Hackster.io Infineon entry with `bench_psu` or `electronic_load` |
