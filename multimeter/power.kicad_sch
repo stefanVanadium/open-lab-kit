@@ -604,7 +604,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin power_in line
 					(at -11.43 2.54 0)
 					(length 2.54)
 					(name "GND"
@@ -622,7 +622,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_out line
 					(at -11.43 0 0)
 					(length 2.54)
 					(name "VOUT"
@@ -640,7 +640,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_in line
 					(at -11.43 -2.54 0)
 					(length 2.54)
 					(name "VIN"
@@ -658,7 +658,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 11.43 0 180)
 					(length 2.54)
 					(name "VOUT"
@@ -805,7 +805,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin power_in line
 					(at -5.08 3.81 0)
 					(length 2.54)
 					(name "-VI"
@@ -823,7 +823,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_in line
 					(at -5.08 1.27 0)
 					(length 2.54)
 					(name "+VI"
@@ -841,7 +841,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_out line
 					(at -5.08 -1.27 0)
 					(length 2.54)
 					(name "-Vo"
@@ -859,7 +859,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_out line
 					(at -5.08 -3.81 0)
 					(length 2.54)
 					(name "+Vo"
@@ -984,7 +984,7 @@
 						(type background)
 					)
 				)
-				(pin unspecified line
+				(pin power_in line
 					(at -7.62 7.62 0)
 					(length 5.08)
 					(name "+Vin"
@@ -1002,7 +1002,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_in line
 					(at -7.62 5.08 0)
 					(length 5.08)
 					(name "GND"
@@ -1020,7 +1020,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_out line
 					(at -7.62 -2.54 0)
 					(length 5.08)
 					(name "-Vo"
@@ -1038,7 +1038,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_out line
 					(at -7.62 -7.62 0)
 					(length 5.08)
 					(name "+Vo"
@@ -1187,7 +1187,7 @@
 						(type background)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -5.08 0 0)
 					(length 3.81)
 					(name "K"
@@ -1205,7 +1205,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 5.08 0 180)
 					(length 3.81)
 					(name "A"
@@ -1352,7 +1352,7 @@
 						(type none)
 					)
 				)
-				(pin unspecified line
+				(pin power_in line
 					(at -10.16 2.54 0)
 					(length 2.54)
 					(name "VIN"
@@ -1370,7 +1370,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_in line
 					(at -10.16 0 0)
 					(length 2.54)
 					(name "GND"
@@ -1388,7 +1388,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin input line
 					(at -10.16 -2.54 0)
 					(length 2.54)
 					(name "EN"
@@ -1406,7 +1406,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin no_connect line
 					(at 10.16 -2.54 180)
 					(length 2.54)
 					(name "NC"
@@ -1424,7 +1424,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin power_out line
 					(at 10.16 2.54 180)
 					(length 2.54)
 					(name "VOUT"
@@ -1560,7 +1560,7 @@
 						(type background)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at 15.24 2.54 180)
 					(length 5.08)
 					(name "BOOT"
@@ -1596,7 +1596,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin input line
 					(at -15.24 2.54 0)
 					(length 5.08)
 					(name "EN"
@@ -1614,7 +1614,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -15.24 -2.54 0)
 					(length 5.08)
 					(name "SS"
@@ -1632,7 +1632,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin input line
 					(at 15.24 -2.54 180)
 					(length 5.08)
 					(name "VSENSE"
@@ -1650,7 +1650,7 @@
 						)
 					)
 				)
-				(pin unspecified line
+				(pin passive line
 					(at -15.24 -7.62 0)
 					(length 5.08)
 					(name "COMP"
@@ -1686,7 +1686,7 @@
 						)
 					)
 				)
-				(pin power_in line
+				(pin passive line
 					(at 15.24 7.62 180)
 					(length 5.08)
 					(name "PH"
@@ -2843,28 +2843,7 @@
 			)
 		)
 	)
-	(global_label "+3V3"
-		(shape bidirectional)
-		(at 88.9 354.33 0)
-		(effects
-			(font
-				(size 1.524 1.524)
-			)
-			(justify left)
-		)
-		(uuid "a2b5dfc3-b4cd-4b6e-bcdb-b186d07b8c32")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 88.9 354.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
+	
 	(global_label "COMP"
 		(shape bidirectional)
 		(at 90.17 102.87 180)
@@ -8991,82 +8970,7 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 88.9 354.33 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f62260c7-c835-4201-a5f4-f3234e061644")
-		(property "Reference" "#FLG002"
-			(at 88.9 347.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 88.9 349.25 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 88.9 354.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 88.9 354.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 88.9 354.33 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "215b6f51-9e08-4c69-9395-8dd79e8a95a7")
-		)
-		(instances
-			(project "multimeter"
-				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
-					(reference "#FLG002")
-					(unit 1)
-				)
-			)
-		)
-	)
+	
 	(symbol
 		(lib_id "power:+5V")
 		(at 204.47 86.36 0)
@@ -9502,6 +9406,146 @@
 	
 	
 	(no_connect (at 379.73 157.48) (uuid "1eceda30-b231-4a81-a3f3-987fcb06dee0"))
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	(wire
 		(pts (xy 358.14 285.75) (xy 364.49 285.75))
 		(stroke (width 0) (type solid))

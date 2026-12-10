@@ -186,7 +186,8 @@ Interface: the module targets **[MODULE_INTERFACE.md](../MODULE_INTERFACE.md) v0
 Done:
 - [x] Hierarchy created: `interface`, `power`, `protection`, `measure`, `mcu` (5 sheets under `multimeter.kicad_sch`).
 - [x] `power` sheet drawn: `+12 V` in, `TPS54331` buck to `+5 V`, `AMS1117-3.3` to `+3V3`, `LP5907` to `+3V3_A`, `B1212S-2WR2` floating `±12 V`, `B0505S-1WR3` isolated `+5V_ISO`. 29 parts with LCSC codes.
-- [x] ERC on the hierarchy: **0 errors, 23 warnings** (all `pin_to_pin` on pins typed `Unspecified` in the generated library — see next).
+- [x] Electrical pin types set in `lib/multimeter.kicad_sym` and in the schematic caches (340 pins: `power_in`/`power_out`, `input`/`output`, `passive`, `no_connect`). ERC on the hierarchy: **0 errors, 0 warnings**.
+- [ ] Local wiring (buck `BOOT`/`PH`/`VSENSE`/`COMP`/`SS`/`EN`) is still drawn as named terminals, not as wires. An automatic Manhattan routing pass merged `GND` into `+5V` through a crossing and was rolled back; ERC caught it. The block needs explicit coordinates, one net at a time.
 - [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).
 - [x] Render of the power sheet: `media/schematic_power.png`.
 
