@@ -68,19 +68,19 @@ Key stock on `2026-12-10`: `LM5177DCPR` 2475, `SER2915H-103KL` **50**, `DAC80502
 | SMBJ58A | SMB_L4.6-W3.6-LS5.3-RD | C135085 | 1 | D1 |
 | LM5050-1 | TSOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR | C129323 | 1 | U1 |
 | 100nF 100V | C_0805_2012Metric | C28233 | 2 | C1, C12 |
-| BSC070N10NS5 | PG-TDSON-8_L5.0-W6.0-P1.27-LS6.2-BL-EP | C534364 | 3 | Q1, Q13, Q14 |
+| BSC070N10NS5 | PG-TDSON-8_L5.0-W6.0-P1.27-LS6.2-BL-EP | C534364 | 3 | Q1, Q15, Q16 |
 | LP5907-3.3 | SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR | C5370990 | 2 | U2, U9 |
 | 1uF | C_0603_1608Metric | C15849 | 11 | C2, C3, C6, C29, C30, C31, C32, C87, C89, C91, C109 |
 | M24C64 slot ID | SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL | C79988 | 1 | U3 |
-| 100nF | C_0603_1608Metric | C14663 | 37 | C4, C5, C7, C8, C16, C18, C21, C61, C62, C63, C69, C70, C71, C75, C76, C81, C82, C84, C85, C86, C88, C92, C93, C94, C95, C96, C97, C102, C103, C104, C105, C106, C107, C110, C111, C112, C113 |
+| 100nF | C_0603_1608Metric | C14663 | 37 | C4, C5, C7, C8, C16, C18, C21, C61, C62, C63, C69, C70, C71, C77, C78, C81, C82, C84, C85, C86, C88, C92, C93, C94, C95, C96, C97, C102, C103, C104, C105, C106, C107, C110, C111, C112, C113 |
 | USBLC6-2SC6 | SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL | C7519 | 1 | U4 |
 | CH343P | TQFN-16_L3.0-W3.0-P0.50-BL-EP1.7 | C2846043 | 1 | U5 |
 | ISO7741 (5 kVrms) | SOIC-16_L10.3-W7.5-P1.27-LS10.3-BL | C571196 | 1 | U6 |
-| 10k | R_0603_1608Metric | C25804 | 13 | R1, R3, R19, R43, R58, R61, R82, R83, R86, R89, R90, R91, R92 |
+| 10k | R_0603_1608Metric | C25804 | 13 | R1, R3, R19, R45, R62, R65, R86, R87, R90, R93, R94, R95, R96 |
 | BAT54 | D_SOD-323 | C3040452 | 2 | D2, D7 |
-| 100k | R_0603_1608Metric | C25803 | 10 | R2, R4, R6, R7, R25, R45, R46, R73, R74, R93 |
-| AO3400A | SOT-23 | C20917 | 6 | Q2, Q3, Q4, Q5, Q12, Q15 |
-| 1k | R_0603_1608Metric | C21190 | 10 | R5, R32, R60, R69, R76, R77, R78, R79, R80, R81 |
+| 100k | R_0603_1608Metric | C25803 | 10 | R2, R4, R6, R7, R25, R47, R48, R77, R78, R97 |
+| AO3400A | SOT-23 | C20917 | 6 | Q2, Q3, Q4, Q5, Q14, Q17 |
+| 1k | R_0603_1608Metric | C21190 | 10 | R5, R32, R64, R73, R80, R81, R82, R83, R84, R85 |
 | 100uF 100V | CAP-TH_BD10.0-P5.00-D1.0-FD | C350115 | 9 | C9, C10, C13, C34, C58, C59, C60, C65, C66 |
 | 2.2uF 100V | C_1210_3225Metric | C153036 | 14 | C11, C14, C15, C35, C36, C37, C38, C39, C40, C47, C50, C51, C52, C53 |
 | CHS4004848 403W | Cosel_CHS400_QuarterBrick | External | 1 | PS1 |
@@ -96,7 +96,7 @@ Key stock on `2026-12-10`: `LM5177DCPR` 2475, `SER2915H-103KL` **50**, `DAC80502
 | 10.2k 1% | R_0603_1608Metric | C2933125 | 1 | R8 |
 | 1.96k 1% | R_0603_1608Metric | C2998107 | 1 | R9 |
 | 49.9k | R_0603_1608Metric | C23184 | 1 | R10 |
-| 4.7nF | C_0603_1608Metric | C106218 | 3 | C25, C77, C79 |
+| 4.7nF | C_0603_1608Metric | C106218 | 1 | C25 |
 | 39pF | C_0603_1608Metric | C1666 | 1 | C26 |
 | AMS1117-3.3 | SOT-223-3_L6.5-W3.4-P2.30-LS7.0-BR | C6186 | 1 | U8 |
 | 22uF 10V | C_0805_2012Metric | C29277 | 4 | C27, C28, C42, C43 |
@@ -104,8 +104,8 @@ Key stock on `2026-12-10`: `LM5177DCPR` 2475, `SER2915H-103KL` **50**, `DAC80502
 | 4.7uF | C_0603_1608Metric | C69335 | 1 | C33 |
 | 5mR 1% 2512 | R_2512_6332Metric | C108931 | 2 | R11, R12 |
 | LM5177 | HTSSOP-38_L9.7-W4.4-P0.50-LS6.4-BL-EP | C7425536 | 1 | U11 |
-| 10R | R_0603_1608Metric | C22859 | 3 | R13, R14, R44 |
-| 1nF | C_0603_1608Metric | C1588 | 4 | C41, C72, C73, C74 |
+| 10R | R_0603_1608Metric | C22859 | 3 | R13, R14, R46 |
+| 1nF | C_0603_1608Metric | C1588 | 4 | C41, C74, C75, C76 |
 | 100nF 25V | C_0603_1608Metric | C92490 | 2 | C44, C45 |
 | 1uF 25V | C_0603_1608Metric | C5673 | 2 | C46, C68 |
 | 150k 1% | R_0603_1608Metric | C22807 | 1 | R15 |
@@ -118,50 +118,55 @@ Key stock on `2026-12-10`: `LM5177DCPR` 2475, `SER2915H-103KL` **50**, `DAC80502
 | 22nF | C_0603_1608Metric | C106222 | 1 | C48 |
 | 120pF | C_0603_1608Metric | C1643 | 1 | C49 |
 | 301k 1% | R_0805_2012Metric | C48533784 | 1 | R23 |
-| 10k 1% | R_0603_1608Metric | C25804 | 5 | R24, R71, R72, R84, R85 |
+| 10k 1% | R_0603_1608Metric | C25804 | 5 | R24, R75, R76, R88, R89 |
 | BSC070N10NS5 100V | PG-TDSON-8_L5.0-W6.0-P1.27-LS6.2-BL-EP | C534364 | 4 | Q6, Q7, Q8, Q9 |
 | 10uH SER2915H | SMD-3_SER2915H-222KL | C19276042 | 1 | L2 |
 | 4.7uF 100V | C_1210_3225Metric | C381466 | 4 | C54, C55, C56, C57 |
 | OPA2192 | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL | C110074 | 1 | U12 |
 | 619k 0.1% | R_1206_3216Metric | C870826 | 2 | R26, R28 |
-| 10k 0.1% | R_0603_1608Metric | C95204 | 5 | R27, R29, R50, R52, R66 |
+| 10k 0.1% | R_0603_1608Metric | C95204 | 5 | R27, R29, R53, R56, R70 |
 | 100k 1% | R_0603_1608Metric | C25803 | 1 | R30 |
 | 976R 1% | R_0603_1608Metric | C5126196 | 1 | R31 |
 | +S/-S | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | C158012 | 1 | J2 |
 | 100R | R_0805_2012Metric | C17408 | 2 | R33, R34 |
 | 1uF 100V | C_1210_3225Metric | C382212 | 1 | C67 |
-| 10k 1W | R_2512_6332Metric | C333497 | 1 | R35 |
+| BSP135 | SOT-223-3_TabPin2 | C3278599 | 2 | Q10, Q11 |
+| 82R | R_0603_1608Metric | C23255 | 2 | R35, R36 |
+| 10k 1W | R_2512_6332Metric | C333497 | 1 | R37 |
 | SS510 | SMA_L4.3-W2.6-LS5.2-RD | C65010 | 2 | D4, D5 |
-| IPP075N15N3G 150V | TO-220-3_L10.0-W4.5-P2.54-L | C501517 | 2 | Q10, Q11 |
-| 47R | R_0603_1608Metric | C23182 | 2 | R36, R39 |
-| 0R1 1% 2512 | R_2512_6332Metric | C160587 | 4 | R37, R38, R40, R41 |
-| 2.2k | R_0805_2012Metric | C17520 | 1 | R42 |
+| IPP075N15N3G 150V | TO-220-3_L10.0-W4.5-P2.54-L | C501517 | 2 | Q12, Q13 |
+| 47R | R_0603_1608Metric | C23182 | 2 | R38, R41 |
+| 0R1 1% 2512 | R_2512_6332Metric | C160587 | 4 | R39, R40, R42, R43 |
+| 2.2k | R_0805_2012Metric | C17520 | 1 | R44 |
 | UCC27517 | SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR | C99395 | 1 | U13 |
 | AND3 (OUT_EN, OUT_SW, TRIP#) | SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL | C22046 | 1 | U14 |
-| 10mR 1% | R_2512_6332Metric | C844901 | 2 | R47, R48 |
+| 10mR 1% | R_2512_6332Metric | C844901 | 2 | R49, R50 |
 | OPA2192 sense | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL | C110074 | 1 | U15 |
-| 240k 0.1% | R_1206_3216Metric | C2989468 | 2 | R49, R51 |
-| 100R | R_0603_1608Metric | C22775 | 3 | R53, R54, R57 |
-| 49.9k 0.1% | R_0603_1608Metric | C705780 | 1 | R55 |
-| 1.02k 0.1% | R_0603_1608Metric | C50670244 | 1 | R56 |
+| 240k 0.1% | R_1206_3216Metric | C2989468 | 2 | R51, R54 |
+| 1nF 100V | C_1206_3216Metric | C513661 | 2 | C72, C73 |
+| 10k | R_0805_2012Metric | C17414 | 2 | R52, R55 |
+| 100R | R_0603_1608Metric | C22775 | 3 | R57, R58, R61 |
+| 49.9k 0.1% | R_0603_1608Metric | C705780 | 1 | R59 |
+| 1.02k 0.1% | R_0603_1608Metric | C50670244 | 1 | R60 |
 | OPA2192 CV/CC | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL | C110074 | 1 | U16 |
-| 47k | R_0603_1608Metric | C25819 | 1 | R59 |
-| 22pF | C_0603_1608Metric | C1653 | 2 | C78, C80 |
+| 220pF | C_0603_1608Metric | C106210 | 1 | C79 |
+| 3.6k | R_0603_1608Metric | C22980 | 1 | R63 |
 | BAT54S | SOT-23 | C83935 | 2 | D6, D8 |
-| 2.2k | R_0603_1608Metric | C4190 | 1 | R62 |
-| 330R | R_0603_1608Metric | C23138 | 1 | R63 |
+| 270pF | C_0603_1608Metric | C107046 | 1 | C80 |
+| 3.3k | R_0603_1608Metric | C22978 | 1 | R66 |
+| 330R | R_0603_1608Metric | C23138 | 1 | R67 |
 | BZT52C12 | D_SOD-123 | C43491 | 1 | D9 |
-| 270k | R_0603_1608Metric | C22965 | 1 | R64 |
+| 270k | R_0603_1608Metric | C22965 | 1 | R68 |
 | 1N4148WS | D_SOD-323 | C2128 | 5 | D10, D11, D12, D13, D14 |
 | TLV3202 OVP/OCP | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL | C129325 | 1 | U17 |
 | TLV3202 OTP | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL | C129325 | 1 | U18 |
-| 2.55k 0.1% | R_0603_1608Metric | C326728 | 1 | R65 |
-| 1.8k 1% | R_0603_1608Metric | C4177 | 1 | R67 |
-| 9.1k 1% | R_0603_1608Metric | C23260 | 1 | R68 |
-| 68k 1% | R_0603_1608Metric | C23231 | 1 | R70 |
+| 2.55k 0.1% | R_0603_1608Metric | C326728 | 1 | R69 |
+| 1.8k 1% | R_0603_1608Metric | C4177 | 1 | R71 |
+| 9.1k 1% | R_0603_1608Metric | C23260 | 1 | R72 |
+| 68k 1% | R_0603_1608Metric | C23231 | 1 | R74 |
 | NTC 10k heatsink | R0603 | C13564 | 1 | RT1 |
 | CD4013 trip latch | SOIC-14_L8.7-W3.9-P1.27-LS6.0-BL | C13527 | 1 | U19 |
-| 0R | R_0603_1608Metric | C21189 | 1 | R75 |
+| 0R | R_0603_1608Metric | C21189 | 1 | R79 |
 | REF5025 | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL | C11341 | 1 | U20 |
 | 10uF | C_0805_2012Metric | C15850 | 1 | C90 |
 | DAC80502 | WSON-10_L2.5-W2.5-W0.50-BL | C1880990 | 1 | U21 |
@@ -171,7 +176,7 @@ Key stock on `2026-12-10`: `LM5177DCPR` 2475, `SER2915H-103KL` **50**, `DAC80502
 | 4.7uF | C_0805_2012Metric | C1779 | 1 | C108 |
 | SWD (Cortex 10p 1.27) | PinHeader_2x05_P1.27mm_Vertical_SMD | C41376037 | 1 | J3 |
 | M24C64 calibration | SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL | C79988 | 1 | U24 |
-| 4.7k | R_0603_1608Metric | C23162 | 2 | R87, R88 |
+| 4.7k | R_0603_1608Metric | C23162 | 2 | R91, R92 |
 | Front panel 2x15 | HDR-TH_30P-P2.54-V-F-R2-C15-S2.54 | C5337168 | 1 | J4 |
 | FAN 12V | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | C158012 | 1 | J5 |
 | SS14 | D_SMA | C2480 | 1 | D15 |
@@ -264,7 +269,8 @@ For advanced hobbyists, university R&D labs, or grant-funded showcase builds tha
 - **`SKM10C` fuse:** Mean Well asks for a `1 A` delay-type fuse on 48 V models: `0452001.MRL` (time-lag NANO2).
 - **Brick footprints:** the Cosel and Mean Well drawings show the pin side (bottom view) next to the top view. The first footprints were drawn from the bottom views, which swaps `+VIN` / `-VIN` and `+VOUT` / `-VOUT` (the hole pattern is symmetric, so DRC does not notice). Both are now drawn from the top view, and the Cosel footprint has the 2 × M3 baseplate clearance holes (`47.24 × 26.16 mm`, diagonal).
 
-- **Transient simulation (SIM-1, `2026-12-10`).** ngspice testbench of the linear stage with a behavioural LM5177 tracking model ([sim/](sim/README.md), with plots). The first run showed integrator windup: a 1 A to 10 A step at 30 V dipped to 19.8 V and overshot to 41.8 V, and CV to CC handover let 9.8 A through with ISET at 5 A. Fix now in the schematic: each OPA2192 output drives the diode-OR through a series resistor (1k CV, 330R CC) with the feedback taken after it and a BAT54S clamp to AGND/+5V; CV is clamped at most 0.3 V above CC (BAT54); faster PI (CV 4.7nF + 47k, CC 4.7nF + 2.2k, 22pF); gate pull-up 2.2k; 100 uF added across V_PRE to OUT_N. Results with 200 uF output capacitance: CV step 27.4-32.6 V, CC step peak 5.56 A, CV to CC handover peak 9.9 A for ~0.2 ms, short at 60 V: 94 A peak, above 11 A for 37 us (OCP threshold crossed at 9.6 us, 9 mJ per FET up to that point; still to check against the IPP075 single-pulse SOA curve), firmware ramp of VSET (3 V/ms) gives no overshoot. A VSET step from 0 still overshoots ~4 V, so the firmware must ramp. Loop PM drops to 44 deg at 330 uF external load: spec max external capacitance 220 uF and verify with the Bode test.
+- **Transient simulation (SIM-1, `2026-12-10`).** ngspice testbench of the linear stage with a behavioural LM5177 tracking model ([sim/](sim/README.md), with plots). The first run showed integrator windup: a 1 A to 10 A step at 30 V dipped to 19.8 V and overshot to 41.8 V, and CV to CC handover let 9.8 A through with ISET at 5 A. Fix now in the schematic: each OPA2192 output drives the diode-OR through a series resistor (1k CV, 330R CC) with the feedback taken after it and a BAT54S clamp to AGND/+5V; CV is clamped at most 0.3 V above CC (BAT54); faster PI (CV 4.7nF + 47k, CC 4.7nF + 2.2k, 22pF); gate pull-up 2.2k; 100 uF added across V_PRE to OUT_N. Results with 200 uF output capacitance: CV step 27.4-32.6 V, CC step peak 5.56 A, CV to CC handover peak 9.9 A for ~0.2 ms, short at 60 V: 94 A peak, above 11 A for 37 us (OCP threshold crossed at 9.6 us, 9 mJ per FET up to that point). Checked against the IPP075N15N3 SOA (datasheet fig. 3, Tc 25 C) per FET: 0-10 us peak 46 A at 53 V (10 us limit is several hundred A), 10-100 us 18 A at 58 V, 0.1-1 ms 2.1 A at 50 V, 1-8 ms 3.1 A at 38 V; estimated Tj rise from Zth(t) under 40 K. At least 3x margin at Tc 25 C; it stays inside after derating to Tc 80 C, the 1-10 ms region with the least margin), firmware ramp of VSET (3 V/ms) gives no overshoot. A VSET step from 0 still overshoots ~4 V, so the firmware must ramp. Loop PM drops to 44 deg at 330 uF external load: spec max external capacitance 220 uF and verify with the Bode test.
+- **Loop design, by the book (SIM-2, `2026-12-10`, [sim/control_analysis.md](sim/control_analysis.md)).** Small-signal model validated against ngspice .ac (crossover within 2%, PM within 0.3 deg), PM/GM over a grid of FET gm, load and output capacitance, Nyquist and pole map, ITAE optimisation of the PI values under PM >= 50 deg / GM >= 10 dB, Monte Carlo (300 small-signal runs, 40 ngspice runs). Finding: the FET transconductance falls to ~0.02 S at no load, where the CV plant becomes an integrator and a PI alone leaves 6-9 deg of phase margin (76% overshoot on a 0.2 V step), whatever its values. Fix, now in the schematic: 1 nF Cff phase lead (in series with 10k, so the diff amp HF gain stays ~1: zero 640 Hz, pole 16 kHz) across both 240k sense resistors, CV PI 220pF/3.6k, CC PI 270pF/3.3k, and a ~20 mA bleeder (2x BSP135 depletion FET + 82R) so the pass FETs never run below ~20 mA. Result: CV PM ~67 deg at no load, no-load step overshoot 0%, T1 29.3-30.6 V (was 27.4-32.6 V). Monte Carlo was run on the PI-only candidates (T1 within +-3 V: 62% hand-tuned vs 100% optimised); it is still to be repeated on the final Cff design. Costs: GM sits at ~10-13 dB, the CV-to-CC handover peak is 9.2-9.6 A for ~0.2 ms, Cff raises the gain of output ripple into the sense amp (~28 dB above 17 kHz), the bleeder burns 1.2 W at 60 V and offsets the current reading (firmware calibrates it out). The FET model is generic, so the loop is measured at no load and 0.1 A at bring-up.
 - **Diff-amp vs FB ratio.** OUT_N sense gain is 10k/619k (1/61.9) and the LM5177 FB divider is 1/62.73, so the tracking headroom drifts from ~2.0 V at low Vout to ~2.8 V at 60 V. Benign (more FET dissipation at the top end, ~8 W at 10 A); left as is.
 
 ## Status (`2026-12-10`)
@@ -323,7 +329,8 @@ Next:
 
 ### Bring-up additions (from SIM-1 and pro checklists)
 - Ohmmeter rail-to-GND before power; first power from a current-limited 48 V bench supply (0.5 A).
-- Bode plot of CV and CC loops with an injection transformer at 3 Ohm, 30 Ohm and open load: PM >= 45 deg.
+- Bode plot of CV and CC loops with an injection transformer at 3 Ohm, 30 Ohm, 0.1 A and open load: PM >= 45 deg (SIM-2 predicts the open-load case is the weakest).
+- Bleeder current at no load (expect 15-30 mA), firmware offset calibrated.
 - Load steps 1-10 A in CV and CC, CV/CC handover, output short at 60 V: compare with SIM-1 numbers.
 - OCP/OVP/OTP threshold and latency measured with the scope; latch reset works.
 - Ripple and noise at 20 MHz bandwidth with a spring ground lead.

@@ -34,6 +34,7 @@ Cout1 vpre co {COUT}
 Resr co outn 0.1
 Cout2 vpre outn 1u
 Rbl vpre outn 10k
+{BLEED}
 Dclp1 outn vpre DSCH
 Dclp2 0 outn DSCH
 Bload vpre outn I = v(vpre,outn)/v(rl)
@@ -48,7 +49,7 @@ Rb2 s2 pb 0.05
 Rsw pb sh 0.014
 Rsh sh 0 0.005
 * --- sense
-Bvs vsr 0 V = v(vpre,outn)/24
+{FBNET}
 Rvs vsr vsense 100
 Cvs vsense 0 1n
 Bis isr0 0 V = 50*v(sh)
@@ -85,7 +86,14 @@ Rfz foldz ccn 270k
 '''
 AW=os.environ.get('AW','1')=='1'
 COMMON=COMMON_T.replace('{RS}',os.environ.get('RS','330')).replace('{RPU}',os.environ.get('RPU','2.2k'))
-for _k,_d in (('CATRK','10n'),('COUT','200u'),('RSCV','1k'),('XCL','Dxcl cvout ccout DBAT'),('CCV1','4.7n'),('RCV2','47k'),('CCVP','22p'),('CCC1','4.7n'),('RCC2','2.2k'),('CCCP','22p')): COMMON=COMMON.replace('{'+_k+'}',os.environ.get(_k,_d))
+for _k,_d in (('CATRK','10n'),('COUT','200u'),('RSCV','1k'),('XCL','Dxcl cvout ccout DBAT'),('CCV1','220p'),('RCV2','3.6k'),('CCVP','1f'),('CCC1','270p'),('RCC2','3.3k'),('CCCP','1f')): COMMON=COMMON.replace('{'+_k+'}',os.environ.get(_k,_d))
+# Sense path: the schematic's diff amp gives V_SENSE = Vout/24.  Cff (CFF, default 1n) sits across the 240k input resistors; modelled as the differential
+# network 240k || Cff over 10k with an ideal buffer (gain 25/24, so the DC ratio stays 1/24).  CFF=0 gives the plain ideal Vout/24 source.
+# Bleeder: ideal constant current sink V_PRE -> OUT_N (IBLEED, default 20 mA; the schematic has 2 x BSP135 + 82R, about 10 mA each).  IBLEED=0 removes it.
+_cff = os.environ.get('CFF', '1n'); _ib = os.environ.get('IBLEED', '0.02')
+_fb = 'Bvs vsr 0 V = v(vpre,outn)/24' if _cff in ('0', '') else f'Bvo vsx 0 V = v(vpre,outn)\nRtd vsx vdiv 240k\nCff vsx vdiv {_cff}\nRbd vdiv 0 10k\nBvs vsr 0 V = v(vdiv)*25/24'
+COMMON=COMMON.replace('{FBNET}',_fb).replace('{BLEED}','' if float(_ib or 0)==0 else f'Bbleed vpre outn I = {_ib}')
+OUT=os.environ.get('OUT',HERE)   # where the .cir/.dat/.npz files go (default: this folder; delete them before committing)
 def pwl(pts): return 'PWL(' + ' '.join(f'{t}m {v}' for t,v in pts) + ')'
 TESTS={
  'T1_cv_load_step':   dict(vset=[(0,30)], iset=[(0,10)], rl=[(0,30),(4,30),(4.001,3),(7,3),(7.001,30)], tend=10),
@@ -94,22 +102,28 @@ TESTS={
  'T4_short_at_60V':   dict(vset=[(0,60)], iset=[(0,10)], rl=[(0,60),(4,60),(4.001,0.01),(12,0.01),(12.001,60)], tend=16),
  'T5_startup_30V':    dict(vset=[(0,0),(2,0),(2.001,30)], iset=[(0,10)], rl=[(0,30)], tend=8),
  'T6_startup_ramp_3V_per_ms': dict(vset=[(0,0),(2,0),(12,30)], iset=[(0,10)], rl=[(0,30)], tend=16),
+ 'T7_noload_step_0p2V': dict(vset=[(0,0),(2,0),(12,30),(30,30),(30.001,30.2)], iset=[(0,10)], rl=[(0,6000)], tend=100),   # ramp first: the operating point at no load does not converge at 30 V
 }
 def run(name,t):
-    cir=f'* {name}\n'+COMMON+f'''
+    vo0=t['vset'][0][1]
+    # operating point help: the divider node and the output at the first VSET value; if ngspice still fails, retry with higher iteration limits
+    nodeset=f'.nodeset v(vdiv)={vo0/25} v(vsx)={vo0}\n' if (_cff not in ('0','') and vo0>0) else ''
+    for attempt in (0,1):
+        cir=f'* {name}\n'+COMMON+f'''
 Vset vset 0 {pwl([(a,b/24) for a,b in t['vset']])}
 Viset iset 0 {pwl([(a,b*0.25) for a,b in t['iset']])}
 Vrl rl 0 {pwl(t['rl'])}
-.options reltol=1e-3 abstol=1n vntol=1u method=gear itl4=100
-.control
+.options reltol=1e-3 abstol=1n vntol=1u method=gear itl4=100{' itl1=1000 itl2=1000 gmin=1e-11' if attempt else ''}
+{nodeset}.control
 tran 0.5u {t['tend']}m
-wrdata {HERE}/{name}.dat v(vpre) v(outn) v(sh) v(s1) v(pb) v(isf) v(passg) v(cvout) v(ccout) v(atrk)
+wrdata {OUT}/{name}.dat v(vpre) v(outn) v(sh) v(s1) v(pb) v(isf) v(passg) v(cvout) v(ccout) v(atrk)
 .endc
 .end
 '''
-    p=f'{HERE}/{name}.cir'; open(p,'w').write(cir)
-    r=subprocess.run([sys.executable,f'{HERE}/ng.py',p],capture_output=True,text=True,env=os.environ)
-    d=np.loadtxt(f'{HERE}/{name}.dat'); t_=d[:,0]
+        p=f'{OUT}/{name}.cir'; open(p,'w').write(cir)
+        r=subprocess.run([sys.executable,f'{HERE}/ng.py',p],capture_output=True,text=True,env=os.environ)
+        if 'source stepping failed' not in r.stdout+r.stderr: break
+    d=np.loadtxt(f'{OUT}/{name}.dat'); t_=d[:,0]
     v=lambda k: d[:,1+2*k]
     vpre,outn,sh,s1,pb,isf,pg,cvo,cco,atr=[v(k) for k in range(10)]
     vout=vpre-outn; iout=sh/0.005; i1=(s1-pb)/0.05; p1=(outn-s1)*i1
@@ -117,7 +131,7 @@ wrdata {HERE}/{name}.dat v(vpre) v(outn) v(sh) v(s1) v(pb) v(isf) v(passg) v(cvo
 if __name__=='__main__':
     res={}
     for n,t in TESTS.items():
-        R=run(n,t); np.savez(f'{HERE}/{n}.npz',**{k:R[k] for k in R if k!='log'})
+        R=run(n,t); np.savez(f'{OUT}/{n}.npz',**{k:R[k] for k in R if k!='log'})
         tt=R['t']*1e3
         def win(a,b): return (tt>=a)&(tt<b)
         m=dict(log_tail=R['log'][-300:])
@@ -128,6 +142,9 @@ if __name__=='__main__':
         m['p_fet_max']=float(R['p1'][tt>1].max())
         dt=np.diff(R['t']); m['e_fet_after_4ms_J']=float(np.sum((R['p1'][1:]*dt)[tt[1:]>4]))
         m['isense_f_max']=float(R['isf'][tt>1].max()); m['ocp_trip']=m['isense_f_max']>2.755
+        if n.startswith('T7'):
+            pre=float(np.mean(R['vout'][win(29.5,30)])); end=float(np.mean(R['vout'][win(95,100)]))
+            m['vout_max_after']=float(R['vout'][win(30,100)].max()); m['overshoot_pct']=100*(m['vout_max_after']-end)/(end-pre)
         res[n]=m
-    json.dump(res,open(f'{HERE}/results_'+os.environ.get('TAG','x')+'.json','w'),indent=1)
+    json.dump(res,open(f'{OUT}/results_'+os.environ.get('TAG','x')+'.json','w'),indent=1)
     for n,m in res.items(): print(n, {k:(round(v,3) if isinstance(v,float) else v) for k,v in m.items() if k!='log_tail'})
