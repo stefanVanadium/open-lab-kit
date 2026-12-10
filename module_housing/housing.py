@@ -36,7 +36,7 @@ SITE_Y = UNIT_D - 70.0  # all sites (left, right, top, bottom) sit 70 mm from th
 # front panel / rear (placeholders)
 WIN_MARGIN_X = 15.0
 WIN_Z = (38.0, 76.0)    # display + controls window, z range on the panel
-SLOT_W, SLOT_PITCH, SLOT_Z = 3.0, 6.0, (8.0, 20.0)
+SLOT_W, SLOT_PITCH, SLOT_Z = 3.0, 6.0, (4.0, 7.0)   # below the 4 mm jack row (screens.py puts jacks at y=14)
 FAN = 60.0              # 60 mm fan: opening dia 56, holes on 50 mm square
 FAN_OPEN_D, FAN_HOLE_PITCH, FAN_HOLE_D, FAN_DEPTH = 56.0, 50.0, 3.4, 25.0
 FAN_Z = 49.0
