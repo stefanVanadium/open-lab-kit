@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "smu")(type "KiCad")(uri "${KIPRJMOD}/lib/smu.kicad_sym")(options "")(descr "SMU parts (from LCSC/EasyEDA, to be generated)"))
+)

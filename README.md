@@ -32,20 +32,26 @@ The goal is a lab starter pack that a university, a high school or a hobbyist ca
 | [`hot_plate/`](hot_plate/) | Reflow Hot Plate | Soldering & rework |
 | [`hot_air_gun/`](hot_air_gun/) | Hot Air Rework Station | Soldering & rework |
 | [`soldering_iron/`](soldering_iron/) | Soldering Iron | Soldering & rework |
-| `base/` | Base module: 48 V power, Ethernet, Wi-Fi, E-stop | planned |
+| [`base/`](base/) | Base module: 48 V / 1 kW power, Ethernet, Wi-Fi, E-stop | Power + hub |
+| [`logic_analyzer/`](logic_analyzer/) | Logic / protocol analyzer | Pro modules |
+| [`smu/`](smu/) | Source-measure unit | Pro modules |
+| [`lcr_meter/`](lcr_meter/) | LCR / impedance analyzer | Pro modules |
+| [`vna/`](vna/) | Vector network analyzer | Pro modules |
 
 Each folder is a self-contained KiCad project. Its `<name>.md` is the source of truth: requirements, architecture, BOM, cost estimate, design notes and tests.
 
 ## Shared across the kit
 
-- **Open Lab Frame**: one desktop mainframe (two 3U Eurocard rows, 168 HP) with a 48 V DC backplane. One wall plug, one E-stop, modules plug in and run. The contract is in [FRAME.md](FRAME.md).
+- **Coupled modules**: no frame. Every module is a standalone housing in a 110 × 90 × 230 mm grid that couples to its neighbours through flat contact faces carrying 48 V, CAN-FD and E-stop. The contract is in [MODULE_INTERFACE.md](MODULE_INTERFACE.md); the earlier frame design is kept in [FRAME.md](FRAME.md).
 - **Wired host link**: galvanically isolated USB-C on every instrument (CDC-ACM, SCPI + CSV/JSON streaming, driverless on Linux, macOS and Windows).
 - **Wireless link** (planned): an ESP32 Wi-Fi module per instrument, so a PC can read and control it without a cable.
-- **Lab hub** (planned): the frame's controller module; it connects every slot and exposes the instruments to the network.
+- **Base module** ([`base/`](base/), pre-schematic): 48 V / 1 kW supply, E-stop, power budget, Ethernet and Wi-Fi to the PC.
 - **AI integration** (planned): an AI assistant that reads and drives the instruments through the hub or the PC.
 - **Overkill variant** (planned): each project documents a higher-end version for builders with a bigger budget.
 
 ## Budget
+
+> **Note (`2026-12-10`):** the frame rows below are from the earlier frame design and will be replaced by the `base` module and the per-module couplers once their costs are checked. The base module's LCSC parts are about $37 plus a ~$257 Mean Well supply (see [base/base.md](base/base.md)).
 
 Estimated landed prototype cost in Romania (parts, PCBs/PCBA, front panels, shipping, customs and 21 % VAT). Each row is copied from the cost section of that project's `<name>.md` (the frame's from [FRAME.md](FRAME.md)), with the date its prices were checked. **Scenario A** is the first build; **scenario B** adds 25 % for a board re-spin. A few lines inside those totals are marked *rough estimate, not price-checked* in the project files: the aluminium front panels, and the frame's outer case, guide rails and backplane PCB.
 

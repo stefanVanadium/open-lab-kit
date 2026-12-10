@@ -67,7 +67,6 @@ def check_coupling(name, byl, mods, k, a, sa, b, sb, quick, shift=(0, 0, 0)):
     na, ua, va, nb, ub, vb = (np.array(x, float) for x in (na, ua, va, nb, ub, vb))
     oa, ob = np.array(oa), np.array(ob)
     mv = np.array(shift, float)
-    # 1. facing faces: B is A rotated 180 deg about v, face-to-face gap FACE_GAP
     ok(np.allclose(ob, oa + na * h.FACE_GAP) and np.allclose(nb, -na) and np.allclose(ub, -ua) and np.allclose(vb, va),
        "site frames: B = A rotated 180 deg about v, gap = FACE_GAP", f"gap={np.dot(ob - oa, na):.2f}")
 
@@ -75,21 +74,23 @@ def check_coupling(name, byl, mods, k, a, sa, b, sb, quick, shift=(0, 0, 0)):
         return byl[f"coupler{k}_{kind}{idx}"]
 
     sides = {"A": (a, sa, na, ua, va, oa, 0), "B": (b, sb, nb, ub, vb, ob, 1)}
-    pcb_l, pcb_h = bb(it("coupler_pcb", 0))
-    # 2. power pogo pins (6 per pole per side) inside their pad, with room for the pin radius
-    worst = 0.0
+    fl, fh = bb(it("coupler_frame", 0))
+    # 1. power pins: plunger (dia 4) inside its pad with >= 1 mm margin; pitch >= 8 mm
+    worst, pitch = 9.0, 99.0
     for side, (mod, site, n, u, v, o, half) in sides.items():
+        centres = []
         for j in range(12):
-            pad = byl[f"{mod}_{site}_pad_{'p48' if j < 6 else 'pgnd'}"]
-            pl, ph = bb(pad)
-            pin = it("pogo_power", half * 12 + j)
-            ql, qh = bb(pin)
-            d = (ql + qh) / 2 + mv - (pl + ph) / 2
-            half_u, half_v = abs(np.dot(ph - pl, u)) / 2, abs(np.dot(ph - pl, v)) / 2
-            r = h.PWR_PIN_D / 2 + 0.2
-            worst = max(worst, abs(np.dot(d, u)) - (half_u - r), abs(np.dot(d, v)) - (half_v - r))
-    ok(worst <= 0, "24 power pogo pins (6 per pole per side) inside their pads", f"worst margin {-worst:.2f} mm")
-    # 3. signal pogo pins on their pad
+            pl, ph = bb(byl[f"{mod}_{site}_pad_{'p48' if j < 6 else 'pgnd'}"])
+            ql, qh = bb(it("pogo_power", half * 12 + j))
+            qc = (ql + qh) / 2 + mv
+            d = qc - (pl + ph) / 2
+            hu, hv = abs(np.dot(ph - pl, u)) / 2, abs(np.dot(ph - pl, v)) / 2
+            worst = min(worst, hu - abs(np.dot(d, u)) - h.PIN_PLUNGER_D / 2, hv - abs(np.dot(d, v)) - h.PIN_PLUNGER_D / 2)
+            centres.append(qc)
+        pitch = min(pitch, min(lateral(p, q, n) for i, p in enumerate(centres) for q in centres[i + 1:]))
+    ok(worst >= 1.0 - 1e-6, "24 power plungers (dia 4) land inside their pads with >= 1 mm margin", f"worst margin {worst:.2f} mm")
+    ok(pitch >= 8.0 - 1e-6 and pitch >= h.PIN_FLANGE_D, "power pin pitch >= 8 mm (flange dia 6.5)", f"min centre distance {pitch:.2f} mm")
+    # 2. signal pogo pins on their pad
     worst = 0.0
     for side, (mod, site, n, u, v, o, half) in sides.items():
         for i in range(8):
@@ -97,50 +98,60 @@ def check_coupling(name, byl, mods, k, a, sa, b, sb, quick, shift=(0, 0, 0)):
             ql, qh = bb(it("pogo_sig", half * 8 + i))
             worst = max(worst, lateral((ql + qh) / 2 + mv, (pl + ph) / 2, n))
     ok(worst <= TOL_PAD, "16 signal pogo pins centred on their pad", f"worst lateral {worst:.3f} mm <= {TOL_PAD}")
-    # 4. compression of every pin: free protrusion beyond the coupler PCB - (PCB surface to pad surface)
-    comps = []
+    # 3. compression of every pin, from the geometry
+    pw, sg = [], []
     for side, (mod, site, n, u, v, o, half) in sides.items():
-        pcb_inner = min(np.dot(pcb_l, n), np.dot(pcb_h, n)) + float(np.dot(mv, n))
-        pad_top = max(np.dot(bb(byl[f"{mod}_{site}_pad_p48"])[0], n), np.dot(bb(byl[f"{mod}_{site}_pad_p48"])[1], n))
-        gap_ = pcb_inner - pad_top
-        comps += [("power", h.PIN_PROT - gap_)] * 12
-        comps += [(f"S{i + 1}", (h.PIN_PROT_PRESENT if i == 3 else h.PIN_PROT) - gap_) for i in range(8)]
-    lo_c, hi_c = 0.3, h.PIN_STROKE - 0.2
-    bad = [c for c in comps if not (lo_c - 1e-9 <= c[1] <= hi_c + 1e-9)]
-    vals = [c[1] for c in comps]
-    present = [c[1] for c in comps if c[0] == "S4"]
-    ok(not bad, f"every pogo compressed within {lo_c}..{hi_c:.1f} mm (stroke {h.PIN_STROKE})",
-       f"min {min(vals):.2f} max {max(vals):.2f}, working {vals[0]:.2f}, PRESENT {present[0]:.2f} mm")
-    # 5. guide pins in the 4 mm holes
+        plate_surf = min(np.dot(fl, n), np.dot(fh, n)) + float(np.dot(mv, n))
+        pad_top = lambda nm: max(np.dot(bb(byl[f"{mod}_{site}_pad_{nm}"])[0], n), np.dot(bb(byl[f"{mod}_{site}_pad_{nm}"])[1], n))
+        pw += [h.PIN_FREE_PROT - (plate_surf - pad_top("p48" if j < 6 else "pgnd")) for j in range(12)]
+        for i in range(8):
+            sl, sh = bb(it("standoff", half * 8 + i))
+            top = min(np.dot(sl, n), np.dot(sh, n)) + float(np.dot(mv, n))
+            free = h.SIG_PROT_PRESENT if i == 3 else h.SIG_PROT
+            sg.append(free - (top - pad_top(f"s{i + 1}")))
+    ok(all(abs(c - h.PIN_WORK) <= 0.2 and c <= h.PIN_MAX for c in pw),
+       f"24 power pins at {h.PIN_WORK} +-0.2 mm compression, never above {h.PIN_MAX}", f"min {min(pw):.2f} max {max(pw):.2f} mm")
+    lo_c, hi_c = 0.3, h.SIG_STROKE - 0.2
+    ok(all(lo_c - 1e-9 <= c <= hi_c + 1e-9 for c in sg), f"16 signal pogos within {lo_c}..{hi_c:.1f} mm (stroke {h.SIG_STROKE})",
+       f"min {min(sg):.2f} max {max(sg):.2f}, PRESENT {sg[3]:.2f} mm")
+    per_side = sum(h.PIN_FORCE_WORK * c / h.PIN_WORK for c in pw[:12])
+    print(f"  INFO  spring force per coupling: {per_side:.1f} N per side (12 x {h.PIN_FORCE_WORK:.2f} N at {h.PIN_WORK} mm, "
+          f"+-20 % = {0.8 * per_side:.1f}..{1.2 * per_side:.1f} N), {2 * per_side:.1f} N on the plate in total; "
+          f"separation force between the two modules {per_side:.1f} N; signal pogos not included")
+    # 4. guide pins in the 4 mm holes, shorter than the hole
     worst, depth_ok = 0.0, True
     for side, (mod, site, n, u, v, o, half) in sides.items():
         for j, sgn in enumerate((-1, 1)):
-            hole_c = o + u * sgn * h.GUIDE_U
+            hole_c = o + u * sgn * h.GUIDE_U + v * h.PLATE_VC
             pl, ph = bb(it("align_pin", half * 2 + j))
             worst = max(worst, lateral((pl + ph) / 2 + mv, hole_c, n))
-            depth = np.dot(o, n) - min(np.dot(pl, n), np.dot(ph, n))
-            depth_ok &= depth <= h.GUIDE_DEPTH + h.FRAME_POCKET
+            tip_s = min(np.dot(pl, n), np.dot(ph, n)) - np.dot(o, n)
+            depth_ok &= tip_s >= h.POCKET_FLOOR - h.GUIDE_DEPTH
     tol = (h.GUIDE_HOLE_D - h.GUIDE_PIN_D) / 2
     ok(worst <= tol + 1e-6, "4 guide pins inside the 4 mm holes", f"worst offset {worst:.3f} mm <= {tol:.2f}")
     ok(depth_ok, "guide pins shorter than hole depth")
-    # 6. latch: plate holes coaxial with module latch holes (A uses plate hole -33, B the mirrored +33)
+    # 5. latch holes
     pa = oa + na * h.FACE_GAP / 2
     for side, (mod, site, n, u, v, o, half) in sides.items():
         latch = o + u * h.LATCH_U + v * h.LATCH_V
         cands = [pa + ua * s * abs(h.LATCH_U) + va * h.LATCH_V for s in (-1, 1)]
         d = min(lateral(c + mv, latch, n) for c in cands)
         ok(d <= TOL_AXIS, f"coupler latch hole coaxial with module latch hole, side {side}", f"{d:.3f} mm")
-    # 7. pin barrel: informational (free length 6 mm does not fit a 1.6 mm plate in a 2.0 mm pad gap)
-    plate_t = float(np.dot(pcb_h - pcb_l, na))
-    barrel = h.PIN_TOTAL - h.PIN_PROT
-    if barrel > plate_t:
-        print(f"  WARN  pin body {barrel:.2f} mm (free length {h.PIN_TOTAL} - protrusion {h.PIN_PROT:.2f}) is thicker than the "
-              f"coupler PCB ({plate_t:.1f} mm): the real pin needs {barrel + h.PIN_LOADED:.1f} mm of plate or deeper face pockets")
+    # 6. plate: thickness, pocket depth
+    plate_t = float(abs(np.dot(fh - fl, na)))
+    pad_plane = abs(np.dot(bb(byl[f"{a}_{sa}_pad_p48"])[1], na) - np.dot(oa, na))
+    ok(abs(plate_t - h.PLATE_T) < 1e-6 and plate_t >= 2 * (h.PIN_FLANGE_T + h.PIN_BARREL_L) + h.CORE_T - 1e-6,
+       "plate holds two flange + barrel stacks back to back and the core", f"plate {plate_t:.1f} mm, pad plane {pad_plane:.1f} mm behind the wall")
     if quick:
         return
-    # 8. solids
+    # 7. solids
     cp = Compound(children=[s for key, s in byl.items() if key.startswith(f"coupler{k}_")])
     cp = Pos(*shift) * cp if any(shift) else cp
+    bodies = Compound(children=[s for key, s in byl.items() if key.startswith(f"coupler{k}_pogo_body")])
+    core = it("coupler_core", 0)
+    ok(inter_vol(core, bodies) < 1e-3 and core.distance_to(bodies) < 0.01, "barrels end on the core without overlap (pin to busbar contact)",
+       f"distance {core.distance_to(bodies):.4f} mm")
+    ok(inter_vol(it("coupler_frame", 0), bodies) < 1e-3, "pin bores in the frame hold the barrels without overlap")
     for m in (a, b):
         v1 = inter_vol(byl[f"{m}_shell"], cp)
         ok(v1 < 1e-3, f"coupler does not intersect {m} shell", f"{v1:.4f} mm3")
@@ -257,7 +268,7 @@ def feasible(n_units, lx, ly, he, step=2.0, c=None):
 
 
 def check_pcb():
-    print(f"[site positions: y = {h.SITE_Y:.0f} mm from the front (60 mm from the back) on left, right, top and bottom]")
+    print(f"[site positions: y = {h.SITE_Y:.0f} mm from the front ({h.UNIT_D - h.SITE_Y:.0f} mm from the back) on left, right, top and bottom]")
     print("[PCB 160 x 100 x 1.6 + components lying flat in a 2-unit shell, clearance >= 3 mm]")
     lx0, ly0, t = h.PCB
     he_full = t + h.PCB_COMP_H
@@ -265,8 +276,8 @@ def check_pcb():
     for lx, ly, tag in ((lx0, ly0, "160 along X"), (ly0, lx0, "160 along Y (depth)")):
         r = feasible(2, lx, ly, he_full)
         print(f"    orientation {tag}: " + (f"fits, first position x={r[0]:.0f} y={r[1]:.0f} z={r[2]:.1f} (module coords, lower corner of the envelope)" if r else "no position"))
-        found = found or (r, lx, ly)
-    fit = found[0] is not None
+        found = found or r
+    fit = found is not None
     ok(fit, f"PCB envelope {lx0:.0f}x{ly0:.0f}x{he_full:.1f} mm fits with {h.PCB_CLEAR:.0f} mm clearance")
     # what-if: tallest component height that still fits (binary search, whole board treated as that tall)
     for lx, ly, tag in ((lx0, ly0, "160 along X"), (ly0, lx0, "160 along Y")):
@@ -302,7 +313,7 @@ def check_pcb():
     v_fan = sum((o[3][0] - o[2][0]) * (o[3][1] - o[2][1]) * (o[3][2] - o[2][2]) for o in h.keepouts(2) if o[1] in ("fan", "usb"))
     v_pcb = lx0 * ly0 * he_full
     print(f"    cavity air (inner box - walls - site bosses): {v_air / 1e3:.0f} cm3")
-    print(f"    minus fan + USB-C keep-out: {v_fan / 1e3:.1f} cm3 (face stacks, 7.1 mm deep, lie inside the 8 mm bosses already subtracted)")
+    print(f"    minus fan + USB-C keep-out: {v_fan / 1e3:.1f} cm3 (face stacks, {h.STACK_D:.1f} mm deep, lie inside the {h.BOSS_D:.1f} mm bosses already subtracted)")
     print(f"    minus PCB envelope {lx0:.0f}x{ly0:.0f}x{he_full:.1f}: {v_pcb / 1e3:.0f} cm3")
     free = v_air - v_fan - v_pcb
     print(f"    free volume left: {free / 1e3:.0f} cm3 ({100 * free / v_air:.0f}% of cavity air)")

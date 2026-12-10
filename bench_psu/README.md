@@ -5,12 +5,14 @@
 ![Status](https://img.shields.io/badge/status-schematic%20%2B%20simulation%20done-yellowgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` max) with a tracking switching pre-regulator, low-ripple linear post-regulator, and an auxiliary `140 W` USB-C PD 3.1 EPR port — a `3U × 21 HP` plug-in module of the [Open Lab Frame](../FRAME.md) (`+48 V` SELV backplane, no mains parts in the module).
+A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` max) with a tracking switching pre-regulator, low-ripple linear post-regulator, and an auxiliary `140 W` USB-C PD 3.1 EPR port — a standalone 2-unit module (110 × 90 × 230 mm per unit) of the Open Lab Kit (`+48 V` SELV bus, CAN-FD, `ESTOP#`; no mains parts in the module; see [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md)).
 
 <p align="center">
   <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
 </p>
-<p align="center"><sub>Pre-frame concept render (v0.1 standalone desktop shell), superseded by <a href="../FRAME.md">FRAME.md</a>. A render of the 3U module is pending.</sub></p>
+<p align="center"><sub>Concept render of the v0.1 standalone desktop shell; a render of the module is pending.</sub></p>
+
+The design files below still describe the earlier frame version; they are updated when this module's sprint starts (see [ROADMAP.md](../ROADMAP.md)).
 
 ## Highlights
 
@@ -19,14 +21,14 @@ A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` ma
 - **Built-in 140 W USB-C PD 3.1 port** (planned, not in the v1 Mainboard schematic): `TPS26750` + `BQ25756` EPR/PPS source on the front panel
 - **24-bit readback + 16-bit control**: `DAC80502` + `ADS1220` + `INA240A1` + `REF5025`, calibrated in `M24C64` EEPROM from day one
 - **4-wire remote sense** (`+S / -S`) compensating lead drop up to `10 A`
-- **Frame-powered, no mains inside**: `+48 V` SELV from the frame backplane (`DIN 41612` type F) through an isolated `403 W` brick (Cosel `CHS4004848`), so the outputs float; `12 V` aux from an isolated Mean Well `SKM10C-12`
+- **Bus-powered, no mains inside**: `+48 V` SELV from the bus through an isolated `403 W` brick (Cosel `CHS4004848`), so the outputs float; `12 V` aux from an isolated Mean Well `SKM10C-12`
 - **Shared family UI**: `3.5"` `480×320` IPS TFT (`ST7796S`, non-touch), dual `EC11` rotary encoders, tactile keys, and isolated USB-C SCPI
-- **Plug-and-play PC / laptop / server telemetry**: galvanically isolated (`ISO7741`, `5 kVrms`) USB 2.0 over the frame backplane to `lab_hub`, driverless on Linux, macOS and Windows (CDC-ACM, SCPI + CSV/JSON streaming); USB-C directly when the module runs alone in a 1-slot sleeve
+- **Plug-and-play PC / laptop / server telemetry**: SCPI + CSV/JSON through the `base` module (CAN-FD on the coupling faces, Ethernet to the PC), or isolated USB-C directly, driverless on Linux, macOS and Windows (CDC-ACM)
 
 ## How it works
 
 ```
-Frame +48 V SELV (DIN 41612 F) ─┬─ CHS4004848 isolated brick (floating 48 V) ─┬─ LM5177 (buck-boost) ─ linear FETs ─ + / - / +S / -S
+Bus +48 V SELV (face)   ─┬─ CHS4004848 isolated brick (floating 48 V) ─┬─ LM5177 (buck-boost) ─ linear FETs ─ + / - / +S / -S
                                 │                                             └─ TPS26750 + BQ25756 ── USB-C PD 140W
                                 └─ SKM10C-12 isolated (12V) ─── Fan + STM32G431 + 3.5" TFT + ISO7741 USB
 ```
@@ -67,9 +69,9 @@ Simulation, not measurement: the numbers are checked again on the first board (B
 | Topology | `LM5177` tracking pre-reg + `OPA2192` CV/CC PI loops / `2× IPP075N15N3G` low-side linear stage |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11` encoders, `6` tactile keys |
 | Calibration | `M24C64` I2C EEPROM (`CRC32`), SCPI calibration over isolated USB-C |
-| Power input | `+48 V` SELV + `+5 V_SB` from the frame backplane (`DIN 41612` type F), `400 W` max, through the isolated `CHS4004848` brick |
-| Host / PC link | Isolated USB 2.0 (`CH343P` + `ISO7741`, `5 kVrms`) over the `DIN 41612` type F backplane to `lab_hub`, or USB-C when used alone in a 1-slot sleeve; driverless CDC-ACM (SCPI + CSV/JSON) |
-| Est. prototype cost | `~$701` (`~€641` / `~3,421 RON`) landed in RO; `~$876` (`~€801`) w/ `25%` re-spin buffer; the shared frame is costed in [FRAME.md](../FRAME.md) — see [bench_psu.md](bench_psu.md#cost-estimate-2026-11-28-open-lab-frame-module-full-landed-romania-budget) |
+| Power input | `+48 V` SELV from the bus, `400 W` max, through the isolated `CHS4004848` brick |
+| Host / PC link | SCPI over the `base` module (CAN-FD on the faces, Ethernet to the PC) or isolated USB-C (`CH343P` + `ISO7741`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) |
+| Est. prototype cost | `~$701` (`~€641` / `~3,421 RON`) landed in RO; `~$876` (`~€801`) w/ `25%` re-spin buffer; the shared power module is not included — see [bench_psu.md](bench_psu.md#cost-estimate-2026-11-28-open-lab-frame-module-full-landed-romania-budget) |
 
 ## Repo layout
 
@@ -78,7 +80,7 @@ bench_psu.md          project documentation (start here)
 bench_psu.kicad_*     KiCad 10 project
 code.md               firmware architecture, calibration & hardware limits
 lib/                  symbols, footprints, 3D models (generated from LCSC parts)
-enclosure/            build123d v0.1 CAD of the pre-frame shell (superseded by ../FRAME.md)
+enclosure/            build123d v0.1 CAD of the v0.1 standalone shell (earlier design)
 datasheets/           datasheets for chosen parts
 sim/                  ngspice testbench, loop analysis and plots
 media/                images for this README
@@ -92,7 +94,7 @@ bench_psu.tex         printable writeup
 - [x] KiCad libraries (`lib/`) + datasheets (`datasheets/`)
 - [x] Safety Wave 0 requirements + Mainboard schematic (`2026-12-10`)
 - [x] SPICE simulation and loop design of the linear stage (`2026-12-10`)
-- [ ] `3U × 21 HP` front panel layout & display verification
+- [ ] front panel layout (90 mm module height) & display verification
 - [ ] PCB layout (4-layer Mainboard + 2-layer Front Panel)
 - [ ] Firmware & EEPROM calibration
 

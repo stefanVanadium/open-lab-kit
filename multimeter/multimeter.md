@@ -20,7 +20,7 @@ A true **5.5-digit (`200,000` counts) True-RMS benchtop digital multimeter** (`~
 - **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 F` backplane, `2026-11-26`, see `../FRAME.md`):** replaces the mains supply and inlet of the standalone design. Draws up to **`20 W`** from `+48 V` through a **reinforced-insulation isolated `48 V → 12 V` DC-DC (`~20 W`, TRACO `THM 20-4812WI`, price-checked `2026-11-28`)** on the non-floating MCU side (keeping the `>= 5 mm` floating CAT II `300 V` measurement barrier intact). No `230 V` parts inside the module.
 - **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
   - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (green accent ring/strip), top row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 F` rear connector; optional 1-slot standalone sleeve with external `48 V` brick. `10 A` current jack routes directly to Mainboard shunt; `4×` shrouded `4 mm` safety banana sockets (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`) on the bottom row.
-  - **Shared display:** **3.5" 480×320 IPS TFT (`ST7796S`, non-touch)** displaying large `5.5-digit` primary + secondary readout, fast analog bargraph, and Min/Max/Avg/Histogram + `2× EC11` / `8` keys
+  - **Shared display:** **4.0" 480 × 480 IPS (non-touch)** on a 2-unit module (display decision `2026-12-10`, `MODULE_INTERFACE.md`); the controller and front-panel header are not chosen yet — an SPI `ST7796S` cannot drive 480 × 480, so the 2 × 15 header in `code.md` may change. Displays large `5.5-digit` primary + secondary readout, bargraph, Min/Max/Avg/Histogram + `2× EC11` / `8` keys
 - **Calibration & slot ID from day one:** `M24C64` calibration EEPROM + non-isolated **`M24C64` slot ID EEPROM** on `+5 V_SB`
 - **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`, moved to the backplane interface) connects automatically to `lab_hub` over `DIN 41612 F` (`SCPI` + live `JSON`/`CSV` + `TRIG_A/B`), with optional standalone USB-C in a 1-slot sleeve.
 
@@ -215,7 +215,7 @@ Done:
 
 Next:
 - [ ] Set electrical pin types in `lib/multimeter.kicad_sym` (power_in for supplies, input/output for SPI/GPIO) so ERC can catch real conflicts. This is the cause of the 23 warnings.
-- [ ] Module width: **2 units (220 × 90 mm) proposed, TBD** — the `3.5"` TFT + 2 encoders + 8 keys + 4 jacks do not fit one 110 × 90 unit. Blocks the front panel and the enclosure.
+- [ ] Module width: **2 units (220 × 90 mm) proposed, TBD** — with the `2026-12-10` display decision a 2-unit module carries a `4.0"` `480 × 480` IPS; controller and front-panel header TBD. Blocks the front panel and the enclosure.
 - [ ] `protection` sheet (CAT II front end) and `measure` sheet (`AD7175-2`, `ADR4525B`, `AD8436`).
 - [ ] `interface` sheet: 4 face sites, face switches, `CAN-FD`, hot-swap — waits for the CAN message set and the power-class protocol.
 - [ ] Divider and shunt ratio calculations for `200 mV / 2 V / 20 V / 300 V`.

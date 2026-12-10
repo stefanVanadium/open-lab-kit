@@ -1,14 +1,19 @@
 [a_row3]
  a_row3 coupler0 (m0.R <-> m1.L)
   PASS  site frames: B = A rotated 180 deg about v, gap = FACE_GAP  [gap=1.00]
-  PASS  24 power pogo pins (6 per pole per side) inside their pads  [worst margin -0.00 mm]
+  PASS  24 power plungers (dia 4) land inside their pads with >= 1 mm margin  [worst margin 1.00 mm]
+  PASS  power pin pitch >= 8 mm (flange dia 6.5)  [min centre distance 8.00 mm]
   PASS  16 signal pogo pins centred on their pad  [worst lateral 0.000 mm <= 0.3]
-  PASS  every pogo compressed within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, working 1.00, PRESENT 0.50 mm]
+  PASS  24 power pins at 2.1 +-0.2 mm compression, never above 2.5  [min 2.10 max 2.10 mm]
+  PASS  16 signal pogos within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, PRESENT 0.50 mm]
+  INFO  spring force per coupling: 23.5 N per side (12 x 1.96 N at 2.1 mm, +-20 % = 18.8..28.3 N), 47.1 N on the plate in total; separation force between the two modules 23.5 N; signal pogos not included
   PASS  4 guide pins inside the 4 mm holes  [worst offset 0.000 mm <= 0.10]
   PASS  guide pins shorter than hole depth
   PASS  coupler latch hole coaxial with module latch hole, side A  [0.000 mm]
   PASS  coupler latch hole coaxial with module latch hole, side B  [0.000 mm]
-  WARN  pin body 4.85 mm (free length 6.0 - protrusion 1.15) is thicker than the coupler PCB (1.6 mm): the real pin needs 5.0 mm of plate or deeper face pockets
+  PASS  plate holds two flange + barrel stacks back to back and the core  [plate 25.0 mm, pad plane 15.4 mm behind the wall]
+  PASS  barrels end on the core without overlap (pin to busbar contact)  [distance 0.0000 mm]
+  PASS  pin bores in the frame hold the barrels without overlap
   PASS  coupler does not intersect m0 shell  [0.0000 mm3]
   PASS  coupler does not intersect m1 shell  [0.0000 mm3]
   PASS  coupler does not intersect m0.R face PCB  [0.0000 mm3]
@@ -19,14 +24,19 @@
   PASS  coupler to m1 shell clearance  [0.100 mm >= 0.05]
  a_row3 coupler1 (m1.R <-> m2.L)
   PASS  site frames: B = A rotated 180 deg about v, gap = FACE_GAP  [gap=1.00]
-  PASS  24 power pogo pins (6 per pole per side) inside their pads  [worst margin -0.00 mm]
+  PASS  24 power plungers (dia 4) land inside their pads with >= 1 mm margin  [worst margin 1.00 mm]
+  PASS  power pin pitch >= 8 mm (flange dia 6.5)  [min centre distance 8.00 mm]
   PASS  16 signal pogo pins centred on their pad  [worst lateral 0.000 mm <= 0.3]
-  PASS  every pogo compressed within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, working 1.00, PRESENT 0.50 mm]
+  PASS  24 power pins at 2.1 +-0.2 mm compression, never above 2.5  [min 2.10 max 2.10 mm]
+  PASS  16 signal pogos within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, PRESENT 0.50 mm]
+  INFO  spring force per coupling: 23.5 N per side (12 x 1.96 N at 2.1 mm, +-20 % = 18.8..28.3 N), 47.1 N on the plate in total; separation force between the two modules 23.5 N; signal pogos not included
   PASS  4 guide pins inside the 4 mm holes  [worst offset 0.000 mm <= 0.10]
   PASS  guide pins shorter than hole depth
   PASS  coupler latch hole coaxial with module latch hole, side A  [0.000 mm]
   PASS  coupler latch hole coaxial with module latch hole, side B  [0.000 mm]
-  WARN  pin body 4.85 mm (free length 6.0 - protrusion 1.15) is thicker than the coupler PCB (1.6 mm): the real pin needs 5.0 mm of plate or deeper face pockets
+  PASS  plate holds two flange + barrel stacks back to back and the core  [plate 25.0 mm, pad plane 15.4 mm behind the wall]
+  PASS  barrels end on the core without overlap (pin to busbar contact)  [distance 0.0000 mm]
+  PASS  pin bores in the frame hold the barrels without overlap
   PASS  coupler does not intersect m1 shell  [0.0000 mm3]
   PASS  coupler does not intersect m2 shell  [0.0000 mm3]
   PASS  coupler does not intersect m1.R face PCB  [0.0000 mm3]
@@ -38,18 +48,23 @@
   PASS  shell gap m0 / m1  [1.000 mm >= 0.3]
   PASS  shell gap m1 / m2  [1.000 mm >= 0.3]
   PASS  8 caps on unused sites: no intersection with their shells
-  (7.0 s)
+  (16.7 s)
 [b_tower2]
  b_tower2 coupler0 (m0.T0 <-> m1.B0)
   PASS  site frames: B = A rotated 180 deg about v, gap = FACE_GAP  [gap=1.00]
-  PASS  24 power pogo pins (6 per pole per side) inside their pads  [worst margin -0.00 mm]
+  PASS  24 power plungers (dia 4) land inside their pads with >= 1 mm margin  [worst margin 1.00 mm]
+  PASS  power pin pitch >= 8 mm (flange dia 6.5)  [min centre distance 8.00 mm]
   PASS  16 signal pogo pins centred on their pad  [worst lateral 0.000 mm <= 0.3]
-  PASS  every pogo compressed within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, working 1.00, PRESENT 0.50 mm]
+  PASS  24 power pins at 2.1 +-0.2 mm compression, never above 2.5  [min 2.10 max 2.10 mm]
+  PASS  16 signal pogos within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, PRESENT 0.50 mm]
+  INFO  spring force per coupling: 23.5 N per side (12 x 1.96 N at 2.1 mm, +-20 % = 18.8..28.3 N), 47.1 N on the plate in total; separation force between the two modules 23.5 N; signal pogos not included
   PASS  4 guide pins inside the 4 mm holes  [worst offset 0.000 mm <= 0.10]
   PASS  guide pins shorter than hole depth
   PASS  coupler latch hole coaxial with module latch hole, side A  [0.000 mm]
   PASS  coupler latch hole coaxial with module latch hole, side B  [0.000 mm]
-  WARN  pin body 4.85 mm (free length 6.0 - protrusion 1.15) is thicker than the coupler PCB (1.6 mm): the real pin needs 5.0 mm of plate or deeper face pockets
+  PASS  plate holds two flange + barrel stacks back to back and the core  [plate 25.0 mm, pad plane 15.4 mm behind the wall]
+  PASS  barrels end on the core without overlap (pin to busbar contact)  [distance 0.0000 mm]
+  PASS  pin bores in the frame hold the barrels without overlap
   PASS  coupler does not intersect m0 shell  [0.0000 mm3]
   PASS  coupler does not intersect m1 shell  [0.0000 mm3]
   PASS  coupler does not intersect m0.T0 face PCB  [0.0000 mm3]
@@ -60,18 +75,23 @@
   PASS  coupler to m1 shell clearance  [0.100 mm >= 0.05]
   PASS  shell gap m0 / m1  [1.000 mm >= 0.3]
   PASS  6 caps on unused sites: no intersection with their shells
-  (3.8 s)
+  (8.8 s)
 [c_two_on_top]
  c_two_on_top coupler0 (base.T0 <-> top0.B0)
   PASS  site frames: B = A rotated 180 deg about v, gap = FACE_GAP  [gap=1.00]
-  PASS  24 power pogo pins (6 per pole per side) inside their pads  [worst margin -0.00 mm]
+  PASS  24 power plungers (dia 4) land inside their pads with >= 1 mm margin  [worst margin 1.00 mm]
+  PASS  power pin pitch >= 8 mm (flange dia 6.5)  [min centre distance 8.00 mm]
   PASS  16 signal pogo pins centred on their pad  [worst lateral 0.000 mm <= 0.3]
-  PASS  every pogo compressed within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, working 1.00, PRESENT 0.50 mm]
+  PASS  24 power pins at 2.1 +-0.2 mm compression, never above 2.5  [min 2.10 max 2.10 mm]
+  PASS  16 signal pogos within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, PRESENT 0.50 mm]
+  INFO  spring force per coupling: 23.5 N per side (12 x 1.96 N at 2.1 mm, +-20 % = 18.8..28.3 N), 47.1 N on the plate in total; separation force between the two modules 23.5 N; signal pogos not included
   PASS  4 guide pins inside the 4 mm holes  [worst offset 0.000 mm <= 0.10]
   PASS  guide pins shorter than hole depth
   PASS  coupler latch hole coaxial with module latch hole, side A  [0.000 mm]
   PASS  coupler latch hole coaxial with module latch hole, side B  [0.000 mm]
-  WARN  pin body 4.85 mm (free length 6.0 - protrusion 1.15) is thicker than the coupler PCB (1.6 mm): the real pin needs 5.0 mm of plate or deeper face pockets
+  PASS  plate holds two flange + barrel stacks back to back and the core  [plate 25.0 mm, pad plane 15.4 mm behind the wall]
+  PASS  barrels end on the core without overlap (pin to busbar contact)  [distance 0.0000 mm]
+  PASS  pin bores in the frame hold the barrels without overlap
   PASS  coupler does not intersect base shell  [0.0000 mm3]
   PASS  coupler does not intersect top0 shell  [0.0000 mm3]
   PASS  coupler does not intersect base.T0 face PCB  [0.0000 mm3]
@@ -82,14 +102,19 @@
   PASS  coupler to top0 shell clearance  [0.100 mm >= 0.05]
  c_two_on_top coupler1 (base.T1 <-> top1.B0)
   PASS  site frames: B = A rotated 180 deg about v, gap = FACE_GAP  [gap=1.00]
-  PASS  24 power pogo pins (6 per pole per side) inside their pads  [worst margin -0.00 mm]
+  PASS  24 power plungers (dia 4) land inside their pads with >= 1 mm margin  [worst margin 1.00 mm]
+  PASS  power pin pitch >= 8 mm (flange dia 6.5)  [min centre distance 8.00 mm]
   PASS  16 signal pogo pins centred on their pad  [worst lateral 0.000 mm <= 0.3]
-  PASS  every pogo compressed within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, working 1.00, PRESENT 0.50 mm]
+  PASS  24 power pins at 2.1 +-0.2 mm compression, never above 2.5  [min 2.10 max 2.10 mm]
+  PASS  16 signal pogos within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, PRESENT 0.50 mm]
+  INFO  spring force per coupling: 23.5 N per side (12 x 1.96 N at 2.1 mm, +-20 % = 18.8..28.3 N), 47.1 N on the plate in total; separation force between the two modules 23.5 N; signal pogos not included
   PASS  4 guide pins inside the 4 mm holes  [worst offset 0.000 mm <= 0.10]
   PASS  guide pins shorter than hole depth
   PASS  coupler latch hole coaxial with module latch hole, side A  [0.000 mm]
   PASS  coupler latch hole coaxial with module latch hole, side B  [0.000 mm]
-  WARN  pin body 4.85 mm (free length 6.0 - protrusion 1.15) is thicker than the coupler PCB (1.6 mm): the real pin needs 5.0 mm of plate or deeper face pockets
+  PASS  plate holds two flange + barrel stacks back to back and the core  [plate 25.0 mm, pad plane 15.4 mm behind the wall]
+  PASS  barrels end on the core without overlap (pin to busbar contact)  [distance 0.0000 mm]
+  PASS  pin bores in the frame hold the barrels without overlap
   PASS  coupler does not intersect base shell  [0.0000 mm3]
   PASS  coupler does not intersect top1 shell  [0.0000 mm3]
   PASS  coupler does not intersect base.T1 face PCB  [0.0000 mm3]
@@ -102,18 +127,23 @@
   PASS  shell gap base / top1  [1.000 mm >= 0.3]
   PASS  shell gap top0 / top1  [1.000 mm >= 0.3]
   PASS  10 caps on unused sites: no intersection with their shells
-  (9.3 s)
+  (19.6 s)
 [d_wide_next_to_narrow]
  d_wide_next_to_narrow coupler0 (wide.R <-> narrow.L)
   PASS  site frames: B = A rotated 180 deg about v, gap = FACE_GAP  [gap=1.00]
-  PASS  24 power pogo pins (6 per pole per side) inside their pads  [worst margin -0.00 mm]
+  PASS  24 power plungers (dia 4) land inside their pads with >= 1 mm margin  [worst margin 1.00 mm]
+  PASS  power pin pitch >= 8 mm (flange dia 6.5)  [min centre distance 8.00 mm]
   PASS  16 signal pogo pins centred on their pad  [worst lateral 0.000 mm <= 0.3]
-  PASS  every pogo compressed within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, working 1.00, PRESENT 0.50 mm]
+  PASS  24 power pins at 2.1 +-0.2 mm compression, never above 2.5  [min 2.10 max 2.10 mm]
+  PASS  16 signal pogos within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, PRESENT 0.50 mm]
+  INFO  spring force per coupling: 23.5 N per side (12 x 1.96 N at 2.1 mm, +-20 % = 18.8..28.3 N), 47.1 N on the plate in total; separation force between the two modules 23.5 N; signal pogos not included
   PASS  4 guide pins inside the 4 mm holes  [worst offset 0.000 mm <= 0.10]
   PASS  guide pins shorter than hole depth
   PASS  coupler latch hole coaxial with module latch hole, side A  [0.000 mm]
   PASS  coupler latch hole coaxial with module latch hole, side B  [0.000 mm]
-  WARN  pin body 4.85 mm (free length 6.0 - protrusion 1.15) is thicker than the coupler PCB (1.6 mm): the real pin needs 5.0 mm of plate or deeper face pockets
+  PASS  plate holds two flange + barrel stacks back to back and the core  [plate 25.0 mm, pad plane 15.4 mm behind the wall]
+  PASS  barrels end on the core without overlap (pin to busbar contact)  [distance 0.0000 mm]
+  PASS  pin bores in the frame hold the barrels without overlap
   PASS  coupler does not intersect wide shell  [0.0000 mm3]
   PASS  coupler does not intersect narrow shell  [0.0000 mm3]
   PASS  coupler does not intersect wide.R face PCB  [0.0000 mm3]
@@ -124,7 +154,7 @@
   PASS  coupler to narrow shell clearance  [0.100 mm >= 0.05]
   PASS  shell gap wide / narrow  [1.000 mm >= 0.3]
   PASS  8 caps on unused sites: no intersection with their shells
-  (6.0 s)
+  (11.1 s)
 [rear wall: RP-SMA knockout, fan, USB-C, base variant]
   PASS  2-unit standard and base shells are valid single solids
   PASS  base variant removes the RJ45 and IEC cut-outs from the rear wall  [1960 mm3 removed, expected ~1960]
@@ -134,20 +164,20 @@
   PASS  rear features of 2-unit base do not overlap and fit the wall  [SMA at x=22 z=72 on every module]
 [negative control: coupler shifted 0.5 mm, checks must catch it]
  a_row3 coupler0 (m0.R <-> m1.L)
-  WARN  pin body 4.85 mm (free length 6.0 - protrusion 1.15) is thicker than the coupler PCB (1.6 mm): the real pin needs 5.0 mm of plate or deeper face pockets
-  PASS  shifted coupler is caught  [4 checks failed as they should]
-[site positions: y = 170 mm from the front (60 mm from the back) on left, right, top and bottom]
+  INFO  spring force per coupling: 23.5 N per side (12 x 1.96 N at 2.1 mm, +-20 % = 18.8..28.3 N), 47.1 N on the plate in total; separation force between the two modules 23.5 N; signal pogos not included
+  PASS  shifted coupler is caught  [5 checks failed as they should]
+[site positions: y = 160 mm from the front (70 mm from the back) on left, right, top and bottom]
 [PCB 160 x 100 x 1.6 + components lying flat in a 2-unit shell, clearance >= 3 mm]
     orientation 160 along X: fits, first position x=6 y=6 z=5.5 (module coords, lower corner of the envelope)
-    orientation 160 along Y (depth): fits, first position x=12 y=6 z=11.0 (module coords, lower corner of the envelope)
+    orientation 160 along Y (depth): no position
   PASS  PCB envelope 160x100x41.6 mm fits with 3 mm clearance
     160 along X: tallest component height over the whole board that fits = 39.8 mm
-    160 along Y: tallest component height over the whole board that fits = 39.8 mm
+    160 along Y: tallest component height over the whole board that fits = 36.2 mm
     160 along X: full-height envelope fits with at most 3.0 mm clearance
-    160 along Y: full-height envelope fits with at most 3.0 mm clearance
-    cavity air (inner box - walls - site bosses): 3888 cm3
-    minus fan + USB-C keep-out: 92.7 cm3 (face stacks, 7.1 mm deep, lie inside the 8 mm bosses already subtracted)
+    160 along Y: full-height envelope fits with at most 1.2 mm clearance
+    cavity air (inner box - walls - site bosses): 3771 cm3
+    minus fan + USB-C keep-out: 92.7 cm3 (face stacks, 22.1 mm deep, lie inside the 22.5 mm bosses already subtracted)
     minus PCB envelope 160x100x41.6: 666 cm3
-    free volume left: 3130 cm3 (80% of cavity air)
+    free volume left: 3013 cm3 (80% of cavity air)
 
 ALL CHECKS PASSED

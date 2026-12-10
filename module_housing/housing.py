@@ -31,7 +31,7 @@ UNIT_D = 230.0          # module depth
 WALL = 2.5
 GAP = 0.5               # per side, so neighbouring shells are FACE_GAP apart
 FACE_GAP = 2 * GAP
-SITE_Y = UNIT_D - 60.0  # all sites (left, right, top, bottom) sit 60 mm from the back wall (170 from the front)
+SITE_Y = UNIT_D - 70.0  # all sites (left, right, top, bottom) sit 70 mm from the back wall (160 from the front)
 
 # front panel / rear (placeholders)
 WIN_MARGIN_X = 15.0
@@ -48,32 +48,53 @@ SMA_HOLE_D, SMA_FLAT_D, SMA_SKIN = 6.5, 16.0, 0.4   # blind dia 6.5 pocket, 0.4 
 RJ45 = (16.0, 14.0, 50.0, 20.0)            # base module only: w, h, x, z
 IEC = (28.0, 20.0, 95.0, 45.0)             # base module only, generic C14 inlet: w, h, x, z
 
-# Face PCB (flat contact face)
-FACE_PCB_T = 1.6
-FACE_PCB_RECESS = 0.5                      # surface of the face PCB below the wall surface
-FACE_PCB_U, FACE_PCB_V = 52.0, 30.0
-FACE_PCB_CLEAR = 0.3
-FACE_PCB_POCKET = FACE_PCB_RECESS + FACE_PCB_T     # 2.1
-WIRING = 5.0                                       # wiring allowance behind the face PCB
-STACK_D = FACE_PCB_POCKET + WIRING                 # 7.1 keep-out depth
-BOSS_U, BOSS_V, BOSS_D = 92.0, 52.0, 8.0           # solid block behind each site (holds guide holes, latch)
-FRAME_U, FRAME_V, FRAME_T = 84.0, 44.0, 0.9        # coupler printed frame
-FRAME_POCKET = 0.3                                 # shallow pocket for frame / cap, flush cap
-PAD_T = 0.05
-PWR_PAD = (13.0, 8.0)                              # sized for 8 pogo pins (4 x 2 at 3 mm)
-PWR_P48_V, PWR_PGND_V = 0.0, -10.0                 # pad centres, u = 0 (mirror-invariant)
-PWR_PITCH, PWR_PIN_D, PWR_COLS, PWR_ROWS = 3.0, 2.5, 3, 2     # 6 pins per pole per side
-SIG_PITCH, SIG_V, SIG_PAD = 2.54, 11.0, (1.8, 3.5)
-SIG_PIN_D = 1.0
+# CFE BP38111 power pogo pin (datasheets/CFE_BP38111.pdf): single ended, plunger on one side only
+PIN_PLUNGER_D, PIN_SHOULDER_D = 4.0, 5.0
+PIN_FLANGE_D, PIN_FLANGE_T = 6.5, 2.0
+PIN_BARREL_D, PIN_BARREL_L = 5.0, 9.5
+PIN_TIP_TO_FLANGE_BACK = 7.5
+PIN_FREE_PROT = PIN_TIP_TO_FLANGE_BACK - PIN_FLANGE_T     # 5.5 free beyond the flange front face (plate surface)
+PIN_WORK, PIN_MAX = 2.1, 2.5                              # working and maximum stroke
+PIN_FORCE_WORK = 0.200 * 9.81                             # N at working stroke (200 g +-20 %), linear below
 
-# Pogo pin placeholder (CFE BP38111 drawing pending)
-PIN_TOTAL, PIN_STROKE, PIN_WORK = 6.0, 1.5, 1.0    # free length, stroke, working compression
-PRESENT_SHORT = 0.5
-CPCB_U, CPCB_V, CPCB_T = 32.0, 29.0, 1.6           # coupler PCB
-GUIDE_U, GUIDE_HOLE_D, GUIDE_PIN_D, GUIDE_DEPTH, GUIDE_PIN_TIP = 30.0, 4.0, 3.8, 6.0, 5.0
-LATCH_U, LATCH_V = -33.0, -18.0
+# Coupler plate: flange front faces flush with the plate surface, barrels back to back on a 2 mm busbar / PCB core
+CORE_T = 2.0
+PLATE_T = 2 * (PIN_FLANGE_T + PIN_BARREL_L) + CORE_T      # 25.0
+PIN_LOADED = PIN_FREE_PROT - PIN_WORK                     # 3.4: plate surface to pad surface
+PLATE_HALF = PLATE_T / 2
+PLATE_U, PLATE_V, PLATE_VC = 60.0, 64.0, 2.0              # printed block, centred on v = 2
+PLATE_CLEAR = 0.3
+PLATE_FLOOR_CLEAR = 0.2
+
+# Face (flat contact face), site frame, s = 0 is the wall surface
+PAD_T = 0.05
+S_PLATE = FACE_GAP / 2 - PLATE_HALF                       # plate surface seen from the face (-12.0)
+S_PAD_TOP = S_PLATE - PIN_LOADED                          # pad surface (-15.4)
+FACE_PCB_T = 1.6
+FACE_PCB_U, FACE_PCB_V, FACE_PCB_VC = 32.0, 58.0, 2.0
+FACE_PCB_CLEAR = 0.3
+POCKET_FLOOR = S_PLATE - PLATE_FLOOR_CLEAR                # -12.2, floor of the plate pocket
+S_PCB_TOP = S_PAD_TOP - PAD_T
+S_PCB_BOT = S_PCB_TOP - FACE_PCB_T
+WIRING = 5.0                                              # wiring allowance behind the face PCB
+STACK_D = -S_PCB_BOT + WIRING                             # 22.05
+BOSS_U, BOSS_V, BOSS_D = PLATE_U + 6.6, PLATE_V + 6.6, 22.5   # wall around the plate pocket, solid below the floor
+CAP_LEDGE_POCKET = 0.3                                    # shallow ledge for the flush cap lid
+PWR_PAD = (14.0, 22.0)                                    # pad size: tip dia 4 + 1 mm margin on every side of 2 x 3 pins at 8 mm
+PWR_PAD_V = {"p48": 10.0, "pgnd": -14.0}
+PWR_PITCH, PWR_COLS, PWR_ROWS = 8.0, 2, 3                 # pin pitch >= 8 (flange 6.5): 6 pins per pole per side
+SIG_PITCH, SIG_V, SIG_PAD = 2.54, 27.0, (1.8, 3.5)
+SIG_PIN_D, SIG_STANDOFF_D = 1.0, 2.5
+SIG_STROKE, SIG_WORK, PRESENT_SHORT = 1.5, 1.0, 0.5       # signal pogo (LCSC C5280862 type, placeholder)
+SIG_LOADED = 0.15                                         # standoff top to pad surface
+SIG_PROT = SIG_LOADED + SIG_WORK                          # free protrusion beyond the standoff top
+SIG_PROT_PRESENT = SIG_PROT - PRESENT_SHORT
+CORE_U, CORE_V, CORE_VC = 24.0, 58.0, 2.0
+GUIDE_U, GUIDE_HOLE_D, GUIDE_PIN_D, GUIDE_DEPTH, GUIDE_PIN_TIP = 24.0, 4.0, 3.8, 6.0, 5.0
+LATCH_U, LATCH_V = -24.0, -22.0
 LATCH_HOLE_D, LATCH_DEPTH, LATCH_PLATE_D = 3.3, 6.0, 4.5
-CAM_D, CAM_DEPTH = 12.0, 3.0                       # placeholder cam-latch pocket
+CAM_D, CAM_DEPTH = 12.0, 3.0                              # placeholder cam-latch pocket
+FRAME_U, FRAME_V = PLATE_U + 4.0, PLATE_V + 4.0           # cap lid outline
 
 PCB = (160.0, 100.0, 1.6)   # bench_psu Mainboard outline
 PCB_COMP_H = 40.0
@@ -82,13 +103,6 @@ PCB_CLEAR = 3.0
 C3 = (Align.CENTER, Align.CENTER, Align.CENTER)
 CCM = (Align.CENTER, Align.CENTER, Align.MIN)
 MIN3 = (Align.MIN, Align.MIN, Align.MIN)
-
-# derived: s positions in a site frame
-S_CPCB = FACE_GAP / 2 - CPCB_T / 2                 # coupler PCB surface facing the module  (-0.3)
-S_PAD_TOP = -FACE_PCB_RECESS + PAD_T               # pad surface                             (-0.45)
-PIN_LOADED = S_CPCB - S_PAD_TOP                    # distance the pin has to bridge          (0.15)
-PIN_PROT = PIN_LOADED + PIN_WORK                   # free protrusion beyond the coupler PCB  (1.15)
-PIN_PROT_PRESENT = PIN_PROT - PRESENT_SHORT
 
 FACES = {  # face: (outward normal n, u, v), u x v = n, seen from outside, v is up / towards the back
     "L": ((-1, 0, 0), (0, -1, 0), (0, 0, 1)),
@@ -148,41 +162,43 @@ def sig_u(i):  # i = 0..7 -> pad S(i+1)
     return (i - 3.5) * SIG_PITCH
 
 
-def pwr_pin_positions(centre_v):
-    """6 pogo positions on a power pad (3 columns x 2 rows, 3 mm pitch)."""
-    return [((c - (PWR_COLS - 1) / 2) * PWR_PITCH, centre_v + (r - (PWR_ROWS - 1) / 2) * PWR_PITCH)
+def pwr_pin_positions(pole):
+    """6 power pin positions on a pad (2 columns x 3 rows, 8 mm pitch)."""
+    cv = PWR_PAD_V[pole]
+    return [((c - (PWR_COLS - 1) / 2) * PWR_PITCH, cv + (r - (PWR_ROWS - 1) / 2) * PWR_PITCH)
             for r in range(PWR_ROWS) for c in range(PWR_COLS)]
 
 
 PADS = {  # name -> (u, v, size_u, size_v)
-    "p48": (0.0, PWR_P48_V, *PWR_PAD),
-    "pgnd": (0.0, PWR_PGND_V, *PWR_PAD),
+    "p48": (0.0, PWR_PAD_V["p48"], *PWR_PAD),
+    "pgnd": (0.0, PWR_PAD_V["pgnd"], *PWR_PAD),
     **{f"s{i + 1}": (sig_u(i), SIG_V, *SIG_PAD) for i in range(8)},
 }
 
 
 def site_boss():
-    return Pos(0, 0, -BOSS_D) * Box(BOSS_U, BOSS_V, BOSS_D, align=CCM)
+    return Pos(0, PLATE_VC, -BOSS_D) * Box(BOSS_U, BOSS_V, BOSS_D, align=CCM)
 
 
 def site_cut():
-    c = Pos(0, 0, -FRAME_POCKET) * Box(FRAME_U + 0.6, FRAME_V + 0.6, FRAME_POCKET + 0.1, align=CCM)
-    c += Pos(0, 0, -FACE_PCB_POCKET) * Box(FACE_PCB_U + 2 * FACE_PCB_CLEAR, FACE_PCB_V + 2 * FACE_PCB_CLEAR,
-                                           FACE_PCB_POCKET + 0.1, align=CCM)
+    c = Pos(0, PLATE_VC, POCKET_FLOOR) * Box(PLATE_U + 2 * PLATE_CLEAR, PLATE_V + 2 * PLATE_CLEAR, -POCKET_FLOOR + 0.1, align=CCM)
+    c += Pos(0, PLATE_VC, -CAP_LEDGE_POCKET) * Box(FRAME_U + 0.6, FRAME_V + 0.6, CAP_LEDGE_POCKET + 0.1, align=CCM)
+    c += Pos(0, FACE_PCB_VC, S_PCB_BOT) * Box(FACE_PCB_U + 2 * FACE_PCB_CLEAR, FACE_PCB_V + 2 * FACE_PCB_CLEAR,
+                                              POCKET_FLOOR - S_PCB_BOT + 0.1, align=CCM)
     for sgn in (-1, 1):
-        c += cyl(GUIDE_HOLE_D, -GUIDE_DEPTH - FRAME_POCKET, 0.1, sgn * GUIDE_U)
-    c += cyl(LATCH_HOLE_D, -LATCH_DEPTH - FRAME_POCKET, 0.1, LATCH_U, LATCH_V)
-    c += cyl(CAM_D, -CAM_DEPTH - FRAME_POCKET, 0.1, LATCH_U, LATCH_V)      # cam-latch pocket (placeholder)
+        c += cyl(GUIDE_HOLE_D, POCKET_FLOOR - GUIDE_DEPTH, POCKET_FLOOR + 0.1, sgn * GUIDE_U, PLATE_VC)
+    c += cyl(LATCH_HOLE_D, POCKET_FLOOR - LATCH_DEPTH, POCKET_FLOOR + 0.1, LATCH_U, LATCH_V)
+    c += cyl(CAM_D, POCKET_FLOOR - CAM_DEPTH, POCKET_FLOOR + 0.1, LATCH_U, LATCH_V)      # cam-latch pocket (placeholder)
     return c
 
 
 def face_pcb():
-    return Pos(0, 0, -FACE_PCB_POCKET) * Box(FACE_PCB_U, FACE_PCB_V, FACE_PCB_T, align=CCM)
+    return Pos(0, FACE_PCB_VC, S_PCB_BOT) * Box(FACE_PCB_U, FACE_PCB_V, FACE_PCB_T, align=CCM)
 
 
 def site_pads():
     """list of (name, solid) in the site frame, on the face PCB surface."""
-    return [(n, Pos(u, v, -FACE_PCB_RECESS) * Box(su, sv, PAD_T, align=CCM)) for n, (u, v, su, sv) in PADS.items()]
+    return [(n, Pos(u, v, S_PCB_TOP) * Box(su, sv, PAD_T, align=CCM)) for n, (u, v, su, sv) in PADS.items()]
 
 
 # ---------------------------------------------------------------- module shell
@@ -231,18 +247,21 @@ def shell(n_units: int, base: bool = False):
 
 # ---------------------------------------------------------------- coupler and cap
 def coupler_half():
-    """Spring contacts and guide pins of one side, in the site frame of the face they enter.
-    Pins run from the middle of the plate to the pad surface (loaded state, touching the pad)."""
-    mid = FACE_GAP / 2
-    power, sig, guides = [], [], []
-    for centre_v in (PWR_P48_V, PWR_PGND_V):
-        for (u, v) in pwr_pin_positions(centre_v):
-            power.append(cyl(PWR_PIN_D, S_PAD_TOP, mid, u, v))
+    """Contacts and guide pins of one side, in the site frame of the face they enter (plate surface at S_PLATE,
+    core surface at S_PLATE + 11.5). Power pins are drawn loaded: plunger tip on the pad surface."""
+    core_s = S_PLATE + PIN_FLANGE_T + PIN_BARREL_L
+    plunger, body, sig, stand, guides = [], [], [], [], []
+    for pole in ("p48", "pgnd"):
+        for (u, v) in pwr_pin_positions(pole):
+            plunger.append(cyl(PIN_PLUNGER_D, S_PAD_TOP, S_PLATE, u, v))
+            body.append(cyl(PIN_FLANGE_D, S_PLATE, S_PLATE + PIN_FLANGE_T, u, v) + cyl(PIN_BARREL_D, S_PLATE + PIN_FLANGE_T, core_s, u, v))
     for i in range(8):
-        sig.append(cyl(SIG_PIN_D, S_PAD_TOP, mid, sig_u(i), SIG_V))
+        top = S_PAD_TOP + SIG_LOADED
+        stand.append(cyl(SIG_STANDOFF_D, top, S_PLATE, sig_u(i), SIG_V))
+        sig.append(cyl(SIG_PIN_D, S_PAD_TOP, top + 1.0, sig_u(i), SIG_V))
     for sgn in (-1, 1):
-        guides.append(cyl(GUIDE_PIN_D, -GUIDE_PIN_TIP, mid, sgn * GUIDE_U))
-    return {"pogo_power": power, "pogo_sig": sig, "align_pin": guides}
+        guides.append(cyl(GUIDE_PIN_D, S_PLATE - GUIDE_PIN_TIP, S_PLATE + 4.0, sgn * GUIDE_U, PLATE_VC))
+    return {"pogo_power": plunger, "pogo_body": body, "pogo_sig": sig, "standoff": stand, "align_pin": guides}
 
 
 # coupler frame <-> site frame: A half: (u,v,s) -> (u, v, s-0.5); B half: (u,v,s) -> (-u, v, 0.5-s)
@@ -255,13 +274,19 @@ def half_b_loc():
 
 
 def coupler():
-    """Returns dict kind -> list of solids in the coupler frame."""
-    frame = Pos(0, 0, -FRAME_T / 2) * extrude(RectangleRounded(FRAME_U, FRAME_V, 4.0), amount=FRAME_T)
-    frame -= Pos(0, 0, 0) * Box(CPCB_U + 0.4, CPCB_V + 0.4, FRAME_T + 1, align=C3)
+    """Returns dict kind -> list of solids in the coupler frame (origin in the middle of the core)."""
+    frame = Pos(0, PLATE_VC, -PLATE_HALF) * extrude(RectangleRounded(PLATE_U, PLATE_V, 4.0), amount=PLATE_T)
+    frame -= Pos(0, CORE_VC, 0) * Box(CORE_U, CORE_V, CORE_T, align=C3)
+    for loc in (half_a_loc(), half_b_loc()):
+        for pole in ("p48", "pgnd"):
+            for (u, v) in pwr_pin_positions(pole):     # counterbore for the flange, bore for the barrel
+                frame -= loc * (cyl(PIN_FLANGE_D, S_PLATE - 0.1, S_PLATE + PIN_FLANGE_T, u, v)
+                                + cyl(PIN_BARREL_D, S_PLATE, S_PLATE + PIN_FLANGE_T + PIN_BARREL_L, u, v))
     for sgn in (-1, 1):
-        frame -= Pos(sgn * -LATCH_U, LATCH_V, 0) * Cylinder(LATCH_PLATE_D / 2, FRAME_T + 1, align=C3)
-    pcb = Box(CPCB_U, CPCB_V, CPCB_T, align=C3)
-    out = {"coupler_frame": [frame], "coupler_pcb": [pcb], "pogo_power": [], "pogo_sig": [], "align_pin": []}
+        frame -= Pos(sgn * -LATCH_U, LATCH_V, 0) * Cylinder(LATCH_PLATE_D / 2, PLATE_T + 1, align=C3)
+    core = Pos(0, CORE_VC, 0) * Box(CORE_U, CORE_V, CORE_T, align=C3)
+    out = {"coupler_frame": [frame], "coupler_core": [core], "pogo_power": [], "pogo_body": [], "pogo_sig": [], "standoff": [],
+           "align_pin": []}
     for loc in (half_a_loc(), half_b_loc()):
         for k, v in coupler_half().items():
             out[k] += [loc * s for s in v]
@@ -278,11 +303,11 @@ def rounded_plate(t):
 
 
 def cap():
-    """Cap for one site, in the site frame: flush plate in the frame pocket, two pegs, one latch hole."""
-    plate = Pos(0, 0, -FRAME_POCKET) * rounded_plate(FRAME_POCKET)
+    """Cap for one site, in the site frame: flush lid in the ledge, two pegs into the guide holes, one latch hole."""
+    plate = Pos(0, PLATE_VC, -CAP_LEDGE_POCKET) * rounded_plate(CAP_LEDGE_POCKET)
     plate -= cyl(LATCH_PLATE_D, -1.0, 0.1, LATCH_U, LATCH_V)
     for s in (-1, 1):
-        plate += cyl(GUIDE_PIN_D, -FRAME_POCKET - GUIDE_PIN_TIP + FRAME_POCKET, -FRAME_POCKET + 0.01, s * GUIDE_U)
+        plate += cyl(GUIDE_PIN_D, POCKET_FLOOR - GUIDE_PIN_TIP, -CAP_LEDGE_POCKET + 0.01, s * GUIDE_U, PLATE_VC)
     return plate
 
 
@@ -376,9 +401,9 @@ def keepouts(n_units: int):
     out = []
     w, d, h = module_dims(n_units)
     for s in module_sites(n_units):
-        out.append((f"{s.name}_boss", "boss", *site_box(s, -BOSS_U / 2, BOSS_U / 2, -BOSS_V / 2, BOSS_V / 2, -BOSS_D, 0)))
-        out.append((f"{s.name}_facestack", "facestack", *site_box(s, -FACE_PCB_U / 2, FACE_PCB_U / 2, -FACE_PCB_V / 2,
-                                                                   FACE_PCB_V / 2, -STACK_D, 0)))
+        out.append((f"{s.name}_boss", "boss", *site_box(s, -BOSS_U / 2, BOSS_U / 2, PLATE_VC - BOSS_V / 2, PLATE_VC + BOSS_V / 2, -BOSS_D, 0)))
+        out.append((f"{s.name}_facestack", "facestack", *site_box(s, -FACE_PCB_U / 2, FACE_PCB_U / 2, FACE_PCB_VC - FACE_PCB_V / 2,
+                                                                   FACE_PCB_VC + FACE_PCB_V / 2, -STACK_D, 0)))
     z = rear_zones(n_units)
     f, u_ = z["fan"], z["usb"]
     out.append(("fan", "fan", (f[0], d - WALL - FAN_DEPTH, f[2]), (f[1], d - WALL, f[3])))
@@ -389,8 +414,9 @@ def keepouts(n_units: int):
 # ---------------------------------------------------------------- export + render
 COLORS = {
     "shell": (0.78, 0.80, 0.84), "facepcb": (0.10, 0.45, 0.22), "pad": (0.85, 0.65, 0.13), "cap": (0.25, 0.27, 0.32),
-    "coupler_frame": (0.95, 0.40, 0.08), "coupler_pcb": (0.15, 0.55, 0.30), "pogo_power": (0.85, 0.85, 0.85),
-    "pogo_sig": (0.7, 0.7, 0.75), "align_pin": (0.55, 0.55, 0.6),
+    "coupler_frame": (0.95, 0.40, 0.08), "coupler_core": (0.80, 0.45, 0.20), "pogo_power": (0.95, 0.80, 0.20),
+    "pogo_body": (0.55, 0.60, 0.70), "pogo_sig": (0.95, 0.80, 0.20), "standoff": (0.95, 0.60, 0.30),
+    "align_pin": (0.50, 0.50, 0.55),
 }
 
 
@@ -481,13 +507,17 @@ def main():
     o, n, u, v = site_world(mods["m0"], "R")
     c = vadd(o, n, FACE_GAP / 2)
     r = 70.0
-    # horizontal section at v=0: guide pins in their holes, face PCB pockets, coupler PCB, seen from above
-    render(items, RENDER / "closeup_site_section_guides.png", ((c[0], c[1], c[2] + 400), c),
-           roi=((c[0] - 20, c[1] - r, c[2] - 12), (c[0] + 20, c[1] + r, c[2])), up=(0, 1, 0), scale=45)
-    # vertical section through the middle pogo column (u=0): power pogo pins and pads, seen from the front
-    cz = c[2] + (PWR_P48_V + PWR_PGND_V) / 2
+    # horizontal section through the middle row of the +48V pins (v = 10) and the guide pins (v = 2) is not one plane:
+    # cut at v = 2 (guide pins, bottom row of the +48V pins), seen from above
+    r = 60.0
+    cv = c[2] + PLATE_VC
+    render(items, RENDER / "closeup_site_section_guides.png", ((c[0], c[1], cv + 400), (c[0], c[1], cv)),
+           roi=((c[0] - 40, c[1] - r, cv - 20), (c[0] + 40, c[1] + r, cv)), up=(0, 1, 0), scale=48)
+    # vertical section through one pin column (u = +4): +48V and GND pins with flange, barrel, core and pads, from the front
+    y_cut = c[1] + u[1] * PWR_PITCH / 2
+    cz = c[2] + (PWR_PAD_V["p48"] + PWR_PAD_V["pgnd"]) / 2
     render(items, RENDER / "closeup_site_section_pogo.png", ((c[0], c[1] - 400, cz), (c[0], c[1], cz)),
-           roi=((c[0] - 12, c[1], c[2] - 30), (c[0] + 12, c[1] + 30, c[2] + 30)), scale=15)
+           roi=((c[0] - 40, y_cut, cz - 40), (c[0] + 40, y_cut + 30, cz + 40)), scale=38)
     print("done")
 
 

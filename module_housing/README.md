@@ -1,13 +1,13 @@
-# Open Lab Kit module housing (CAD v0.2)
+# Open Lab Kit module housing (CAD v0.2, CFE BP38111 pins)
 
-Parametric CAD (build123d) of the module shell (1, 2, 3 units and a 2-unit base variant), the flat coupling faces, the coupler plate and the cap, built from [MODULE_INTERFACE.md](../MODULE_INTERFACE.md) draft v0.2 (section 3 mechanics, section 4.1 contact system). It exists to check that the grid, the faces and the coupler fit together **before** any board is routed. Everything is a **v0.2 placeholder** for printing a first prototype, not a product drawing.
+Parametric CAD (build123d) of the module shell (1, 2, 3 units and a 2-unit base variant), the flat coupling faces, the coupler plate and the cap, built from [MODULE_INTERFACE.md](../MODULE_INTERFACE.md) draft v0.2 (section 3 mechanics, section 4.1 contact system). It exists to check that the grid, the faces and the coupler fit together **before** any board is routed. Everything is a placeholder for printing a first prototype, not a product drawing.
 
 ## Run
 
 ```bash
 pip install build123d pyvista            # build123d 0.13, pyvista 0.49 were used
 python housing.py                        # STEP files -> out/, renders -> render/  (renders need a display: DISPLAY=:1)
-python check.py                          # all checks, exit code != 0 on failure (about 35 s); --quick skips the booleans
+python check.py                          # all checks, exit code != 0 on failure (about 80 s); --quick skips the booleans
 ```
 
 All parameters are at the top of `housing.py`; `check.py` imports them, so a changed parameter is checked again.
@@ -19,44 +19,44 @@ All parameters are at the top of `housing.py`; `check.py` imports them, so a cha
 | `housing.py` | parts, assemblies, STEP export, renders |
 | `check.py` | automatic checks |
 | `check_output.txt` | output of the last full `check.py` run |
-| `datasheets/` | Amass XT60PW-F / -M datasheets from v0.1 (the connector is no longer used, kept as the reason for the change) |
+| `datasheets/` | `CFE_BP38111.pdf` (power pogo pin); Amass XT60PW-F / -M from v0.1 (connector no longer used) |
 | `out/` | `module_{1,2,3}u_shell.step`, `module_2u_base_shell.step`, `face_pcb.step`, `coupler.step`, `cap.step`, `assembly_{a_row3,b_tower2,c_two_on_top,d_wide_next_to_narrow}.step` |
-| `render/` | `*_iso.png` of each assembly, `closeup_site_section_guides.png` and `closeup_site_section_pogo.png` (sections through the coupled site between modules 0 and 1 of the row), `module_1u_rear.png`, `module_2u_base_rear.png` |
+| `render/` | `*_iso.png` of each assembly, `closeup_site_section_pogo.png` (section through one pin column: pins, flanges, barrels, core, pads) and `closeup_site_section_guides.png` of the coupled site between modules 0 and 1 of the row, `module_1u_rear.png`, `module_2u_base_rear.png` |
 
-## What changed from v0.1, and why
+## What changed
 
-| | v0.1 | v0.2 |
+**v0.1 to v0.2 (flat faces).** v0.1 used XT60PW-F in a 10.4 mm recess: bodies 28 mm deep split the cavity, right-angle parts cannot be soldered back to back, top/bottom faces needed riser boards, and the 160 x 100 board did not fit. v0.2 faces are flat contact pads.
+
+**Placeholder pogo to the real BP38111 (this revision).** The 6 mm placeholder pin had no room in a 2 mm pad gap (4.85 mm of body had nowhere to go). With the real drawing: plunger dia 4.0 (R5 tip), shoulder dia 5.0, flange dia 6.5 x 2.0, barrel dia 5.0 x 9.5, tip to flange back 7.50, working stroke 2.1, max 2.5, 2 N at working stroke, **single ended**.
+
+| | placeholder | BP38111 |
 |---|---|---|
-| Face | XT60PW-F in a 10.4 mm deep pocket, F body 28 mm into the module | **flat**: face PCB 1.6 mm in a 2.1 mm pocket, surface 0.5 mm below the wall; two power pads and 8 signal pads; 8 mm solid boss behind it |
-| Coupler | web with two XT60PW-M bodies back to back | PCB 1.6 mm + 0.9 mm printed frame, **pogo pins on both sides** |
-| Site position | y = 115 (half depth) | **y = 170** (60 mm from the back) on all four faces |
-| PCB 160 x 100 x 41.6 | did not fit (26.8 mm band between the top and bottom F bodies) | fits, 3 mm clearance |
-| Rear | fan, USB-C | + RP-SMA knockout on every module; base variant with RJ45 and IEC cut-outs |
-
-Why: the v0.1 CAD check found the 10.4 mm recess, the 28 mm deep bodies (they split the cavity), right-angle parts that cannot be soldered back to back and a riser board for every top/bottom face. A flat face removes all four problems. The latch is now a placeholder cam-latch pocket plus M4 hole per site.
+| Power pin | dia 2.5 cylinder, 1.15 mm protrusion | plunger dia 4, free protrusion 5.5 mm beyond the flange front, loaded 3.4 mm (compression 2.1) |
+| Coupler | PCB 1.6 + 0.9 mm frame | **plate 25.0 mm**: two flange + barrel stacks (2 x 11.5 mm) back to back on a 2 mm busbar / PCB core |
+| Pad plane | 0.5 mm below the wall | **15.4 mm behind the wall** |
+| Pins per pole per side | 6 (3 x 2, 3 mm) | 6 (2 x 3, **8 mm pitch**, flange 6.5) |
+| Power pad | 13 x 8 mm | 14 x 22 mm each (tip dia 4 with 1 mm margin on every side) |
+| Signal pogos | on the plate PCB, 1.15 mm | dia 1.0 on dia 2.5 **standoffs** from the plate surface, 0.15 mm gap, compression 1.0 (PRESENT 0.5) |
+| Site y | 170 | **160** (70 mm from the back): the bigger boss (66.6 x 70.6 x 22.5 mm) would otherwise reach the fan |
 
 ## Geometry (site frame: wall surface s = 0, interior s < 0)
 
-- Shell outer size: `n * 110 - 1` x 230 x 89 mm (0.5 mm gap per side, so neighbouring shells are 1.0 mm apart). Wall 2.5 mm. Front window and air slots, rear fan opening (56 mm, 4 holes on 50 mm) and USB-C unchanged.
-- **Face PCB** 52 x 30 x 1.6 mm, surface at s = -0.5, in a pocket 52.6 x 30.6 x 2.1 mm. Pads (gold, 0.05 mm): `+48V` 13 x 8 mm at (u, v) = (0, 0) and `GND` 13 x 8 mm at (0, -10), each sized for 8 pogo pins (4 x 2 at 3 mm); signal pads S1..S8, 1.8 x 3.5 mm, 2.54 mm pitch, at v = +11.
-- Around it: a 0.3 mm pocket 84.6 x 44.6 mm (the printed frame of the coupler or the flush cap sits in it), two dia 4 mm guide holes at (+-30, 0), 6 mm deep, and one latch point at (-33, -18): M4 hole (dia 3.3, 6 mm) with a dia 12 x 3 mm cam-latch pocket. Everything sits in a solid 92 x 52 x 8 mm boss fused to the wall. The face-PCB stack (PCB + 5 mm wiring) is 7.1 mm deep, so it lies inside the boss.
-- **Coupler**: PCB 32 x 29 x 1.6 mm, frame 84 x 44 x 0.9 mm around it with two dia 4.5 latch holes at (+-33, -18), per side 6 power pogo pins per pole (dia 2.5, 3 x 2 at 3 mm pitch), 8 signal pogo pins (dia 1.0), 2 guide pins (dia 3.8). **Cap**: 0.3 mm plate flush in the frame pocket, two pegs, one latch hole.
-- Pogo placeholder (CFE BP38111 drawing pending): free length 6, stroke 1.5, working compression 1.0, PRESENT pin 0.5 mm shorter. The pad surface is 0.15 mm from the coupler PCB surface, so free protrusion is 1.15 mm (power, signals), 0.65 mm for PRESENT, giving compression 1.0 and 0.5 mm.
-- **Rear** (same on every module): RP-SMA knockout at x = 22, z = 72 from the left side and the floor: dia 6.5 blind pocket from outside with a 0.4 mm skin, 16 mm flat area around it (checked against the fan, USB-C and the base cut-outs). **Base variant of the 2-unit shell**: RJ45 cut-out 16 x 14 mm at x = 50, z = 20; IEC C14 cut-out 28 x 20 mm (generic) at x = 95, z = 45.
+- Shell outer size: `n * 110 - 1` x 230 x 89 mm (0.5 mm gap per side, neighbouring shells 1.0 mm apart). Wall 2.5 mm. Front window, air slots, fan opening and USB-C unchanged. Rear: RP-SMA knockout (dia 6.5 blind pocket, 0.4 mm skin, 16 mm flat area) at x = 22, z = 72 on every module; base variant of the 2-unit shell adds RJ45 16 x 14 mm (x = 50, z = 20) and IEC C14 28 x 20 mm (generic, x = 95, z = 45).
+- **Coupler plate**: printed block 60 x 64 x 25.0 mm, flange front faces flush with the plate surface (flange in a counterbore, barrel in a bore), barrels ending on a 24 x 58 x 2 mm copper core that joins the A and B pins of the same pole. Per side 12 power pins (6 per pole), 8 signal pogos on standoffs, 2 guide pins (dia 3.8). Plate holes dia 4.5 at (+-24, -22) for the latch.
+- **Face**: plate pocket 60.6 x 64.6 mm, floor 12.2 mm behind the wall (plate surface at 12.0, so the plate sits 12 mm inside each module and 1 mm of it shows in the gap); face PCB 32 x 58 x 1.6 mm in a window down to 17.05 mm, pad surface at 15.4 mm. Pads: +48V 14 x 22 mm at v = 10, GND 14 x 22 mm at v = -14 (u = 0), signal pads S1..S8 at 2.54 mm pitch, v = 27. Two dia 4 guide holes at (+-24, 2), 6 mm deep from the floor; latch point at (-24, -22): M4 hole with a dia 12 x 3 cam-latch pocket (placeholder). A 0.3 mm ledge takes the flush cap lid. All in a solid boss 66.6 x 70.6 x 22.5 mm around the pocket; the face stack (PCB + 5 mm wiring) is 22.05 mm deep, so it lies in the boss.
+- **Cap**: 0.3 mm lid flush in the ledge, two pegs into the guide holes, one latch hole.
 
 ## Chosen site positions
 
 | Face | Position (module coordinates, mm) |
 |---|---|
-| left | x = 0, y = 170, z = 44.5 |
-| right | x = W, y = 170, z = 44.5 |
-| top / bottom | x = centre of each unit ((k + 0.5) x 110 - 0.5), y = 170, z = 89 / 0 |
+| left | x = 0, y = 160, z = 44.5 |
+| right | x = W, y = 160, z = 44.5 |
+| top / bottom | x = centre of each unit ((k + 0.5) x 110 - 0.5), y = 160, z = 89 / 0 |
 
-Face-to-face gap 1.0 mm. 170 mm from the front leaves a 144 mm deep front zone free of bosses, and keeps the bosses (y 144 to 196) clear of the fan (y from 202.5).
+## Face and coupler orientation rule
 
-## Face and coupler orientation rule (kept, with one change)
-
-Every face has the **same** pattern, in a frame seen from outside the module: origin at the site centre, **u** to the right, **v** up (side faces) or towards the back (top and bottom faces), **n** outward, `u x v = n`.
+Every face has the **same** pattern, in a frame seen from outside the module: origin at the site centre, **u** right, **v** up (side faces) or towards the back (top and bottom faces), **n** outward, `u x v = n`.
 
 | Face | n | u | v |
 |---|---|---|---|
@@ -65,15 +65,39 @@ Every face has the **same** pattern, in a frame seen from outside the module: or
 | top | +Z | +X | +Y |
 | bottom | -Z | -X | +Y |
 
-Two facing faces have opposite normals and mirrored u: the neighbour's frame is the first one rotated 180 deg about v (checked in `check.py`). The coupler has the same `coupler_half()` on both sides, one rotated 180 deg about v against the other, so **one coupler design fits left-right, right-left, top-bottom and bottom-top**, either way round.
-
-The change: the two power pads are centred on u = 0, so they are mirror-invariant and the plate carries power straight through (no crossing of 30 A). Guide holes at u = +-30 are symmetric. The latch point at u = -33 is not: face A uses the plate hole at -33, face B (mirrored) the one at +33. Only the **8 signal pads** are mirrored, so the coupler PCB must cross them (pogo i on side A to pogo i on side B at the mirrored position): a low-current routing job on the plate, not a CAD problem.
+Two facing faces have opposite normals and mirrored u: the neighbour's frame is the first one rotated 180 deg about v (checked). The coupler has the same `coupler_half()` on both sides, one rotated 180 deg about v against the other, so it is invariant under that rotation and **one coupler design fits left-right, right-left, top-bottom and bottom-top**, either way round. The power pads and pins are symmetric in u (pins at u = +-4), so power goes **straight through** the core; the guide holes (u = +-24) are symmetric; the latch point (u = -24) is not, so face A uses the plate hole at -24 and face B the one at +24. Only the 8 signal pads are mirrored: the core must cross them (a low-current routing job).
 
 ## Check results (`python check.py`, exit code 0)
 
-116 PASS lines in `check_output.txt`, 7 WARN (the pin body, one per coupling; see below). Per coupled site, for the four assemblies (row of three 1-unit modules, tower of two, 2-unit base with two 1-unit on top, 2-unit next to 1-unit): site frames, 24 power pogo pins inside their pads, 16 signal pins on their pads (0.000 mm), compression of every pin within 0.3 to 1.3 mm (min 0.50, max 1.00), 4 guide pins in the holes, latch holes coaxial, no solid-solid interference coupler / shells / face PCBs, coupler to shell clearance 0.100 mm, shell gap 1.000 mm, caps on every unused site fit. A shifted coupler makes 4 checks fail (negative control).
+146 PASS lines in `check_output.txt`, no WARN. One coupled site (the others, in all four assemblies, give the same numbers):
 
-The zero offsets are by construction; the checks verify the frames, the 180 deg rule, the clearances and the interference, not manufacturing tolerance.
+```
+ a_row3 coupler0 (m0.R <-> m1.L)
+  PASS  site frames: B = A rotated 180 deg about v, gap = FACE_GAP  [gap=1.00]
+  PASS  24 power plungers (dia 4) land inside their pads with >= 1 mm margin  [worst margin 1.00 mm]
+  PASS  power pin pitch >= 8 mm (flange dia 6.5)  [min centre distance 8.00 mm]
+  PASS  16 signal pogo pins centred on their pad  [worst lateral 0.000 mm <= 0.3]
+  PASS  24 power pins at 2.1 +-0.2 mm compression, never above 2.5  [min 2.10 max 2.10 mm]
+  PASS  16 signal pogos within 0.3..1.3 mm (stroke 1.5)  [min 0.50 max 1.00, PRESENT 0.50 mm]
+  INFO  spring force per coupling: 23.5 N per side (12 x 1.96 N at 2.1 mm, +-20 % = 18.8..28.3 N), 47.1 N on the plate in total; separation force between the two modules 23.5 N; signal pogos not included
+  PASS  4 guide pins inside the 4 mm holes  [worst offset 0.000 mm <= 0.10]
+  PASS  guide pins shorter than hole depth
+  PASS  coupler latch hole coaxial with module latch hole, side A  [0.000 mm]
+  PASS  coupler latch hole coaxial with module latch hole, side B  [0.000 mm]
+  PASS  plate holds two flange + barrel stacks back to back and the core  [plate 25.0 mm, pad plane 15.4 mm behind the wall]
+  PASS  barrels end on the core without overlap (pin to busbar contact)  [distance 0.0000 mm]
+  PASS  pin bores in the frame hold the barrels without overlap
+  PASS  coupler does not intersect m0 shell  [0.0000 mm3]
+  PASS  coupler does not intersect m1 shell  [0.0000 mm3]
+  PASS  coupler does not intersect m0.R face PCB  [0.0000 mm3]
+  PASS  m0.R face PCB clear of its shell  [0.0000 mm3]
+  PASS  coupler does not intersect m1.L face PCB  [0.0000 mm3]
+  PASS  m1.L face PCB clear of its shell  [0.0000 mm3]
+  PASS  coupler to m0 shell clearance  [0.100 mm >= 0.05]
+  PASS  coupler to m1 shell clearance  [0.100 mm >= 0.05]
+```
+
+All four assemblies pass (row of three, tower of two, 2-unit base with two 1-unit on top, 2-unit next to 1-unit): shell gap 1.000 mm, caps on every unused site fit. The zero offsets are by construction; the checks verify the frames, the 180 deg rule, the pin compression, the clearances and the interference, not manufacturing tolerance.
 
 ```
 [rear wall: RP-SMA knockout, fan, USB-C, base variant]
@@ -85,37 +109,43 @@ The zero offsets are by construction; the checks verify the frames, the 180 deg 
   PASS  rear features of 2-unit base do not overlap and fit the wall  [SMA at x=22 z=72 on every module]
 [negative control: coupler shifted 0.5 mm, checks must catch it]
  a_row3 coupler0 (m0.R <-> m1.L)
-  WARN  pin body 4.85 mm (free length 6.0 - protrusion 1.15) is thicker than the coupler PCB (1.6 mm): the real pin needs 5.0 mm of plate or deeper face pockets
-  PASS  shifted coupler is caught  [4 checks failed as they should]
-[site positions: y = 170 mm from the front (60 mm from the back) on left, right, top and bottom]
+  INFO  spring force per coupling: 23.5 N per side (12 x 1.96 N at 2.1 mm, +-20 % = 18.8..28.3 N), 47.1 N on the plate in total; separation force between the two modules 23.5 N; signal pogos not included
+  PASS  shifted coupler is caught  [5 checks failed as they should]
+[site positions: y = 160 mm from the front (70 mm from the back) on left, right, top and bottom]
 [PCB 160 x 100 x 1.6 + components lying flat in a 2-unit shell, clearance >= 3 mm]
     orientation 160 along X: fits, first position x=6 y=6 z=5.5 (module coords, lower corner of the envelope)
-    orientation 160 along Y (depth): fits, first position x=12 y=6 z=11.0 (module coords, lower corner of the envelope)
+    orientation 160 along Y (depth): no position
   PASS  PCB envelope 160x100x41.6 mm fits with 3 mm clearance
     160 along X: tallest component height over the whole board that fits = 39.8 mm
-    160 along Y: tallest component height over the whole board that fits = 39.8 mm
+    160 along Y: tallest component height over the whole board that fits = 36.2 mm
     160 along X: full-height envelope fits with at most 3.0 mm clearance
-    160 along Y: full-height envelope fits with at most 3.0 mm clearance
-    cavity air (inner box - walls - site bosses): 3888 cm3
-    minus fan + USB-C keep-out: 92.7 cm3 (face stacks, 7.1 mm deep, lie inside the 8 mm bosses already subtracted)
+    160 along Y: full-height envelope fits with at most 1.2 mm clearance
+    cavity air (inner box - walls - site bosses): 3771 cm3
+    minus fan + USB-C keep-out: 92.7 cm3 (face stacks, 22.1 mm deep, lie inside the 22.5 mm bosses already subtracted)
     minus PCB envelope 160x100x41.6: 666 cm3
-    free volume left: 3130 cm3 (80% of cavity air)
+    free volume left: 3013 cm3 (80% of cavity air)
 
 ALL CHECKS PASSED
 ```
 
-The PCB fit uses the whole 160 x 100 board as 41.6 mm tall (worst case) and treats the bosses (which contain the face stacks), the fan and the USB-C as obstacles.
+The PCB fit treats the whole 160 x 100 board as 41.6 mm tall (worst case); bosses (which contain the face stacks), fan and USB-C are obstacles.
+
+## Numbers asked for
+
+- **Plate thickness**: 25.0 mm (2 x (2.0 flange + 9.5 barrel) + 2.0 core).
+- **Pocket depth**: pocket floor 12.2 mm behind the wall (plate surface 12.0), pad surface 15.4 mm behind the wall, face PCB bottom 17.05 mm; boss 22.5 mm. The shell gap stays 1.0 mm.
+- **Force**: 1.96 N per pin at 2.1 mm (200 g, linear below, +-20 %), 12 pins per side: **23.5 N per side** (18.8 to 28.3 N), 47.1 N on the plate in total; the modules are pushed apart with 23.5 N per coupling, which the latch must hold. Signal pogo force is not included.
 
 ## Remaining problems
 
-1. **The 6 mm pogo does not fit a flat face.** Pad surface to pad surface is only 2.0 mm (1.0 gap + 2 x 0.5 recess) and the coupler PCB takes 1.6 of it. With the 0.15 mm left per side the pin protrudes 1.15 mm, which leaves 4.85 mm of pin body that has nowhere to go: a 1.6 mm PCB cannot hold it. Either the real pin has a plunger that sticks out about 1.5 mm (then it needs a printed frame about 5 mm thick, which has to sit in pockets 2 to 3 mm deep in each face, so the face PCB surface moves deeper than 0.5 mm), or the face recess grows to about 5.3 mm for SMD pins on the coupler PCB. The CAD models the pin as protrusion only (`check.py` prints a WARN for it), so the compression checks pass but say nothing about the body. Settle it with the BP38111 drawing.
-2. **Power through the face PCB**: 30 A through two 13 x 8 mm pads and the coupler PCB needs thick copper (the plate and the face PCB must be 2 oz or more, with several layers in parallel); not checked here.
-3. **The signal crossing on the coupler PCB** (see the rule above) must be in its design.
-4. The 8 mm boss behind each face takes space at the rear (y 144 to 196): modules with deep boards must keep their parts out of it. The PCB check only covers the 160 x 100 board.
-5. Still open from v0.1: the latch mechanism (cam latch pocket and M4 hole are placeholders, no mechanism is modelled), and the 100-cycle rating of the old XT60PW-M is gone with the connector, but the new contact pairs have no life figure yet.
+1. **The deep pockets.** 12 mm of plate in each module means a 66.6 x 70.6 x 22.5 mm boss and a pad plane 15.4 mm inside; modules lose that volume at four faces (the 160 x 100 board still fits, and so does a 160 along Y orientation only with 1.2 mm clearance, not 3). A shorter plate needs a staggered layout (A and B barrels side by side, overlapping in depth) instead of back to back: pitch 8 mm allows it, plate about 15 mm; not done because the mirrored layout would put A and B pins on the same positions.
+2. **Latch force**: 23.5 N separation per coupling (28 N worst) against a placeholder cam latch and M4 hole. The latch must be designed for this, plus the tower weight.
+3. **Current**: 30 A over 12 pins per pole is 2.5 A per pin (limit 30 A each), but the 2 mm core and the pad copper must carry 30 A; the core is a plain block here.
+4. Signal crossing on the core, and the signal pogo (placeholder, standoff geometry) are not defined.
+5. Contact life: BP38111 is rated 20 000 cycles; the face pads (hard gold) have no figure yet.
+6. The pin modeled is the BP38111 as drawn; the plunger R5 tip and the shoulder step are drawn as a plain cylinder.
+7. The latch mechanism is open (MODULE_INTERFACE.md section 7).
 
 ## What is placeholder
 
-- Front window, air slots, fan, USB-C, RP-SMA, RJ45 and IEC: positions and sizes are guesses (the IEC cut-out is generic).
-- Face PCB, pads, coupler PCB, frame: plain boxes. Pogo pins: cylinders from the plate to the pad (see problem 1).
-- Latch, no screws, nuts or cam hardware. No caps retention. No PCB mounting posts, no corner radii, no front panel parts.
+Front window, air slots, fan, USB-C, RP-SMA, RJ45 and IEC cut-outs (sizes and positions are guesses); latch (no screws, nuts or cam hardware); signal pogos; core as a plain block; no PCB mounting posts, no corner radii, no front-panel parts.

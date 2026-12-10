@@ -3,7 +3,11 @@
 Author: Stefan Jipa
 
 ## Goal
-A true **2D Semiconductor Curve Tracer** (`±24 V / ±600 mA` Drain/Collector sweep, programmable Gate/Base step generator) combined with **auto-pinout identification** and an **LCR/ESR bridge** (`100 Hz – 100 kHz`), built into the shared bench instrument enclosure family.
+A true **2D Semiconductor Curve Tracer** (`±24 V / ±600 mA` Drain/Collector sweep, programmable Gate/Base step generator) combined with **auto-pinout identification**, built into the shared bench instrument enclosure family.
+
+Decision (2026-12-10): the LCR/ESR bridge is removed from this module; the [lcr_meter](../lcr_meter/lcr_meter.md) module covers it. The component tester keeps the curve tracer and the auto-pinout identification.
+
+Removed 2026-12-10 (LCR bridge): requirement "LCR / ESR Auto-Balancing Bridge" (`100 Hz – 100 kHz`), the `STM32 DAC1` sine → `OPA4192` transimpedance stage in Architecture, the `lcr_bridge` schematic sheet, the LCR verification test, the LCR row of the Overkill table, and the BOM row `HoAR0805-10KR-0.1%-TCR5` (`C2912582`, 4 pcs, `$0.71` each). `OPA4192` (also used for the gate/base step), `TMUX1208`, `G6K-2F-Y`, `ADS1256` and the `STM32G431` stay: the curve tracer uses them. The landed-cost tables below are not a simple sum (batch, shipping, customs, VAT) and were **not recomputed**: the LCSC BOM drops by `$2.84` per board and one extended part type.
 
 ## Requirements
 - **True 2D Curve Tracer (`2026-11-19`):**
@@ -11,7 +15,6 @@ A true **2D Semiconductor Curve Tracer** (`±24 V / ±600 mA` Drain/Collector sw
   - **Base / Gate step generator:** programmable `0` to `±15 V` voltage steps (for MOSFET/JFET/IGBT $V_{GS(th)}$ & $g_{fs}$) or `1 µA – 20 mA` current steps (for NPN/PNP $h_{FE}$ & $V_{CE(sat)}$)
   - **Zener / Breakdown & Diode mode:** sweeps up to `±24 V` with programmable current limit to plot knee voltage and dynamic impedance
 - **Arbitrary 3-pin Auto-Identification:** `2× ADG1414` (`9.5 Ω` octal SPST switches) + `G6K-2F-Y` relays route any combination of DUT pins `(1, 2, 3)` to Collector/Drain, Base/Gate, or Emitter/Source — insert a BJT/MOSFET/JFET/IGBT/SCR/Diode in any orientation
-- **LCR / ESR Auto-Balancing Bridge:** `STM32G431` DAC + `OPA4192` sinusoidal excitation (`100 Hz / 1 kHz / 10 kHz / 100 kHz`) into a transimpedance I-V stage (`0.1% TCR5` reference resistors) with simultaneous dual `12-bit` ADC quadrature sampling for $R, L, C, \text{ESR}, D, Q$
 - **Frame-powered (`+48 V` SELV + `+5 V_SB` via `DIN 41612 F` backplane, `2026-11-28`, see `../FRAME.md`):** draws up to **`30 W`** from `+48 V` through **`2× Mean Well MDS15C-24`** (`15 W` each, isolated `48 V → 24 V` medical PCB modules stacked as `±24 V`) so DUT test terminals remain fully floating. No `230 V` parts inside the module.
 - **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
   - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (green accent ring/strip), bottom row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 F` rear connector (`Harting 09061486901`); optional 1-slot standalone sleeve with external `48 V` brick
@@ -27,29 +30,28 @@ DIN 41612 F Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
   └──► 2× Mean Well MDS15C-24 (48 V → ±24 V, 30 W isolated) ─► FLOATING ±24 V ─► LM1875T & TPS54331 (5V→3.3V)
 
 DAC80502 ChA ─► OPA454 ─► LM1875T (±24 V Sweep) ─► Shunt Bank (1Ω/100Ω/10kΩ) ─┐
-DAC80502 ChB ─► OPA4192 (Gate V / Base I Step) ────────────────────────────────┼─► 2x ADG1414 + G6K ─► DUT (1,2,3)
-STM32 DAC1 (100Hz–100kHz Sine) ─► OPA4192 LCR Bridge (TIA) ─────────────────────┘
+DAC80502 ChB ─► OPA4192 (Gate V / Base I Step) ────────────────────────────────┴─► 2x ADG1414 + G6K ─► DUT (1,2,3)
                                          │
-                        ADS1256 (24-bit DC) & STM32 Dual ADC (LCR I/Q)
+                        ADS1256 (24-bit DC) & STM32 Dual ADC
                                          │
                                   STM32G431CBT6 ─┬─ I2C ─► M24C64 (Cal EEPROM)
-                                                 ├─ 2x15 ─► ST7796S 3.5" + 2x EC11 + 6 keys
+                                                 ├─ 2x15 ─► ST7796S 3.5" + 2x EC11 + 5 keys
                                                  └─ ISO7741 + B0505S ─► CH343P ─► USB-C
 ```
 
 - **Why `LM1875T` (`±24 V` power op-amp) driven by `OPA454` + `DAC80502`:** `LM1875T` (`$0.71`, `43k` stock, `TO-220-5`) operates up to `±30 V` (`60 V` total) and sources/sinks `> 1 A` effortlessly, while wrapping it inside `OPA454`'s outer precision loop eliminates `LM1875` DC offset (`< 50 µV`).
-- **Why `2× ADG1414` (`±15 V` switch) + `G6K-2F-Y` relays:** note `ADG1414` is rated to `±16.5 V` (`36 V` span), so `ADG1414` handles Base/Gate routing (`±15 V`), shunt range selection (`TMUX1208` on low-side sense), and LCR bridge switching, while **`G6K-2F-Y`** mechanical relays route the high-voltage/high-current `±24 V / 600 mA` Collector/Drain sweep! (Respecting `ADG1414`'s `±15 V` rail ceiling avoids silicon latch-up!)
+- **Why `2× ADG1414` (`±15 V` switch) + `G6K-2F-Y` relays:** note `ADG1414` is rated to `±16.5 V` (`36 V` span), so `ADG1414` handles Base/Gate routing (`±15 V`), and shunt range selection (`TMUX1208` on low-side sense), while **`G6K-2F-Y`** mechanical relays route the high-voltage/high-current `±24 V / 600 mA` Collector/Drain sweep! (Respecting `ADG1414`'s `±15 V` rail ceiling avoids silicon latch-up!)
 - **Why `2× Mean Well MDS15C-24` (`30 W` isolated `48 V → ±24 V`, `../FRAME.md`):** keeps symmetric floating `±24 V` rails (`+24 V` and `-24 V` tied at floating `0 V` star ground) with medical-grade isolation and local LC filtering so switching ripple does not contaminate `10 µA` curve-tracer measurements.
 
 ## Enclosure & Mechanical
 - **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the bottom row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 F`, bottom-to-top airflow).
-- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT top-left, `2× EC11` encoders (green accent rings) + `6` keys (`CURVE`, `LCR`, `AUTO ID`, `STEP`, `HOLD`, `RUN`), bottom-row `3-pin` ZIF test socket, SMD tweezer pads, and `3× 4 mm` banana sockets (`T1`, `T2`, `T3`).
+- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT top-left, `2× EC11` encoders (green accent rings) + `6` keys (`CURVE`, `AUTO ID`, `STEP`, `HOLD`, `RUN`), bottom-row `3-pin` ZIF test socket, SMD tweezer pads, and `3× 4 mm` banana sockets (`T1`, `T2`, `T3`).
 
 ## Components (BOM v1)
 
 JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
-### Sweep, LCR Bridge & Switch Matrix
+### Sweep & Switch Matrix
 | What | Part | LCSC | Package | Stock | Price | Qty | Type |
 |---|---|---|---|---|---|---|---|
 | octal SPST switch | **ADG1414BCPZ-REEL7** | C206656 | LFCSP-24 (4×4) | 290 | $13.43 | 2 | extended |
@@ -58,10 +60,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 | 16-bit dual DAC | **DAC80502DRXR** | C1880990 | WSON-10 | 958 | $8.20 | 1 | extended |
 | 100 V driver amp | **OPA454AIDDAR** | C50636 | SOIC-8-EP | 251 | $8.11 | 1 | extended |
 | ±24 V power buffer | **LM1875T** | C383068 | TO-220B-5 | 43744 | $0.71 | 1 | extended |
-| quad LCR/step op-amp | **OPA4192IDR** | C2057908 | SOIC-14 | 1179 | $2.97 | 1 | extended |
+| quad step op-amp | **OPA4192IDR** | C2057908 | SOIC-14 | 1179 | $2.97 | 1 | extended |
 | 24-bit ADC | **ADS1256IDBR** | C28186 | SSOP-28 | 5206 | $5.71 | 1 | extended |
 | 2.5 V ref | **REF5025AIDR** | C11341 | SOIC-8 | 22708 | $0.91 | 1 | extended |
-| 0.1% TCR5 LCR refs | **HoAR0805-10KR-0.1%-TCR5** | C2912582 | 0805 | 17641 | $0.71 | 4 | extended |
 
 ### Power, Control, Isolation & UI
 | What | Part | LCSC | Package | Stock | Price | Qty | Type |
@@ -90,8 +91,8 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 
 ## Who solders what
 
-### JLC (assembly) — ~7 extended types (~$21 fees)
-`ADG1414BCPZ` (×2), `DAC80502DRXR`, `OPA454AIDDAR`, `HoAR0805-10KR-0.1%-TCR5` (×4), `XXCEELNANF-25MHZ`, `CH343P`, `NCP18XH103F03RB`, plus `basic` (`AMS1117-3.3`, `74HC595D`, `SS14`, `B5819W`, `BAV99`, passives).
+### JLC (assembly) — ~6 extended types (~$18 fees)
+`ADG1414BCPZ` (×2), `DAC80502DRXR`, `OPA454AIDDAR`, `XXCEELNANF-25MHZ`, `CH343P`, `NCP18XH103F03RB`, plus `basic` (`AMS1117-3.3`, `74HC595D`, `SS14`, `B5819W`, `BAV99`, passives).
 
 ### Me (iron + flux)
 `STM32G431CBT6`, `ADS1256IDBR`, `TMUX1208PWR`, `OPA4192IDR`, `REF5025`, `M24C64`, `TPS54331`, `ISO7741DWR`, `G6K-2F-Y`, `FH12-40S`, `LM1875T` (TO-220-5), `B0505S`, `B1212S`, `EC11` (×2), `2×15` header.
@@ -137,9 +138,9 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 *Notes:* Section 1 is still priced at the old `168×125 mm` board (`100×160 mm` Eurocard is smaller, re-quote TBD). Includes `±15 V` linear regulator passives noted in Design notes. JLC+LCSC batch exceeds €150 IOSS threshold → formal customs clearance + courier brokerage included. Shared frame infrastructure is priced separately in `../FRAME.md`. Batching shared parts across the kit cuts total landed cost by **~12–18%**.
 
 ## Wireless, Lab Hub & AI Integration (`2026-11-26`)
-- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** (`LCSC: TBD`, rough estimate `+$3–$5` BOM, not price-checked) on the **MCU side**, powered from the instrument's internal `3.3 V` digital rail (with RF keep-out) and linked to `STM32G431` via UART — Wi-Fi is inherently galvanically isolated over the air and **works with no USB cable connected**. Exposes **mDNS (`component-tester.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `I-V` curve / LCR sweep streaming, and **`HTTP REST`**. Lets you pull full family-of-curves datasets and Bode/impedance plots directly onto a laptop wirelessly. Radio auto-mutes during sub-microamp leakage and `100 kHz` LCR bridge measurements.
-- **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN, feeding measured part parameters (actual `ESR`, `V_th`, `h_FE`, `R_DS(on)`, `C_iss`) straight into your lab inventory, BOM verification scripts, or SPICE model generator.
-- **AI integration (`MCP` / part characterization):** exposes typed **MCP** tools (`comp_identify_part`, `comp_run_iv_curve`, `comp_measure_lcr`, `comp_sweep_impedance`, `comp_compare_golden`) via PC bridge or `lab_hub`. An AI assistant can classify unknown/unmarked parts, detect counterfeit MOSFETs/op-amps by comparing measured `I-V` and `C_iss` curves against datasheet curves, match transistor pairs, and auto-fit `.model` SPICE parameters.
+- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** (`LCSC: TBD`, rough estimate `+$3–$5` BOM, not price-checked) on the **MCU side**, powered from the instrument's internal `3.3 V` digital rail (with RF keep-out) and linked to `STM32G431` via UART — Wi-Fi is inherently galvanically isolated over the air and **works with no USB cable connected**. Exposes **mDNS (`component-tester.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `I-V` curve streaming, and **`HTTP REST`**. Lets you pull full family-of-curves datasets directly onto a laptop wirelessly. Radio auto-mutes during sub-microamp leakage measurements.
+- **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN, feeding measured part parameters (actual `V_th`, `h_FE`, `R_DS(on)`, `C_iss`) straight into your lab inventory, BOM verification scripts, or SPICE model generator.
+- **AI integration (`MCP` / part characterization):** exposes typed **MCP** tools (`comp_identify_part`, `comp_run_iv_curve`, `comp_compare_golden`) via PC bridge or `lab_hub`. An AI assistant can classify unknown/unmarked parts, detect counterfeit MOSFETs/op-amps by comparing measured `I-V` and `C_iss` curves against datasheet curves, match transistor pairs, and auto-fit `.model` SPICE parameters.
 
 ## Overkill Variant (Pro / High-Budget Spec)
 For analog IC designers, audio pair-matchers, or failure-analysis benches beyond the `~$497` v1 budget:
@@ -148,7 +149,6 @@ For analog IC designers, audio pair-matchers, or failure-analysis benches beyond
 |---|---|---|
 | **Curve Tracer Envelope** | `±24 V`, `±600 mA` pulsed (`100 mA` cont.) | **Dual-mode SMU Curve Tracer:** High-Voltage **`±250 V / 200 mA`** (for `SiC`/`GaN`/HV BJTs) + High-Current **`±30 V / 20 A` pulsed** (`300 µs` pulse) |
 | **Low-Current / Leakage Floor** | `~1 µA` base step, `ADS1256` readback | **Sub-picoamp (`100 fA`) triaxial guarded SMU** (`LMP7721` electrometer front-end + PTFE standoffs + guarded triaxial connectors) |
-| **LCR / Impedance Bridge** | `100 Hz – 100 kHz` (`STM32G431` DAC/ADC) | **`20 Hz – 10 MHz` Vector Impedance Analyzer** (`0.05%` basic accuracy, DC bias up to `±40 V` for MLCC C-V derating curves, 4-terminal pair BNC) |
 | **Auto-Calibration & Reference** | `M24C64` + `REF5025` | **`ADR1399`** ref + Vishay `0.01%` foil reference resistors + `C0G` open/short/load auto-cal relays |
 | **Connectivity & UI** | `3.5"` non-touch TFT + isolated USB-C + Wi-Fi | `5"` IPS + hardware `SPICE` model export + LXI Ethernet + Wi-Fi 6 |
 | **Est. Landed Prototype Cost** | `~$497` | **`~$1,800–$2,600`** *(rough estimate, not price-checked; parts/LCSC TBD)* |
@@ -156,12 +156,12 @@ For analog IC designers, audio pair-matchers, or failure-analysis benches beyond
 ## Design notes
 - **`ADG1414` voltage ceiling:** power `ADG1414` strictly from `±15 V` (`LM317`/`LM337` or regulated `±15 V` from `±24 V`) and keep `±24 V` Collector/Drain sweep routed ONLY through `G6K-2F-Y` relays and `OPA454`/`LM1875` — never connect `±24 V` directly to `ADG1414` or `TMUX1208`!
 - **Pulsed high-current sweeps (`> 100 mA`):** limit `100–600 mA` sweep steps to `<= 2 ms` pulse width (`<= 5%` duty cycle) and acquire with `STM32G431` fast ADC so a `TO-92` transistor doesn't self-heat and skew curves.
-- **Test pads:** `+24V`, `-24V`, `+15V`, `-15V`, `SWEEP_OUT`, `STEP_OUT`, `LCR_TIA`, `V_REF_2V5`, `SWD`.
+- **Test pads:** `+24V`, `-24V`, `+15V`, `-15V`, `SWEEP_OUT`, `STEP_OUT`, `V_REF_2V5`, `SWD`.
 
 ## Status (`2026-11-19`)
 
 Done:
-- [x] Requirements & architecture defined (`±24 V` 2D Curve Tracer + `100 Hz–100 kHz` LCR/ESR + auto-pinout)
+- [x] Requirements & architecture defined (`±24 V` 2D Curve Tracer + auto-pinout; LCR/ESR bridge removed `2026-12-10`)
 - [x] BOM v1 verified live on JLCPCB/LCSC (`2026-11-19`)
 - [x] `32/32` datasheets saved in `datasheets/`
 - [x] KiCad library generated in `lib/` via `easyeda2kicad`
@@ -169,7 +169,7 @@ Done:
 Next:
 - [ ] Verify `±15 V` vs `±24 V` protection clamps on `ADG1414` and `TMUX1208` sense nodes
 - [ ] Safety Wave 0 isolation & hot-plug check (`2× MDS15C-24` + DIN-F PE)
-- [ ] Hierarchical schematic sheets (`mains_rails`, `sweep_driver`, `switch_matrix`, `lcr_bridge`, `mcu_iso`, `front_panel`)
+- [ ] Hierarchical schematic sheets (`mains_rails`, `sweep_driver`, `switch_matrix`, `mcu_iso`, `front_panel`)
 
 ## Schematic
 `component_tester.kicad_sch`
@@ -180,7 +180,7 @@ Next:
 ## Tests
 1. **Safety Wave 0 & hot-plug:** verify PE continuity from front panel to `DIN 41612 F` PE pin (`< 0.1 Ω`), verify isolation between floating DUT terminals and backplane GND/PE, and confirm hot-plug inrush stays below the slot eFuse limit.
 2. **2D Curve Tracer verification:** trace `2N2222A` (NPN), `2N2907A` (PNP), `2N7000` (NMOS), and `5.1 V` Zener; verify pinout auto-detection across all `6` terminal permutations and compare $h_{FE}$ / $V_{GS(th)}$ against datasheet curves.
-3. **LCR verification:** calibrate open/short/load (`100 Ω` `0.1%`, `10 nF` C0G, `100 µH`) and verify `< 0.5%` accuracy from `100 Hz` to `100 kHz`.
+3. *(LCR verification removed `2026-12-10`: see lcr_meter.)*
 
 ## Resources
 - Datasheets: `datasheets/` (all 32 LCSC parts)
