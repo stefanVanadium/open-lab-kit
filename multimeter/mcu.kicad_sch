@@ -1,0 +1,20 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "fb5f6ecf-bdad-4e29-b5e4-2a38b774c234")
+	(paper "A3")
+	(title_block
+		(title "Multimeter - mcu")
+		(date "2026-12-10")
+		(rev "v1 draft")
+		(company "Open Lab Kit")
+	)
+	(lib_symbols)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

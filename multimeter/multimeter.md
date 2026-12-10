@@ -179,18 +179,31 @@ For precision metrology hobbyists, voltage-reference builders, or calibration be
 - **Thermocouple / Seebeck minimization:** route Kelvin current-shunt traces symmetrically and keep `AD7175-2` + `ADR4525B` away from the `10 A` shunt and `B1212S` heat sources.
 - **Test pads:** `+5V_FLT`, `-5V_FLT`, `V_REF_2V5`, `ADC_AIN0`, `RMS_OUT`, `12V_EARTH`, `5V_EARTH`, `3V3_D`, `SWD`.
 
-## Status (`2026-11-19`)
+## Status (`2026-12-10`)
+
+Interface: the module targets **[MODULE_INTERFACE.md](../MODULE_INTERFACE.md) v0.2** (modules couple directly, `CAN-FD`, no `DIN 41612` connector, no frame). Every `FRAME.md` reference below is kept as history and is superseded.
+
+Done:
+- [x] Hierarchy created: `interface`, `power`, `protection`, `measure`, `mcu` (5 sheets under `multimeter.kicad_sch`).
+- [x] `power` sheet drawn: `+12 V` in, `TPS54331` buck to `+5 V`, `AMS1117-3.3` to `+3V3`, `LP5907` to `+3V3_A`, `B1212S-2WR2` floating `±12 V`, `B0505S-1WR3` isolated `+5V_ISO`. 29 parts with LCSC codes.
+- [x] ERC on the hierarchy: **0 errors, 23 warnings** (all `pin_to_pin` on pins typed `Unspecified` in the generated library — see next).
+- [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).
+- [x] Render of the power sheet: `media/schematic_power.png`.
+
+Next:
+- [ ] Set electrical pin types in `lib/multimeter.kicad_sym` (power_in for supplies, input/output for SPI/GPIO) so ERC can catch real conflicts. This is the cause of the 23 warnings.
+- [ ] Module width: **2 units (220 × 90 mm) proposed, TBD** — the `3.5"` TFT + 2 encoders + 8 keys + 4 jacks do not fit one 110 × 90 unit. Blocks the front panel and the enclosure.
+- [ ] `protection` sheet (CAT II front end) and `measure` sheet (`AD7175-2`, `ADR4525B`, `AD8436`).
+- [ ] `interface` sheet: 4 face sites, face switches, `CAN-FD`, hot-swap — waits for the CAN message set and the power-class protocol.
+- [ ] Divider and shunt ratio calculations for `200 mV / 2 V / 20 V / 300 V`.
+
+## Status history (`2026-11-19`)
 
 Done:
 - [x] Requirements & architecture defined (`5.5-digit`, `AD7175-2 + ADR4525B + AD8436`, CAT II `300 V`, isolated core)
 - [x] BOM v1 verified live on JLCPCB/LCSC (`2026-11-19`)
 - [x] `37/37` datasheets saved in `datasheets/`
 - [x] KiCad library generated in `lib/` via `easyeda2kicad`
-
-Next:
-- [ ] Safety Wave 0 checklist for CAT II `300 V` clearance, HRC fuse ratings, and `5 mm` isolation slots
-- [ ] Precision resistor divider ratio calculations (`10 MΩ` + `HoAR` network) for `200 mV / 2 V / 20 V / 300 V`
-- [ ] Hierarchical schematic sheets (`mains_aux`, `isolation_barrier`, `dmm_protection_div`, `dmm_trms_4w`, `adc_ref_7175`, `mcu_usb_iso`, `front_panel`)
 
 ## Schematic
 `multimeter.kicad_sch`

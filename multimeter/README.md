@@ -2,10 +2,18 @@
 
 ![KiCad](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)
 ![DMM](https://img.shields.io/badge/DMM-5.5%20Digits%20True--RMS-informational)
-![Status](https://img.shields.io/badge/status-pre--schematic-orange)
+![Status](https://img.shields.io/badge/status-schematic%20power%20sheet-yellowgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A **5.5-digit (`200,000` counts) True-RMS benchtop multimeter** built around `AD7175-2`, `ADR4525B`, and `AD8436`, featuring `4-wire` Kelvin resistance, `CAT II 300 V` input protection, and full galvanic isolation — a `3U × 21 HP` plug-in module of the [Open Lab Frame](../FRAME.md) (`+48 V` SELV backplane, no mains parts in the module).
+A **5.5-digit (`200,000` counts) True-RMS benchtop multimeter** built around `AD7175-2`, `ADR4525B`, and `AD8436`, featuring `4-wire` Kelvin resistance, `CAT II 300 V` input protection, and full galvanic isolation — a module of the [Open Lab Kit](../MODULE_INTERFACE.md) (v0.2 coupling: no frame, `CAN-FD`, `+48 V` SELV bus).
+
+> **Interface note (`2026-12-10`):** the module targets `MODULE_INTERFACE.md` v0.2. The `3U × 21 HP` / `DIN 41612` wording in the rest of this README and in `multimeter.md` is superseded; the module width is TBD (2 units, 220 × 90 mm, proposed).
+
+Current schematic (power sheet, first drawn):
+
+<p align="center">
+  <img src="media/schematic_power.png" alt="Multimeter power sheet: buck, LDOs, floating ±12 V, isolated 5 V" width="900">
+</p>
 
 <p align="center">
   <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
