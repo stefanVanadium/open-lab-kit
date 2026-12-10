@@ -200,6 +200,27 @@ Open on this stage:
 - **Compensation `R4 = 10 k`, `C17 = 10 nF`** is a starting point, not a verified design: it has to be checked with the datasheet procedure (`g_m = 92 µA/V`, `L = 22 µH`, `C_OUT = 44 µF`) before the board is ordered.
 - **Input source:** the `12 V` comes from the isolated `THM 20-4812WI` (`20 W`). At `5 V / 3 A` (`15 W`) that brick is at its limit, so the `5 V` rail is effectively limited to `~2 A` continuous.
 
+### Input front end (protection) design numbers (`2026-12-10`)
+
+The `AD7175-2` has no PGA: its differential input range is `±VREF` (datasheet), so the `200 mV` range needs external gain. Chosen topology: **10 MΩ string + switched bottom leg + gain stage** (option B).
+
+| Range | Divider | Ratio | Full scale at `VREF = 2.5 V` |
+|---|---|---|---|
+| `300 V` | `10 MΩ / 84.5 kΩ` | `119.34` | `298.4 V` (`0.55 %` low, calibrated out) |
+| `20 V` | `10 MΩ / 1.43 MΩ` | `7.993` | `19.98 V` |
+| `2 V` | `20 V` tap (`0.25 V`) × `10` | — | `2.5 V` at the ADC |
+| `200 mV` | `20 V` tap (`25 mV`) × `100` | — | `2.5 V` at the ADC |
+
+Input impedance: `10.08 MΩ` on `300 V`, `11.43 MΩ` on the other ranges (the `1.43 MΩ` bottom leg is in circuit), not exactly `10 MΩ`.
+
+Shunts: `10 mΩ` (`100 mV` at `10 A`), `100 mΩ` (`40 mV` at `400 mA`), `10 Ω` (`40 mV` at `4 mA`) — the gain stage needs `25×`, `62.5×`, `62.5×`.
+
+Not drawn yet, in this order:
+
+- the `TQ2-5V` range relays: the pin arrangement is a figure in `datasheets/TQ2-5V.pdf`, not extractable as text, so the contacts are not wired;
+- the gain stage (`OPA2188` + `ADG1408`) with `1× / 10× / 100×`;
+- the `MOV-14D471K` footprint (KiCad ships 12 mm discs only; needs a 14 mm, 7.5 mm pitch land pattern from the datasheet).
+
 ## Status (`2026-12-10`)
 
 Interface: the module targets **[MODULE_INTERFACE.md](../MODULE_INTERFACE.md) v0.2** (modules couple directly, `CAN-FD`, no `DIN 41612` connector, no frame). Every `FRAME.md` reference below is kept as history and is superseded.
@@ -209,6 +230,8 @@ Done:
 - [x] `power` sheet drawn: `+12 V` in, `TPS54331` buck to `+5 V`, `AMS1117-3.3` to `+3V3`, `LP5907` to `+3V3_A`, `B1212S-2WR2` floating `±12 V`, `B0505S-1WR3` isolated `+5V_ISO`. 29 parts with LCSC codes.
 - [x] Electrical pin types set in `lib/multimeter.kicad_sym` and in the schematic caches (340 pins: `power_in`/`power_out`, `input`/`output`, `passive`, `no_connect`). ERC on the hierarchy: **0 errors, 0 warnings**.
 - [x] Buck block wired (`2026-12-10`): `PH` = `U1.8`-`C1.2`-`L1.1`-`D1.1`, `BOOT` = `U1.1`-`C1.1`, `VSENSE` = `U1.5`-`R1.2`-`R2.1`, `COMP` = `U1.6`-`R4.1`, `SS` = `U1.4`-`C2.1`, `EN` = `U1.3`-`R3.2`. Net membership checked in the exported netlist (18 nets; `GND` 21 pins, `+5V` 11, `+12V` 5).
+- [x] `measure` sheet drawn (`2026-12-10`): `AD7175-2` + `ADR4525B` on the floating side, floating `12 V → 5 V` buck, one `ISO7741` (3 forward + 1 reverse), internal `16 MHz` clock. `+5V_F` 15 pins, `GND_F` 27 (joins the power sheet), `+2V5_REF` 5.
+- [x] `protection` sheet, first block (`2026-12-10`): 4 jacks, HRC fuses, `MOV`/`GDT`/`PTC`, the `10 × 1 MΩ` string and the two bottom legs, `10 mΩ` / `100 mΩ` shunts. Relay switching and the gain stage are the next block.
 - [x] `PWR_FLAG` on `+12V`, `+5V`, `GND` only; values hidden so the rail labels stay readable. `EN` is a wire as well (`C2` moved horizontal to clear the `EN` channel).
 - [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).
 - [x] Render of the power sheet: `media/schematic_power.png`.
