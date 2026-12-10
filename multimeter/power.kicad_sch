@@ -4478,95 +4478,7 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "Device:C")
-		(at 101.6 96.52 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "58002da8-edaf-4ac1-8513-6fa9688f140e")
-		(property "Reference" "C2"
-			(at 101.6 92.71 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10n"
-			(at 101.6 100.33 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
-			(at 101.6 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 101.6 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 101.6 96.52 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC Part" "C57112"
-			(at 101.6 96.52 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9f2b1d4a-7569-441f-9a66-5b98f2a02ebf")
-		)
-		(pin "2"
-			(uuid "6df90348-d4a3-49c5-a21a-e014a629c8c9")
-		)
-		(instances
-			(project "multimeter"
-				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
-					(reference "C2")
-					(unit 1)
-				)
-			)
-		)
-	)
+	
 	(symbol
 		(lib_id "power:GND")
 		(at 353.06 92.71 0)
@@ -5049,82 +4961,7 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 101.6 105.41 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "773d2644-277a-434a-86b9-11e9d6388a06")
-		(property "Reference" "#PWR008"
-			(at 101.6 111.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 101.6 110.49 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 101.6 105.41 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 101.6 105.41 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 101.6 105.41 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "5e168c2e-2d34-49b8-bfce-fabdd63137b4")
-		)
-		(instances
-			(project "multimeter"
-				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
-					(reference "#PWR008")
-					(unit 1)
-				)
-			)
-		)
-	)
+	
 	(symbol
 		(lib_id "power:+5V")
 		(at 353.06 97.79 0)
@@ -10047,15 +9884,6 @@
 	
 	
 	
-	(junction (at 101.6 100.33)
-		(diameter 0)
-		(uuid "fd681637-7288-4e7b-805e-063f66898bdf")
-	)
-	(label "EN_BUCK"
-		(at 111.76 99.06 180)
-		(effects (font (size 1.524 1.524)))
-		(uuid "cd91d455-9415-40d2-9540-c757f2d57b20")
-	)
 	
 	
 	
@@ -10126,11 +9954,9 @@
 	
 	
 	
-	(label "EN_BUCK"
-		(at 93.98 99.06 0)
-		(effects (font (size 1.524 1.524)))
-		(uuid "0d4f9177-0b03-4339-8fde-2f5ffe5d5f49")
-	)
+	
+	
+	
 	
 	
 	
@@ -11692,6 +11518,1207 @@
 		(diameter 0)
 		(uuid "e9a5ff47-9b49-4c39-92bb-93f94642f48e")
 	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(symbol
+		(lib_id "Device:C")
+		(at 105.41 104.14 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7c02f57f-760a-4d9d-9888-ead68b3eb7b2")
+		(property "Reference" "C2"
+			(at 105.41 100.33 90)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "10n"
+			(at 105.41 107.95 90)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 105.41 104.14 90)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 105.41 104.14 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC Part" "C57112"
+			(at 105.41 104.14 90)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
+					(reference "C2") (unit 1)
+				)
+			)
+		)
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(symbol
+		(lib_id "power:GND")
+		(at 101.6 104.14 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "1792c6bd-fde0-4136-af17-74b09e6ed3fe")
+		(property "Reference" "#PWR0208"
+			(at 101.6 110.49 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Value" "GND"
+			(at 101.6 109.22 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 101.6 104.14 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 101.6 104.14 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
+					(reference "#PWR0208") (unit 1)
+				)
+			)
+		)
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(junction (at 109.22 104.14)
+		(diameter 0)
+		(uuid "f38b2ed5-7e9d-4f48-958c-7105d2d359f3")
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	(wire
 		(pts (xy 106.68 93.98) (xy 111.76 93.98))
 		(stroke (width 0) (type solid))
@@ -11806,11 +12833,6 @@
 		(pts (xy 430.53 86.36) (xy 430.53 91.44))
 		(stroke (width 0) (type solid))
 		(uuid "59d9a5fd-d873-42a6-9667-518f376ce29c")
-	)
-	(wire
-		(pts (xy 449.58 83.82) (xy 449.58 88.9))
-		(stroke (width 0) (type solid))
-		(uuid "5d0178e7-6f5b-4990-a76d-650484ccb665")
 	)
 	(wire
 		(pts (xy 415.29 138.43) (xy 415.29 143.51))
@@ -11953,11 +12975,6 @@
 		(uuid "e8da2848-8767-45be-8af6-e0c28033e259")
 	)
 	(wire
-		(pts (xy 101.6 100.33) (xy 101.6 105.41))
-		(stroke (width 0) (type solid))
-		(uuid "f364d070-689d-4cc7-a9e4-6ba4478fd2d0")
-	)
-	(wire
 		(pts (xy 97.79 276.86) (xy 102.87 276.86))
 		(stroke (width 0) (type solid))
 		(uuid "f5121cdc-e84a-4492-9452-d25b18979a97")
@@ -12030,27 +13047,22 @@
 	(wire
 		(pts (xy 109.22 104.14) (xy 111.76 104.14))
 		(stroke (width 0) (type solid))
-		(uuid "92f783f7-0c33-4938-bc54-6d400f950ada")
-	)
-	(wire
-		(pts (xy 109.22 88.9) (xy 109.22 104.14))
-		(stroke (width 0) (type solid))
-		(uuid "7bd97c46-0817-4f51-a678-bff1234e0e1f")
-	)
-	(wire
-		(pts (xy 101.6 88.9) (xy 109.22 88.9))
-		(stroke (width 0) (type solid))
-		(uuid "f0a0ad33-fe77-4e2f-9685-48c426ed6f09")
-	)
-	(wire
-		(pts (xy 101.6 88.9) (xy 101.6 92.71))
-		(stroke (width 0) (type solid))
-		(uuid "85767bc0-8dfc-46d1-a46f-9da070817ca6")
+		(uuid "e293822f-0545-4027-81a1-f40725414654")
 	)
 	(wire
 		(pts (xy 180.34 107.95) (xy 180.34 114.3))
 		(stroke (width 0) (type solid))
 		(uuid "fbf2e0da-e381-4743-b97e-043668c99ebe")
+	)
+	(wire
+		(pts (xy 93.98 99.06) (xy 111.76 99.06))
+		(stroke (width 0) (type solid))
+		(uuid "50180139-3c34-4907-9f1a-d9639352f494")
+	)
+	(wire
+		(pts (xy 449.58 83.82) (xy 449.58 88.9))
+		(stroke (width 0) (type solid))
+		(uuid "7cdcd9ab-8818-4fa0-bdc4-a038337caf67")
 	)
 	(sheet_instances
 		(path "/"

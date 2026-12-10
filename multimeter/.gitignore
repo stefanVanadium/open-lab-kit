@@ -18,3 +18,4 @@ __pycache__/
 .kicad-mcp/
 *.bak
 .history/
+multimeter-erc.rpt
