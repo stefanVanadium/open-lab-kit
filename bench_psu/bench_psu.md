@@ -281,6 +281,7 @@ Done:
 - [x] ARCH-1 low-side linear stage with hardware tracking (`2026-12-10`)
 - [x] Mainboard schematic: 6 hierarchical sheets (`backplane`, `power_in`, `prereg`, `linear`, `measure`, `mcu`), ERC 0 errors, every part has a footprint and an LCSC code or an External source
 - [x] Netlist imported into `bench_psu.kicad_pcb` (footprints unplaced, `160 × 100 mm` outline), `connections.md` generated
+- [x] SPICE simulation SIM-1 / SIM-2 and by-the-book loop design of the linear stage ([sim/](sim/README.md)) (`2026-12-10`)
 
 Next:
 - [x] Layout pass (`2026-12-10`): functional groups with titles, no overlapping text, A3/A2 sheets; review fixes F1–F3, F5, loop compensation, brick footprints
