@@ -9,10 +9,10 @@ A **5.5-digit (`200,000` counts) True-RMS benchtop multimeter** built around `AD
 
 > **Interface note (`2026-12-10`):** the module targets `MODULE_INTERFACE.md` v0.2. The `3U × 21 HP` / `DIN 41612` wording in the rest of this README and in `multimeter.md` is superseded; the module width is TBD (2 units, 220 × 90 mm, proposed).
 
-Current schematic (power sheet, first drawn):
+Current schematic, buck section of the power sheet (`PH`, `BOOT`, `VSENSE`, `COMP` and `SS` are drawn as wires; ERC 0/0):
 
 <p align="center">
-  <img src="media/schematic_power.png" alt="Multimeter power sheet: buck, LDOs, floating ±12 V, isolated 5 V" width="900">
+  <img src="media/schematic_power_buck.png" alt="Multimeter power sheet, buck section: TPS54331 with boot capacitor, catch diode, inductor and feedback divider" width="900">
 </p>
 
 <p align="center">
