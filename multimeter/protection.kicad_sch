@@ -1509,10 +1509,10 @@
 	
 	(global_label "DIV"
 		(shape bidirectional)
-		(at 330.2 90.17 90)
+		(at 330.2 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -1534,7 +1534,7 @@
 		(at 15.24 39.37 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -1556,7 +1556,7 @@
 		(at 15.24 139.7 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -1575,10 +1575,10 @@
 	)
 	(global_label "COM"
 		(shape bidirectional)
-		(at 119.38 189.23 90)
+		(at 119.38 189.23 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -1597,10 +1597,10 @@
 	)
 	(global_label "N1"
 		(shape bidirectional)
-		(at 59.69 90.17 90)
+		(at 59.69 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -1619,12 +1619,12 @@
 	)
 	(global_label "N1"
 		(shape bidirectional)
-		(at 90.17 110.49 270)
+		(at 90.17 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "1b589a73-9b9e-475a-909e-3a08ca081e19")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1641,12 +1641,12 @@
 	)
 	(global_label "N3"
 		(shape bidirectional)
-		(at 149.86 110.49 270)
+		(at 149.86 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "28fc46d6-061e-45cf-9141-e2bae0aa89be")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1663,10 +1663,10 @@
 	)
 	(global_label "N7"
 		(shape bidirectional)
-		(at 240.03 90.17 90)
+		(at 240.03 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -1685,12 +1685,12 @@
 	)
 	(global_label "N6"
 		(shape bidirectional)
-		(at 240.03 110.49 270)
+		(at 240.03 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "38544025-bc29-4e77-b04d-9168ae87d83c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1710,7 +1710,7 @@
 		(at 137.16 29.21 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -1729,12 +1729,12 @@
 	)
 	(global_label "SHUNT_10A"
 		(shape bidirectional)
-		(at 54.61 250.19 270)
+		(at 54.61 250.19 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "42933399-23f7-46f2-b1a0-b09907eea462")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1751,10 +1751,10 @@
 	)
 	(global_label "DIV"
 		(shape bidirectional)
-		(at 410.21 91.44 90)
+		(at 410.21 91.44 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -1773,12 +1773,12 @@
 	)
 	(global_label "SHUNT_10A"
 		(shape bidirectional)
-		(at 160.02 210.82 270)
+		(at 160.02 210.82 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "4963801a-e1a5-4c37-84c8-331b6eb37f87")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1795,12 +1795,12 @@
 	)
 	(global_label "N8"
 		(shape bidirectional)
-		(at 299.72 110.49 270)
+		(at 299.72 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "4a407600-a900-438c-9dba-90f10a1200c9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1817,12 +1817,12 @@
 	)
 	(global_label "IN_HI"
 		(shape bidirectional)
-		(at 54.61 48.26 270)
+		(at 54.61 48.26 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "50ba0c8b-a58a-451a-aea3-f90a9b91088e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1839,12 +1839,12 @@
 	)
 	(global_label "N5"
 		(shape bidirectional)
-		(at 209.55 110.49 270)
+		(at 209.55 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "5205195c-fedc-4300-bcd1-a312d83aca37")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1861,12 +1861,12 @@
 	)
 	(global_label "N4"
 		(shape bidirectional)
-		(at 180.34 110.49 270)
+		(at 180.34 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "567cb32b-26a3-4804-935f-e68359854e08")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1883,12 +1883,12 @@
 	)
 	(global_label "RANGE_20"
 		(shape bidirectional)
-		(at 410.21 110.49 270)
+		(at 410.21 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "5bd0d01d-5072-4a47-badd-fa89ecdf604b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -1908,7 +1908,7 @@
 		(at 125.73 39.37 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -1927,10 +1927,10 @@
 	)
 	(global_label "N3"
 		(shape bidirectional)
-		(at 119.38 90.17 90)
+		(at 119.38 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -1949,10 +1949,10 @@
 	)
 	(global_label "N5"
 		(shape bidirectional)
-		(at 180.34 90.17 90)
+		(at 180.34 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -1971,10 +1971,10 @@
 	)
 	(global_label "N9"
 		(shape bidirectional)
-		(at 299.72 90.17 90)
+		(at 299.72 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -1993,10 +1993,10 @@
 	)
 	(global_label "N6"
 		(shape bidirectional)
-		(at 209.55 90.17 90)
+		(at 209.55 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2015,12 +2015,12 @@
 	)
 	(global_label "COM"
 		(shape bidirectional)
-		(at 379.73 109.22 270)
+		(at 379.73 109.22 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "81dc8bc4-1696-4652-9b98-31bf48310462")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -2037,12 +2037,12 @@
 	)
 	(global_label "N2"
 		(shape bidirectional)
-		(at 119.38 110.49 270)
+		(at 119.38 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "97f46c72-cd32-47de-b419-c0acb7335fe6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -2059,10 +2059,10 @@
 	)
 	(global_label "N8"
 		(shape bidirectional)
-		(at 270.51 90.17 90)
+		(at 270.51 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2084,7 +2084,7 @@
 		(at 96.52 39.37 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2106,7 +2106,7 @@
 		(at 15.24 240.03 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -2125,12 +2125,12 @@
 	)
 	(global_label "SHUNT_MA"
 		(shape bidirectional)
-		(at 119.38 210.82 270)
+		(at 119.38 210.82 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "a1dcddf5-33f7-4733-bc1e-d5a35437aba6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -2150,7 +2150,7 @@
 		(at 13.97 199.39 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -2169,10 +2169,10 @@
 	)
 	(global_label "J_10A"
 		(shape bidirectional)
-		(at 54.61 231.14 90)
+		(at 54.61 231.14 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2194,7 +2194,7 @@
 		(at 157.48 39.37 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2213,12 +2213,12 @@
 	)
 	(global_label "N9"
 		(shape bidirectional)
-		(at 330.2 110.49 270)
+		(at 330.2 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "ca13bb22-310c-4543-bd8c-782dd1c4723a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -2235,10 +2235,10 @@
 	)
 	(global_label "COM"
 		(shape bidirectional)
-		(at 160.02 189.23 90)
+		(at 160.02 189.23 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2257,12 +2257,12 @@
 	)
 	(global_label "DIV_TOP"
 		(shape bidirectional)
-		(at 59.69 111.76 270)
+		(at 59.69 111.76 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "d7f92e75-6f4a-4c2b-a6aa-a03bc5601846")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -2279,10 +2279,10 @@
 	)
 	(global_label "J_IN"
 		(shape bidirectional)
-		(at 54.61 30.48 90)
+		(at 54.61 30.48 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2301,10 +2301,10 @@
 	)
 	(global_label "N2"
 		(shape bidirectional)
-		(at 90.17 90.17 90)
+		(at 90.17 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2326,7 +2326,7 @@
 		(at 74.93 39.37 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -2345,10 +2345,10 @@
 	)
 	(global_label "DIV"
 		(shape bidirectional)
-		(at 379.73 91.44 90)
+		(at 379.73 91.44 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2367,12 +2367,12 @@
 	)
 	(global_label "N7"
 		(shape bidirectional)
-		(at 270.51 110.49 270)
+		(at 270.51 110.49 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "f5894b35-4451-4603-8f42-012f77f3be97")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -2392,7 +2392,7 @@
 		(at 105.41 39.37 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -2411,10 +2411,10 @@
 	)
 	(global_label "N4"
 		(shape bidirectional)
-		(at 149.86 90.17 90)
+		(at 149.86 90.17 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)

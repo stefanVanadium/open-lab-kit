@@ -177,7 +177,7 @@ For precision metrology hobbyists, voltage-reference builders, or calibration be
 - **Creepage & isolation barrier:** place a continuous `>= 5 mm` milled PCB slot (no copper on any layer!) under `ISO7741DWR` (×2) and `B1212S-2WR2` separating the floating CAT II `300 V` measurement zone from Earth/MCU/display/USB.
 - **Guard ring around `AD7175-2` & `OPA2188`:** clean all solder flux thoroughly around `10 GΩ` input nodes and `ADR4525B` (`ultrasonic / IPA bath`), and surround high-impedance traces with a driven guard ring to eliminate board surface leakage!
 - **Thermocouple / Seebeck minimization:** route Kelvin current-shunt traces symmetrically and keep `AD7175-2` + `ADR4525B` away from the `10 A` shunt and `B1212S` heat sources.
-- **Test pads:** `+5V_FLT`, `-5V_FLT`, `V_REF_2V5`, `ADC_AIN0`, `RMS_OUT`, `12V_EARTH`, `5V_EARTH`, `3V3_D`, `SWD`.
+- **Test pads:** `+5VALT`, `-5V_FLT`, `V_REF_2V5`, `ADC_AIN0`, `RMS_OUT`, `12V_EARTH`, `5V_EARTH`, `3V3_D`, `SWD`.
 
 ### Buck `12 V → 5 V` design numbers (`2026-12-10`, from `datasheets/TPS54331DR.pdf`)
 
@@ -230,7 +230,7 @@ Done:
 - [x] `power` sheet drawn: `+12 V` in, `TPS54331` buck to `+5 V`, `AMS1117-3.3` to `+3V3`, `LP5907` to `+3V3_A`, `B1212S-2WR2` floating `±12 V`, `B0505S-1WR3` isolated `+5V_ISO`. 29 parts with LCSC codes.
 - [x] Electrical pin types set in `lib/multimeter.kicad_sym` and in the schematic caches (340 pins: `power_in`/`power_out`, `input`/`output`, `passive`, `no_connect`). ERC on the hierarchy: **0 errors, 0 warnings**.
 - [x] Buck block wired (`2026-12-10`): `PH` = `U1.8`-`C1.2`-`L1.1`-`D1.1`, `BOOT` = `U1.1`-`C1.1`, `VSENSE` = `U1.5`-`R1.2`-`R2.1`, `COMP` = `U1.6`-`R4.1`, `SS` = `U1.4`-`C2.1`, `EN` = `U1.3`-`R3.2`. Net membership checked in the exported netlist (18 nets; `GND` 21 pins, `+5V` 11, `+12V` 5).
-- [x] `measure` sheet drawn (`2026-12-10`): `AD7175-2` + `ADR4525B` on the floating side, floating `12 V → 5 V` buck, one `ISO7741` (3 forward + 1 reverse), internal `16 MHz` clock. `+5V_F` 15 pins, `GND_F` 27 (joins the power sheet), `+2V5_REF` 5.
+- [x] `measure` sheet drawn (`2026-12-10`): `AD7175-2` + `ADR4525B` on the floating side, floating `12 V → 5 V` buck, one `ISO7741` (3 forward + 1 reverse), internal `16 MHz` clock. `+5VA` 15 pins, `GNDA` 27 (joins the power sheet), `+2V5` 5.
 - [x] `protection` sheet, first block (`2026-12-10`): 4 jacks, HRC fuses, `MOV`/`GDT`/`PTC`, the `10 × 1 MΩ` string and the two bottom legs, `10 mΩ` / `100 mΩ` shunts. Relay switching and the gain stage are the next block.
 - [x] `PWR_FLAG` on `+12V`, `+5V`, `GND` only; values hidden so the rail labels stay readable. `EN` is a wire as well (`C2` moved horizontal to clear the `EN` channel).
 - [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).

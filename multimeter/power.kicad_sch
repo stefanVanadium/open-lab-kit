@@ -2432,7 +2432,7 @@
 			)
 		)
 	)
-	(global_label "GND_F"
+	(global_label "GNDA"
 		(shape bidirectional)
 		(at 154.94 300.99 90)
 		(effects
@@ -2454,7 +2454,7 @@
 			)
 		)
 	)
-	(global_label "+12V_F"
+	(global_label "+12VA"
 		(shape bidirectional)
 		(at 97.79 292.1 180)
 		(effects
@@ -2521,7 +2521,7 @@
 		)
 	)
 	
-	(global_label "-12V_F"
+	(global_label "-12VA"
 		(shape bidirectional)
 		(at 154.94 318.77 270)
 		(effects
@@ -2587,7 +2587,7 @@
 			)
 		)
 	)
-	(global_label "GND_F"
+	(global_label "GNDA"
 		(shape bidirectional)
 		(at 154.94 269.24 270)
 		(effects
@@ -2654,7 +2654,7 @@
 			)
 		)
 	)
-	(global_label "+12V_F"
+	(global_label "+12VA"
 		(shape bidirectional)
 		(at 154.94 251.46 90)
 		(effects
@@ -2676,7 +2676,7 @@
 			)
 		)
 	)
-	(global_label "-12V_F"
+	(global_label "-12VA"
 		(shape bidirectional)
 		(at 97.79 287.02 180)
 		(effects
