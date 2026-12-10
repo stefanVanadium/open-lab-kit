@@ -2412,10 +2412,10 @@
 	
 	(global_label "+3V3_A"
 		(shape bidirectional)
-		(at 415.29 125.73 90)
+		(at 415.29 125.73 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2434,10 +2434,10 @@
 	)
 	(global_label "GNDA"
 		(shape bidirectional)
-		(at 154.94 300.99 90)
+		(at 154.94 300.99 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2459,7 +2459,7 @@
 		(at 97.79 292.1 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -2478,10 +2478,10 @@
 	)
 	(global_label "+5V_ISO"
 		(shape bidirectional)
-		(at 415.29 250.19 90)
+		(at 415.29 250.19 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2503,7 +2503,7 @@
 		(at 358.14 285.75 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -2523,12 +2523,12 @@
 	
 	(global_label "-12VA"
 		(shape bidirectional)
-		(at 154.94 318.77 270)
+		(at 154.94 318.77 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "5b5fed08-55e0-45ec-b203-f76148f56558")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -2545,12 +2545,12 @@
 	)
 	(global_label "GND_ISO"
 		(shape bidirectional)
-		(at 415.29 270.51 270)
+		(at 415.29 270.51 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "74748a22-8ed1-4485-b59e-0053f66f0114")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -2567,10 +2567,10 @@
 	)
 	(global_label "+3V3_A"
 		(shape bidirectional)
-		(at 430.53 151.13 90)
+		(at 430.53 151.13 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2589,12 +2589,12 @@
 	)
 	(global_label "GNDA"
 		(shape bidirectional)
-		(at 154.94 269.24 270)
+		(at 154.94 269.24 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
-			(justify right)
+			(justify left)
 		)
 		(uuid "7dc696fd-8c6d-4fe8-b5c5-ccc43e613f0e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
@@ -2615,7 +2615,7 @@
 		(at 384.81 152.4 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2637,7 +2637,7 @@
 		(at 358.14 288.29 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -2656,10 +2656,10 @@
 	)
 	(global_label "+12VA"
 		(shape bidirectional)
-		(at 154.94 251.46 90)
+		(at 154.94 251.46 0)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify left)
 		)
@@ -2681,7 +2681,7 @@
 		(at 97.79 287.02 180)
 		(effects
 			(font
-				(size 1.524 1.524)
+				(size 1.0 1.0)
 			)
 			(justify right)
 		)
@@ -13064,7 +13064,11 @@
 		(stroke (width 0) (type solid))
 		(uuid "7cdcd9ab-8818-4fa0-bdc4-a038337caf67")
 	)
-	(sheet_instances
+(text "12 V to 5 V buck (TPS54331)" (exclude_from_sim no) (at 88.0 56.0 0) (effects (font (size 2.54 2.54) (thickness 0.4) (bold yes)) (justify left top)) (uuid "c45d1a5c-1d4d-420f-9b55-62da45057848"))
+		(text "5 V to 3V3 and 3V3_A (LDOs)" (exclude_from_sim no) (at 322.0 56.0 0) (effects (font (size 2.54 2.54) (thickness 0.4) (bold yes)) (justify left top)) (uuid "bb91530d-ed39-46b7-bb10-8d99bd547748"))
+		(text "Floating +/-12 V, measurement core (B1212S)" (exclude_from_sim no) (at 62.0 238.0 0) (effects (font (size 2.54 2.54) (thickness 0.4) (bold yes)) (justify left top)) (uuid "25a01aaf-a81e-49a9-a4bb-e9f503c4ce7e"))
+		(text "Isolated 5 V for USB (B0505S)" (exclude_from_sim no) (at 322.0 238.0 0) (effects (font (size 2.54 2.54) (thickness 0.4) (bold yes)) (justify left top)) (uuid "f330c0f1-a364-4afb-8699-58732697482e"))
+		(sheet_instances
 		(path "/"
 			(page "1")
 		)
