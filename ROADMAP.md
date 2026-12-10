@@ -5,6 +5,7 @@ Updated `2026-12-10`. The kit is a set of standalone modules that couple to each
 ## Decisions that apply to every module
 
 - **Grid unit 110 × 90 × 230 mm (W × H × D)**, modules are 1, 2 or 3 units wide. The earlier docs size modules as 3U × 21/28 HP (128 mm tall); each module re-checks its front panel against the 90 mm height in step 1 of its plan. A 3.5" TFT (about 85 × 55 mm) fits a 1-unit front panel only with the controls beside or below it in a very tight layout, so instruments with a 3.5" TFT plus encoders are 2 units unless their step-1 panel sketch shows otherwise.
+- **Display (decision 2026-12-10):** modules 2 units wide or more use one **4.0" square 480 × 480 IPS** display; 1-unit modules with a display use **3.5" 480 × 320 IPS** (a 4" display does not fit a 1-unit panel with its controls, see `module_housing/render/screens/comparison.png`). Exact display part and interface: chosen in the first module that uses it.
 - **Bus:** 48 V, CAN-FD, `ESTOP#`, `TRIG` through the coupling faces. The old backplane USB, I²C slot EEPROM, `TRIG_A/B` and `REF10M` are gone. Modules that move a lot of data (oscilloscope, later logic analyzer and VNA) get their own Ethernet or USB-C.
 - **Isolation:** every instrument stays floating from the bus, as before (isolated DC-DC from 48 V, isolated USB where a module has USB).
 - **Safety Wave 0** (written and approved before any schematic) for: battery_tester (Li-ion, > 5 A), electronic_load (heat, > 5 A), multimeter (CAT II 300 V), and the rework station (230 V, heaters).

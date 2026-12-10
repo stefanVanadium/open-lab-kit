@@ -52,7 +52,7 @@ So a full kit at worst case does not fit one 1 kW power module, and it does not 
 
 - **Unit cell: W 110 × H 90 × D 230 mm** (*proposal, to be checked in CAD against the bench_psu board and heatsink*).
 - Every module has the same height (90 mm) and depth (230 mm). Width is 1, 2 or 3 units (110, 220, 330 mm, minus a 0.5 mm gap per side).
-- Horizontal: the front panel is W × H. A 3.5" landscape TFT plus two encoders needs 2 units; 1-unit modules are headless or use a smaller display.
+- Horizontal: the front panel is W × H. Displays (decision 2026-12-10): 2-unit and wider modules use a 4.0" square 480 × 480 IPS; 1-unit modules use a 3.5" 480 × 320 IPS with the controls beside it, or are headless (fit checked in module_housing/render/screens/).
 - Front: display, controls, jacks. Back: fan exhaust, USB-C, the power module's mains inlet. Sides, top and bottom: coupling faces only.
 
 ### 3.2 Coupling faces
