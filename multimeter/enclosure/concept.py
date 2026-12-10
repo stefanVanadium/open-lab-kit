@@ -1,155 +1,64 @@
-"""Estimated v0.1 3D concept model for multimeter (shared bench enclosure family).
+"""Multimeter module housing, v0.2 (2 units), from the shared module housing model.
 
-Run: python concept.py -> out/multimeter_v0.1.step
+Run: enclosure/.venv/bin/python concept.py
+Out: out/multimeter_v0.2.step
+
+The shell, the coupling sites, the rear fan/USB-C/RP-SMA and the air slots come from
+`module_housing/housing.py`; this file only adds the multimeter front panel:
+4.0" 480x480 display window, 2 x EC11, 8 keys, 4 x 4 mm jacks (lay-out from
+`module_housing/screens.py`, display choice B, 2 units).
 """
-import math
+from __future__ import annotations
+
+import sys
 from pathlib import Path
-from build123d import (
-    Align, Axis, BuildPart, BuildSketch, Circle, Compound, Cylinder, extrude,
-    Locations, Plane, Polygon, Rectangle, chamfer, export_step, fillet,
-)
 
-W, D, H = 185.0, 165.0, 88.0
-SLANT_DX = 18.0
-HAS_FAN = False
+from build123d import Box, Cylinder, Pos, Rot, Compound, export_step
 
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "module_housing"))
+import housing as h  # noqa: E402
 
-def _bezel_plane():
-    ang = math.degrees(math.atan2(SLANT_DX, H - 4.0))
-    return Plane(
-        origin=(0, SLANT_DX / 2, (H + 4.0) / 2),
-        x_dir=(1, 0, 0),
-        z_dir=(0, -math.cos(math.radians(ang)), math.sin(math.radians(ang))),
-    )
+OUT = HERE / "out"
+
+# Front-panel layout, mm from the left edge and from the floor (panel 219 x 89).
+DISPLAY = (4.0, 81.0, 4.5, 84.5)          # x0, x1, z0, z1 (77 x 80 window, 4.0" 480x480)
+KNOBS = ((94.0, 74.0), (116.0, 74.0))     # EC11 shaft centres, 14 mm hole
+KEYS_X0, KEY_W, KEY_H, KEY_Z = 87.0, 12.0, 8.0, 36.0
+KEYS_PITCH, KEYS = 15.0, 8
+JACKS_X0, JACK_PITCH, JACK_Z, JACK_D = 93.0, 19.05, 14.0, 12.0
 
 
-def _add_bnc(parts, fp, x, y, idx):
-    with BuildPart() as base_bp:
-        with BuildSketch(fp.offset(1.8)):
-            with Locations([(x, y)]):
-                Rectangle(14.5, 14.5)
-        Extr = extrude(amount=3.0)
-    with BuildPart() as cyl_bp:
-        with BuildSketch(fp.offset(4.8)):
-            with Locations([(x, y)]):
-                Circle(5.6)
-        extrude(amount=14.0)
-    with BuildPart() as pin_bp:
-        with BuildSketch(fp.offset(18.8)):
-            with Locations([(x, y)]):
-                Circle(2.2)
-        extrude(amount=1.2)
-    parts.append((base_bp.part, f"bnc_base_{idx}", (0.22, 0.24, 0.27)))
-    parts.append((cyl_bp.part, f"bnc_metal_{idx}", (0.78, 0.80, 0.84)))
-    parts.append((pin_bp.part, f"bnc_ins_{idx}", (0.90, 0.90, 0.88)))
+def cyl_y(x: float, z: float, d: float):
+    """Cylinder through the front wall (wall: y 0..WALL), axis along Y."""
+    return Pos(x, h.WALL / 2, z) * Rot(X=90) * Cylinder(d / 2, h.WALL + 1.0)
 
 
-def _add_banana(parts, fp, x, y, col, idx, shrouded=False):
-    r_out = 7.0 if shrouded else 5.8
-    h_out = 14.0 if shrouded else 11.0
-    with BuildPart() as j_bp:
-        with BuildSketch(fp.offset(1.8)):
-            with Locations([(x, y)]):
-                Circle(r_out)
-        extrude(amount=h_out)
-    parts.append((j_bp.part, f"banana_{idx}", col))
+def box_y(x0: float, x1: float, z0: float, z1: float):
+    return Pos((x0 + x1) / 2, h.WALL / 2, (z0 + z1) / 2) * Box(x1 - x0, h.WALL + 1.0, z1 - z0)
 
 
 def build():
-    parts = []
-    pts = [(0.0, 4.0), (D, 4.0), (D, H), (SLANT_DX, H)]
-    with BuildPart() as body_bp:
-        with BuildSketch(Plane.YZ):
-            Polygon(*pts, align=None)
-        extrude(amount=W / 2, both=True)
-        fillet(body_bp.edges().filter_by(Axis.X), radius=3.5)
-        chamfer(body_bp.edges().filter_by(Axis.Z), length=1.5)
-    parts.append((body_bp.part, "body", (0.19, 0.21, 0.24)))
+    body = h.shell(2, front_window=DISPLAY)
+    for x, z in KNOBS:
+        body -= cyl_y(x, z, 14.0)
+    for i in range(KEYS):
+        x = KEYS_X0 + i * KEYS_PITCH
+        body -= box_y(x, x + KEY_W, KEY_Z, KEY_Z + KEY_H)
+    for i in range(4):
+        body -= cyl_y(JACKS_X0 + i * JACK_PITCH, JACK_Z, JACK_D)
+    return body
 
-    fp = _bezel_plane()
-    with BuildPart() as bezel_bp:
-        with BuildSketch(fp):
-            Rectangle(170.0, 74.0)
-        extrude(amount=1.8)
-    parts.append((bezel_bp.part, "bezel", (0.26, 0.29, 0.34)))
 
-    with BuildPart() as feet_bp:
-        with Locations([(-W/2+16, 20, 0), (W/2-16, 20, 0), (-W/2+16, D-18, 0), (W/2-16, D-18, 0)]):
-            Cylinder(radius=8.0, height=4.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    parts.append((feet_bp.part, "feet", (0.08, 0.08, 0.09)))
-
-    # Shared 3.5" 480x320 IPS TFT
-    with BuildPart() as glass_bp:
-        with BuildSketch(fp.offset(1.8)):
-            with Locations([(-33.0, 6.5)]):
-                Rectangle(85.0, 55.5)
-        extrude(amount=1.5)
-    with BuildPart() as lcd_bp:
-        with BuildSketch(fp.offset(3.35)):
-            with Locations([(-33.0, 6.5)]):
-                Rectangle(73.4, 49.0)
-        extrude(amount=0.4)
-    parts.append((glass_bp.part, "tft_glass", (0.06, 0.07, 0.09)))
-    parts.append((lcd_bp.part, "tft_active", (0.09, 0.22, 0.36)))
-
-    for idx, (kx, ky) in enumerate([(34.0, 20.0), (64.0, 20.0)]):
-        with BuildPart() as kb:
-            with BuildSketch(fp.offset(1.8)):
-                with Locations([(kx, ky)]):
-                    Circle(9.0)
-            extrude(amount=13.5)
-            chamfer(kb.edges().sort_by(Axis.Z)[-1:], length=1.0)
-        parts.append((kb.part, f"knob_{idx}", (0.76, 0.79, 0.83)))
-    for idx, (kx, ky) in enumerate([(22.0, 1.0), (37.0, 1.0), (52.0, 1.0), (67.0, 1.0),
-                                    (22.0, -11.0), (37.0, -11.0), (52.0, -11.0), (67.0, -11.0)]):
-        col = (0.24, 0.52, 0.86) if idx == 0 else (0.38, 0.42, 0.47)
-        with BuildPart() as key_bp:
-            with BuildSketch(fp.offset(1.8)):
-                with Locations([(kx, ky)]):
-                    Rectangle(10.0, 6.5)
-            extrude(amount=3.5)
-        parts.append((key_bp.part, f"key_{idx}", col))
-    for idx, (jx, jc) in enumerate([(-58.0, (0.82, 0.16, 0.16)), (-38.95, (0.12, 0.12, 0.14)), (-19.9, (0.16, 0.45, 0.82)), (-0.85, (0.82, 0.16, 0.16))]):
-        _add_banana(parts, fp, jx, -28.0, jc, idx, shrouded=True)
-
-    # Rear panel: IEC C14, PE lug, optional fan, isolated USB-C
-    rp = Plane(origin=(0, D, H / 2 + 2), x_dir=(-1, 0, 0), z_dir=(0, 1, 0))
-    with BuildPart() as iec_bp:
-        with BuildSketch(rp):
-            with Locations([(-56.0, -10.0)]):
-                Rectangle(30.0, 22.0)
-        extrude(amount=4.0)
-    parts.append((iec_bp.part, "rear_iec", (0.10, 0.11, 0.13)))
-
-    with BuildPart() as pe_bp:
-        with BuildSketch(rp):
-            with Locations([(-56.0, 14.0)]):
-                Circle(4.5)
-        extrude(amount=8.0)
-    parts.append((pe_bp.part, "rear_pe", (0.85, 0.70, 0.20)))
-
-    with BuildPart() as rusb_bp:
-        with BuildSketch(rp):
-            with Locations([(56.0, -12.0)]):
-                Rectangle(10.0, 4.2)
-        extrude(amount=2.5)
-    parts.append((rusb_bp.part, "rear_usbc", (0.72, 0.75, 0.78)))
-
-    if HAS_FAN:
-        with BuildPart() as fan_bp:
-            with BuildSketch(rp):
-                with Locations([(8.0, 0.0)]):
-                    Circle(26.0)
-            extrude(amount=2.0)
-        parts.append((fan_bp.part, "rear_fan", (0.13, 0.14, 0.16)))
-
-    return parts
+def main():
+    OUT.mkdir(exist_ok=True)
+    shell = build()
+    export_step(Compound(children=[shell], label="multimeter_2u_shell"), str(OUT / "multimeter_v0.2.step"))
+    bb = shell.bounding_box()
+    print(f"multimeter v0.2: {bb.size.X:.1f} x {bb.size.Y:.1f} x {bb.size.Z:.1f} mm, "
+          f"volume {shell.volume / 1e3:.0f} cm3")
+    print(f"wrote {OUT / 'multimeter_v0.2.step'}")
 
 
 if __name__ == "__main__":
-    out_dir = Path(__file__).resolve().parent / "out"
-    out_dir.mkdir(exist_ok=True)
-    parts = build()
-    comp = Compound(children=[p[0] for p in parts])
-    export_step(comp, str(out_dir / "multimeter_v0.1.step"))
-    print("Exported", out_dir / "multimeter_v0.1.step")
+    main()

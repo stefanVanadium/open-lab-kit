@@ -13577,7 +13577,10 @@
 		(stroke (width 0) (type solid))
 		(uuid "ff4df3f8-df45-4eb1-b6d0-9923d71e097e")
 	)
-	(sheet_instances
+(text "Floating 12 V to 5 V (ADC core)" (exclude_from_sim no) (at 25.4 18.0 0) (effects (font (size 2.54 2.54) (thickness 0.4) (bold yes)) (justify left top)) (uuid "e2826aed-28a4-4fb8-a271-b82ebf681c7f"))
+		(text "ADC AD7175-2 + 2.5 V reference" (exclude_from_sim no) (at 25.4 135.0 0) (effects (font (size 2.54 2.54) (thickness 0.4) (bold yes)) (justify left top)) (uuid "c4981176-28e1-4795-9312-843a5d4059ef"))
+		(text "SPI isolation, floating to MCU" (exclude_from_sim no) (at 25.4 245.0 0) (effects (font (size 2.54 2.54) (thickness 0.4) (bold yes)) (justify left top)) (uuid "aaf38022-b13f-4bca-93ec-815dfb52674c"))
+		(sheet_instances
 		(path "/"
 			(page "1")
 		)

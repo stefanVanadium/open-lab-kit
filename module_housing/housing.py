@@ -215,14 +215,17 @@ def rear_zones(n_units: int, base: bool = False):
     return z
 
 
-def shell(n_units: int, base: bool = False):
+def shell(n_units: int, base: bool = False, front_window=None):
+    """Shell of one module. ``front_window`` = (x0, x1, z0, z1) in mm from the left/floor;
+    default is the generic display + controls window (WIN_MARGIN_X, WIN_Z)."""
     w, d, h = module_dims(n_units)
     body = Box(w, d, h, align=MIN3) - Pos(WALL, WALL, WALL) * Box(w - 2 * WALL, d - 2 * WALL, h - 2 * WALL, align=MIN3)
     sites = module_sites(n_units)
     for s in sites:
         body += s.loc * site_boss()
     # front panel: display + controls window, air intake slots
-    body -= Pos(WIN_MARGIN_X, -0.1, WIN_Z[0]) * Box(w - 2 * WIN_MARGIN_X, WALL + 0.2, WIN_Z[1] - WIN_Z[0], align=MIN3)
+    fx0, fx1, fz0, fz1 = front_window if front_window else (WIN_MARGIN_X, w - WIN_MARGIN_X, WIN_Z[0], WIN_Z[1])
+    body -= Pos(fx0, -0.1, fz0) * Box(fx1 - fx0, WALL + 0.2, fz1 - fz0, align=MIN3)
     nslot = int((w - 24) // SLOT_PITCH)
     x0 = (w - (nslot - 1) * SLOT_PITCH - SLOT_W) / 2
     for i in range(nslot):

@@ -16,9 +16,9 @@ Current schematic, buck section of the power sheet (`PH`, `BOOT`, `VSENSE`, `COM
 </p>
 
 <p align="center">
-  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+  <img src="enclosure/render/hero_v0.2.png" alt="2-unit v0.2 module shell with the 4.0 inch display window, two encoders, eight keys and four jacks" width="680">
 </p>
-<p align="center"><sub>Concept render of the v0.1 standalone desktop shell; a render of the module is pending.</sub></p>
+<p align="center"><sub>2-unit v0.2 shell (219 × 230 × 89 mm) from <a href="enclosure/concept.py">enclosure/concept.py</a>, built on <a href="../module_housing/">module_housing</a>: 4.0" 480 × 480 display window, 2× EC11, 8 keys, 4× 4 mm jacks. Front view: <a href="enclosure/render/front_v0.2.png">front_v0.2.png</a>. Not built yet.</sub></p>
 
 The design files below still describe the earlier frame version; they are updated when this module's sprint starts (see [ROADMAP.md](../ROADMAP.md)).
 
