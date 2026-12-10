@@ -13,6 +13,14 @@ Every module must follow [MODULE_INTERFACE.md](MODULE_INTERFACE.md) (coupling fa
 - Open an issue "`<module>`: start" with what the module does and who works on it, so two people do not design the same thing.
 - Work on a branch, `<module>/<what>`. `main` needs a review (CODEOWNERS).
 
+### Branches and pull requests
+
+- **One branch per step, not one per module**: `multimeter/requirements`, then `multimeter/schematic-input`, `multimeter/schematic-adc`, and so on. Each ends in its own pull request. A branch that lives for months drifts away from `main` (the interface, the roadmap and the shared bus block keep changing), and a huge pull request does not get a real review.
+- Start every branch from an up-to-date `main` (`git switch main && git pull && git switch -c <module>/<step>`), and merge `main` into it if it lives more than a few days.
+- **Shared files** (`MODULE_INTERFACE.md`, `ROADMAP.md`, `MODULE_GUIDE.md`, the shared bus block) change only in their own pull request, never inside a module pull request.
+- **KiCad files cannot be merged.** Only one person edits a given schematic or PCB at a time; say in the issue who holds it.
+- A pull request is small enough to review in about 10 minutes, and carries its check outputs (§9).
+
 ## 1. Requirements (`<name>.md`)
 
 Copy the section layout of `bench_psu.md`: Goal, Requirements, Architecture, Components (BOM), Design notes, Status, Tests, Resources.
