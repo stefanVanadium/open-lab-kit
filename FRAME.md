@@ -133,6 +133,20 @@ Signal contacts (24 used, 14 spare/reserved of 38 remaining pins):
 | 21 | PPS | 1 Hz timestamp pulse from the hub |
 | 22, 23 | reserved | |
 
+**Physical contact map (v0.3, `2026-12-10`, first used by `bench_psu`):** the card connector has rows `d` (card-edge side), `b`, `z`, positions `2–32` (Harting catalogue p. 03.27).
+
+| Contacts | Use |
+|---|---|
+| `d2, d4, d6, d8` | +48 V |
+| `z2, z4, z6, z8` | 48 V return (GND) |
+| `b2` | PE |
+| `b4` | +5 V_SB |
+| `d10 … d32` | signals 1–12 in the order of the table above |
+| `z10 … z32` | signals 13–24 |
+| `b6 … b32` | spare (14) |
+
+PE needs first-make / last-break: Harting `09 06 148 6925` is the same male connector with leading contacts on `b2` and `b32`, so it fits this map without changes. Not price-checked yet.
+
 Every module has an **M24C64 slot EEPROM** on the non-isolated side, at a fixed address, holding its type, serial, hardware revision and power class. The existing calibration EEPROM stays where it is.
 
 ## Hub module (`lab_hub`, 14 HP)
