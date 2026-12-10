@@ -221,6 +221,25 @@ Not drawn yet, in this order:
 - the gain stage (`OPA2188` + `ADG1408`) with `1× / 10× / 100×`;
 - the `MOV-14D471K` footprint (KiCad ships 12 mm discs only; needs a 14 mm, 7.5 mm pitch land pattern from the datasheet).
 
+### Protection verification (`2026-12-11`)
+
+Checked against the datasheets in `datasheets/` and the numbers above.
+
+| Check | Expected | Found | Verdict |
+|---|---|---|---|
+| `TQ2-5V` pinout (datasheet p.10, bottom view) | coil `1`/`10`; contact A `3`=COM, `2`=NC, `4`=NO; contact B `8`=COM, `9`=NC, `7`=NO | wired that way, both poles in parallel | pass |
+| `ADG1408` pins | `A0`=1, `A1`=16, `A2`=15, `EN`=2 (active high), `D`=8, `S1..S8`=4,5,6,7,12,11,10,9 | matches | pass |
+| `OPA2188` units | unit 1 = `1,2,3,4,8`; unit 2 = `5,6,7` | both units placed | pass |
+| 19 net-membership checks (`DIV`, `K1_300`, `K1_20`, `FUNC_OUT`, `AC_N`, `AMP_IN`, `G`, `OUT_A`, `FB1..3`, `ADC_AIN0/1`, `SENSE_MA`, `SENSE_10A`, `J3_MA`, `MA_4M`, `COIL_K1`, `GATE_K1`) | as designed | all match the exported netlist | pass |
+| `300 V` divider | `298.36 V` FS (`10 MΩ / 84.5 kΩ`, ratio `119.34`) | `298.36 V` | pass (`0.55 %` low, calibrated) |
+| `20 V` divider | `19.98 V` FS (ratio `7.993`) | `19.98 V` | pass |
+| Gain taps | `1 / 10.09 / 101` (`0.9 %` and `1 %` high) | `1 / 10.09 / 101` | pass, calibrated |
+| `2 V` / `200 mV` ranges | `1.98 V` / `197.8 mV` FS via the `20 V` tap | matches | pass, calibrated |
+| Current ranges | `10 A` needs `×25`; `400 mA` and `4 mA` need `×62.5` | stage has only `1 / 10.09 / 101` | **fail: add `RF4 24 k` on `S4` and `RF5 61.9 k` on `S5`** |
+| `AD8436` true-RMS block | in the measurement path | not drawn yet | **open** |
+| LCSC codes | every LCSC part | `94/111`; 17 missing (jacks, HRC fuses, `2N7002`, `BAV99` half, precision resistors) | open |
+| ERC | only nets that wait for `mcu` | 9 errors: 6 mux control + 3 SPI; 15 warnings (`ground_pin_not_ground` ×2, single-label ×13) | expected until `mcu` |
+
 ## Status (`2026-12-10`)
 
 Interface: the module targets **[MODULE_INTERFACE.md](../MODULE_INTERFACE.md) v0.2** (modules couple directly, `CAN-FD`, no `DIN 41612` connector, no frame). Every `FRAME.md` reference below is kept as history and is superseded.
@@ -232,6 +251,7 @@ Done:
 - [x] Buck block wired (`2026-12-10`): `PH` = `U1.8`-`C1.2`-`L1.1`-`D1.1`, `BOOT` = `U1.1`-`C1.1`, `VSENSE` = `U1.5`-`R1.2`-`R2.1`, `COMP` = `U1.6`-`R4.1`, `SS` = `U1.4`-`C2.1`, `EN` = `U1.3`-`R3.2`. Net membership checked in the exported netlist (18 nets; `GND` 21 pins, `+5V` 11, `+12V` 5).
 - [x] `measure` sheet drawn (`2026-12-10`): `AD7175-2` + `ADR4525B` on the floating side, floating `12 V → 5 V` buck, one `ISO7741` (3 forward + 1 reverse), internal `16 MHz` clock. `+5VA` 15 pins, `GNDA` 27 (joins the power sheet), `+2V5` 5.
 - [x] `protection` sheet, first block (`2026-12-10`): 4 jacks, HRC fuses, `MOV`/`GDT`/`PTC`, the `10 × 1 MΩ` string and the two bottom legs, `10 mΩ` / `100 mΩ` shunts. Relay switching and the gain stage are the next block.
+- [x] `protection` completed (`2026-12-11`): `K1` range relay, `K2` AC/DC relay, `K3` 4 mA/400 mA relay, relay drivers, function mux `U6` (`ADG1408`), gain stage `U4`/`U5` (`1 / 10.09 / 101`), AC coupling `CAC`, relay drivers with flyback. Verified against the datasheets and the netlist (table above). Open: gain taps for the current ranges, `AD8436` block, some LCSC codes.
 - [x] `PWR_FLAG` on `+12V`, `+5V`, `GND` only; values hidden so the rail labels stay readable. `EN` is a wire as well (`C2` moved horizontal to clear the `EN` channel).
 - [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).
 - [x] Render of the power sheet: `media/schematic_power.png`.
