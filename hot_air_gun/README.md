@@ -7,6 +7,10 @@
 
 A closed-loop **Hot Air SMD Rework Station** (`100–500 °C`, `550–700 W`, PWM `24 V` blower, magnetic cradle cooldown) built on the **shared heater controller core** with hardware blower-loss and over-temperature interlocks.
 
+Not a bus module: it has its own mains heater and is not on the `+48 V` bus. Decision (2026-12-10): it becomes part of one 3-in-1 rework station module with the shared heater core and one mains inlet; this folder stays as it is until that sprint (ROADMAP.md, Order #9, §9). It may join CAN-FD later for logging, without power. See [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md) and [ROADMAP.md](../ROADMAP.md).
+
+The design files below still describe the earlier frame version; they are updated when this module's sprint starts (see [ROADMAP.md](../ROADMAP.md)).
+
 <p align="center">
   <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
 </p>
@@ -19,7 +23,7 @@ A closed-loop **Hot Air SMD Rework Station** (`100–500 °C`, `550–700 W`, PW
 - **Gain-scheduled zero-cross PID**: adjusts PID gains automatically with airflow (`1–100%` PWM) for tight `±2 °C` stability
 - **Auto-cooldown**: `100%` fan blast when docked until nozzle drops below `80 °C`
 - **Shared bench UI**: `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11` encoders (`Temp` & `Air`), `3` presets, isolated USB-C telemetry
-- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly or via the shared `lab_hub`
+- **Plug-and-play PC / laptop / server telemetry (USB / USB-C)**: galvanically isolated (`ISO7741` + `B0505S`, `5 kVrms`) USB-C works driverless on Linux, macOS, and Windows (CDC-ACM, SCPI + CSV/JSON streaming) directly
 
 ## How it works
 
@@ -40,7 +44,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and safety 
 | Sensing & Control | `MAX31856` K-type, `H11AA1` zero-cross, `BSC070N10NS5` `24 V` fan PWM |
 | Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11`, `4` keys |
 | Calibration & PC | `M24C64` EEPROM, isolated USB-C telemetry |
-| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop, server, or `lab_hub` |
+| Host / PC link | Isolated USB-C (`CH343P` + `ISO7741` + `B0505S`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) for any PC, laptop or server |
 | Est. prototype cost | `~$266` (`~€243` / `~1,298 RON`) landed in RO; `~$332` (`~€303`) w/ `25%` re-spin buffer — see [hot_air_gun.md](hot_air_gun.md#cost-estimate-2026-11-25-full-landed-romania-budget) |
 
 ## Repo layout

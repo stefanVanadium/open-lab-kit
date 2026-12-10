@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "lcr_meter")(type "KiCad")(uri "${KIPRJMOD}/lib/lcr_meter.kicad_sym")(options "")(descr "LCR meter parts (from LCSC/EasyEDA)"))
+)

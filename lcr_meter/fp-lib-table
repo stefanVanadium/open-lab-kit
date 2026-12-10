@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "lcr_meter")(type "KiCad")(uri "${KIPRJMOD}/lib/lcr_meter.pretty")(options "")(descr "LCR meter footprints (from LCSC/EasyEDA)"))
+)

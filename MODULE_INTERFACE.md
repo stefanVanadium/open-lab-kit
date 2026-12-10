@@ -20,11 +20,11 @@ The interface is the one thing that cannot change later without breaking modules
 
 ## 2. Module list and power budget
 
-Draw is the maximum from the 48 V bus, from each module's current design (*rough, not measured*). The three soldering / rework tools are not bus modules: they have mains heaters and stay in a separate rework dock.
+Draw is the maximum from the 48 V bus, from each module's current design (*rough, not measured*). The rework station (soldering iron, hot air and hot plate in one module, ROADMAP §9) is not a bus module: it has mains heaters, its own mains inlet and stays off the bus.
 
 | # | Module | 48 V draw max | Width (units, draft) | Notes |
 |---|---|---|---|---|
-| 1 | `base` (power + hub module) | feeds the bus | 2 | 230 V in, 48 V / 1 kW out, E-stop, budget manager, Ethernet, Wi-Fi (§4.5) |
+| 1 | `base` (power + hub module) | feeds the bus | 3 (UHP-1000-48 is 240 × 115 × 41 mm, see base/base.md) | 230 V in, 48 V / 1 kW out, E-stop, budget manager, Ethernet, Wi-Fi (§4.5) |
 | 2 | `bench_psu` | 400 W | 2 | 350 W output + conversion losses |
 | 3 | `battery_tester` | 150 W | 2 | |
 | 4 | `electronic_load` | 25 W | 2 | the 150 W it sinks comes from the device under test, not the bus |
@@ -33,13 +33,13 @@ Draw is the maximum from the 48 V bus, from each module's current design (*rough
 | 7 | `multimeter` | 20 W | 1 | |
 | 8 | `component_tester` | 30 W | 1 | |
 | 9 | `lab_hub` | 25 W | 1 | merged into `base` in v0.2; slot kept in the budget for a later display/AI module |
-| 10 | `smu` | 60 W | 2 | pro module |
+| 10 | `smu` | 40 W | 2 | pro module; 34.2 W calculated in smu/smu.md (N4), power class 40 W |
 | 11 | `lcr_meter` | 20 W | 1 | pro module |
 | 12 | `logic_analyzer` | 20 W | 1 | pro module |
 | 13 | `vna` | 20 W | 1 | pro module |
 | 14–18 | reserve, 5 modules not designed yet | 5 × 50 W | | |
 | | fans and idle overhead | 17 × 5 W | | |
-| | **Total, everything at maximum at once** | **~1.17 kW** | | |
+| | **Total, everything at maximum at once** | **~1.15 kW** | | |
 
 So a full kit at worst case does not fit one 1 kW power module, and it does not need to: nobody runs the PSU at 350 W, the battery tester at 150 W and every other module at full load at the same moment. The interface handles it in two ways:
 
@@ -58,7 +58,7 @@ So a full kit at worst case does not fit one 1 kW power module, and it does not 
 ### 3.2 Coupling faces
 
 - **Left, right:** one connector site per face, centred.
-- **Top, bottom:** one connector site per width unit, centred on the unit and at a fixed distance from the front (115 mm, half depth). A 2-unit module has two sites on top and two on the bottom, so one 2-unit module can carry two 1-unit modules, as with building blocks.
+- **Top, bottom:** one connector site per width unit, centred on the unit and at a fixed distance from the front (160 mm, 70 mm from the back, the same on all four faces, so a 160 × 100 mm board fits lying flat; from the CAD check in module_housing/). A 2-unit module has two sites on top and two on the bottom, so one 2-unit module can carry two 1-unit modules, as with building blocks.
 - Every site has the same **female** connector, recessed 1 mm behind the face, and **two alignment holes**.
 - Unused sites take a **cap** (plastic, covers the connector, keeps dust out).
 
@@ -117,7 +117,7 @@ So a full kit at worst case does not fit one 1 kW power module, and it does not 
 
 Decision v0.2: **CAN-FD on the coupling faces, Ethernet at the base module.**
 
-- **Control bus: CAN-FD** (`CANH`, `CANL`), 1 Mbit/s arbitration, up to 5 Mbit/s data phase. Why not Ethernet through every face: Ethernet through pogo pins and flat pads is hard to keep clean, 10BASE-T1S guarantees only ~8 nodes per segment, and 100BASE-T1 needs a switch and one PHY per face (4 faces → a 5-port switch in every module); a tower or block also turns a line into a mesh. CAN-FD tolerates short meshes at these rates, every module MCU already has it (the STM32G431 has FDCAN built in), and a transceiver costs ~$1.40 (`TCAN1462`, LCSC `C22445414`, 25 in stock on `2026-12-10`).
+- **Control bus: CAN-FD** (`CANH`, `CANL`), 1 Mbit/s arbitration, up to 5 Mbit/s data phase. Why not Ethernet through every face: Ethernet through pogo pins and flat pads is hard to keep clean, 10BASE-T1S guarantees only ~8 nodes per segment, and 100BASE-T1 needs a switch and one PHY per face (4 faces → a 5-port switch in every module); a tower or block also turns a line into a mesh. CAN-FD tolerates short meshes at these rates, every module MCU already has it (the STM32G431 has FDCAN built in), and a transceiver costs ~$1.92 (`TCAN1462VDRBRQ1`, LCSC `C5215833`, 5 957 in stock on `2026-12-10`; the V variant is needed for 3.3 V logic, datasheet p8).
 - **Identity:** every module has a unique 64-bit ID (ID EEPROM + MCU UID). The base module assigns short node IDs when a module joins, and keeps a directory.
 - **Bulk data** (oscilloscope or logic analyzer captures, VNA sweeps) does not go through the faces. Those modules have their own **Ethernet** (for example WIZnet `W5500` hardwired TCP/IP over SPI, LCSC `C32843`, 20 600 in stock, $2.71) or USB-C to the PC or to a switch.
 - **Reserved:** pins S7/S8 stay free for a future single-pair Ethernet (10BASE-T1S, `LAN8650/8651`, ~$9–11) if a later version needs Ethernet on the faces.
@@ -131,7 +131,7 @@ One module does both jobs that the frame used to do, so every kit starts with ex
 - **Power:** 230 V inlet (IEC C14 or C20), certified 48 V / 1 kW supply (Mean Well `UHP-1000-48` class), master switch, **E-stop button** (pulls `ESTOP#` and opens its own output), standby supply for its own MCU.
 - **Hub:** MCU **STM32H723ZGT6** (Cortex-M7 550 MHz, Ethernet MAC, 3 × FDCAN; LCSC `C730146`, 1 033 in stock, $12.00 on `2026-12-10`). The STM32H743 has no LCSC stock today. A Linux version (STM32MP257, LCSC `C39930266`, $33.83, 13 in stock) stays an option for a later base module with a richer web UI or the AI assistant.
 - **PC link:** **Ethernet RJ45** 100 Mbit/s. The PC sees every module as a network instrument (SCPI over TCP, LXI-style), bridged from CAN-FD by the base module. USB-C as a second, driverless link.
-- **Wi-Fi:** a **pre-certified** module (CE/RED), so the kit does not need its own radio certification, with a **u.FL → RP-SMA** lead to the rear antenna hole (§3.5). Ebyte's Wi-Fi modules mostly carry ESP8266/ESP8285, TI CC3200/CC3220 or Dialog DA16200 chips, so the brand alone does not avoid ESP. Candidates: ESP32-C6-MINI-1U as a Wi-Fi co-processor (no LCSC stock today), Ebyte E103-W03 (TI CC3220) or E103-W04 (no LCSC stock today). *Choice open (§7).* Bulk data stays on Ethernet, not Wi-Fi.
+- **Wi-Fi:** a **pre-certified** module (CE/RED), so the kit does not need its own radio certification, with a **u.FL → RP-SMA** lead to the rear antenna hole (§3.5). Ebyte's Wi-Fi modules mostly carry ESP8266/ESP8285, TI CC3200/CC3220 or Dialog DA16200 chips, so the brand alone does not avoid ESP. Candidates: ESP32-C6-MINI-1U as a Wi-Fi co-processor (no LCSC stock today), Ebyte E103-W03 (TI CC3220) or E103-W04 (no LCSC stock today). Decision (2026-12-10): ESP32-C6-MINI-1U. Bulk data stays on Ethernet, not Wi-Fi.
 - Its bus output goes through the same face switches as any module, plus a current limit at 25 A.
 - **Budget manager:** grants power classes over CAN, refuses a grant that would overload it, logs the bus current.
 - Two power modules: the faces between two segments stay **open for power** (each power module only closes the faces towards its own segment, *rule to be specified*); CAN and E-stop still connect across.
@@ -156,11 +156,10 @@ A module sold alone gets a **single-module power adapter**: a small external 48 
 
 ## 7. Open questions
 
-1. High-current spring contact: datasheet, contact force, stroke, voltage rating (CFE `BP38111` is rated 30 A at 12 V DC; check spacing for 48 V) and real price/stock. Total spring force decides the latch.
+1. High-current spring contact. CFE `BP38111` drawing ([datasheet](module_housing/datasheets/CFE_BP38111.pdf), rev A0 2016-11-05): 30 A / 12 V DC max per pin, contact resistance ≤ 30 mΩ, 200 g ± 20 % at 2.1 mm working stroke (2.5 mm max), 20 000 cycles, plunger Ø4 with R5 tip, barrel Ø5 × 9.5 mm, flange Ø6.5 × 2 mm, 17 mm long, 0.75 µm Au plunger. The drawing asks for a 3 s delay before more than 1 A flows (our face switch does this). Open: the 48 V rating (ask CFE), price and stock, and the contact loss: at the 30 mΩ maximum, 6 pins per pole at 5 A each dissipate 0.75 W per pin, so about 18 W per fully loaded coupler (4 contact rows). Fewer, more heavily loaded pins are worse (P = I²R per pin). Measure real resistance on samples. Coupler v0.3: staggered (zigzag) power pins, A-side and B-side pins offset like a D-sub/OBD row, so the barrels overlap and the plate shrinks from 25 mm to about 15 mm (approved by the team on 2026-12-10).
 2. Latch: cam / quarter-turn latch plus two guide pins; magnets only for alignment. Choose after the spring force is known.
 3. Grid dimensions (110 × 90 × 230 mm): the CAD check showed the 160 × 100 mm bench_psu board does not fit lying flat in a 2-unit shell with 3 mm clearance when every face site sits at half depth. Move the face sites (or the board) in v0.2 of the CAD model.
 4. CAN-FD in a tower or block (mesh instead of a line): data rate and termination, in the two-module test.
-5. Wi-Fi module choice (pre-certified, external antenna, host interface to the STM32H723).
 6. Face switch part choice and cost × 4–6 sites per module.
 7. Exact rule for two base modules on one chain.
 8. Whether `TRIG` and a 10 MHz reference survive a mesh topology, or move to front-panel cables.

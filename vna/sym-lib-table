@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "vna")(type "KiCad")(uri "${KIPRJMOD}/lib/vna.kicad_sym")(options "")(descr "VNA parts (from LCSC/EasyEDA)"))
+)

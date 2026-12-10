@@ -26,7 +26,7 @@ Copy the section layout of `bench_psu.md`: Goal, Requirements, Architecture, Com
 
 - **No part from memory.** For each part: the exact manufacturer part number, the LCSC code, stock and price **on the day you write it**, with the date.
 - **Pinout and land pattern come from the datasheet**, not from the EasyEDA or KiCad library footprint. Save every datasheet you use into `<module>/datasheets/`.
-- Prefer parts with stock at JLCPCB/LCSC; note a second source for anything critical or single-sourced.
+- Prefer parts with stock at JLCPCB/LCSC; note a second source for anything critical or single-sourced. At the requirements/BOM stage stock is orientative: low stock is noted, not a reason to change a part, and stock is rechecked before ordering.
 - A height column in the BOM for anything taller than 5 mm (it decides the enclosure).
 - Libraries: `easyeda2kicad --full --lcsc_id Cxxxx --output lib/<name> --project-relative`, then **check the symbol pins and the footprint against the datasheet**. EasyEDA symbols sometimes have pins drawn inside-out, and their 3D models are often offset.
 - Use the standard KiCad symbols for passives and common op-amps/comparators when the pinout matches (bench_psu uses `Device:R`, `Device:C_Polarized`, `Amplifier_Operational:LM2904` for OPA2192).
