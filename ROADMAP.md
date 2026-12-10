@@ -1,3 +1,5 @@
+> **Note (`2026-12-10`):** the Open Lab Frame was replaced by directly coupled modules ([MODULE_INTERFACE.md](MODULE_INTERFACE.md)). Steps below that mention the frame, its backplane or `lab_hub` now mean the base module and the coupling interface. `bench_psu` has its schematic and simulation done.
+
 # Roadmap
 
 The kit is still **pre-schematic**: no board has been built yet. The order below puts one working, tested module first, because a working module is worth more to the project (and to sponsors) than more modules on paper. Everything after phase 1 is a plan, not a commitment.

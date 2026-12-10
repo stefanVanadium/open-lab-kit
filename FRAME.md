@@ -1,3 +1,5 @@
+> **Superseded on `2026-12-10`** by [MODULE_INTERFACE.md](MODULE_INTERFACE.md): there is no frame any more. Modules couple directly to each other, and a base module supplies power, Ethernet and Wi-Fi. This file is kept for its history and its power and isolation reasoning.
+
 # Open Lab Frame
 
 The mechanical and electrical contract that every module of the kit follows. Decided 2026-11-26 (option A + DC backplane). It replaces the per-instrument desktop shell decided on 2026-11-19.

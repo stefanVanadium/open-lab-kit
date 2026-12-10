@@ -1,13 +1,22 @@
 # Open Lab Kit
 
 ![KiCad](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)
-![Status](https://img.shields.io/badge/status-pre--schematic-orange)
+![Status](https://img.shields.io/badge/status-first%20module%20schematic%20done-yellowgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A complete, open-source electronics lab: seven bench instruments as plug-in modules in one 19" 3U desktop mainframe, and three soldering / rework tools on one shared heater controller in a separate rework dock. Every design file (KiCad schematics and PCBs, BOMs with live JLCPCB/LCSC prices, enclosure models, firmware notes) is in this repository under the MIT license.
+A complete, open-source electronics lab: bench instruments as standalone modules that couple to each other like building blocks (side by side, stacked, or both), fed by one base module, and three soldering / rework tools on one shared heater controller in a separate rework dock. Each module is a product on its own: buy the one you need, add more later. Every design file (KiCad schematics and PCBs, BOMs with live JLCPCB/LCSC prices, enclosure models, firmware notes) is in this repository under the MIT license.
 
 The goal is a lab starter pack that a university, a high school or a hobbyist can build for a fraction of the price of commercial equipment, and then control from a PC, wirelessly, or through an AI assistant.
 
+
+<p align="center">
+  <img src="module_housing/render/c_two_on_top_iso.png" alt="CAD model: a 2-unit module with two 1-unit modules coupled on top" width="560">
+</p>
+<p align="center"><sub>CAD model of the module housings (draft v0.2), checked automatically for alignment and fit: <a href="module_housing/README.md">module_housing/</a>. Not built yet.</sub></p>
+
+- **Module interface** (power, data, mechanics, shared by every module): [MODULE_INTERFACE.md](MODULE_INTERFACE.md)
+- **How to build a module** (checklist, with `bench_psu` as the example): [MODULE_GUIDE.md](MODULE_GUIDE.md)
+- **First module:** [`bench_psu/`](bench_psu/), schematic and simulation done.
 
 ## Projects
 
@@ -23,7 +32,7 @@ The goal is a lab starter pack that a university, a high school or a hobbyist ca
 | [`hot_plate/`](hot_plate/) | Reflow Hot Plate | Soldering & rework |
 | [`hot_air_gun/`](hot_air_gun/) | Hot Air Rework Station | Soldering & rework |
 | [`soldering_iron/`](soldering_iron/) | Soldering Iron | Soldering & rework |
-| `lab_hub/` | Lab hub (frame controller module) | planned |
+| `base/` | Base module: 48 V power, Ethernet, Wi-Fi, E-stop | planned |
 
 Each folder is a self-contained KiCad project. Its `<name>.md` is the source of truth: requirements, architecture, BOM, cost estimate, design notes and tests.
 
