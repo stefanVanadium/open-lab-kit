@@ -25,10 +25,10 @@ bt = 1.6
 items.append(box("mainboard", "board", BX, BY, BZ, 160, 100, bt, "bench_psu.kicad_pcb outline"))
 def on_board(name, x, y, dx, dy, dz, note):
     items.append(box(name, "board", BX + x, BY + y, BZ + bt, dx, dy, dz, note))
-on_board("brick CHS400", 8, 8, 58.9, 37.3, 12.7, "footprint 58.9 x 37.3 (fpgen, DS p.20), height 12.7 read from DS text dump, verify")
+on_board("brick CHS400", 8, 8, 58.9, 37.3, 12.7, "CHS4004848 baseplate option: 58.9 x 37.3 x 12.7, 90 g max (DS p.19); standard 58.4 x 36.8 x 9.5, 60 g")
 for i in range(3):
-    on_board(f"electrolytic {i+1}", 74 + 14 * i, 10, 10, 10, 16, "CAP-TH_D10.0-H16.0 (lib 3D name), 100 uF 100 V")
-on_board("SKM10C-12", 118, 6, 25.4, 25.4, 11.5, "1 x 1 inch DIP (footprint), height 11.5 ASSUMPTION")
+    on_board(f"electrolytic {i+1}", 74 + 14 * i, 10, 10, 10, 20, "NXA100V100M10*20 (LCSC C371307): D10 x L20; 100 uF 100 V does not exist in 10 x 16 (DS p.3)")
+on_board("SKM10C-12", 118, 6, 25.4, 25.4, 10.2, "25.4 x 25.4 x 10.2 (Mean Well DS); mass not in DS")
 on_board("heatsink", 80, 40, 70, 50, 35, "ASSUMPTION: 70 x 50 x 35 extruded Al for 2 x IPP075 + LM5177, fins along Y to the fan")
 for i in range(6):
     on_board(f"XT60PW {i+1}", 6 + 25 * (i % 3), 52 + 22 * (i // 3), 8.4, 18.2, 15.5, "Amass XT60PW-M spec: 18.2 x 8.4 x 15.5")
@@ -37,7 +37,7 @@ for n, kind, lo, hi in h.keepouts(2):
     items.append(dict(name=n, group="shell", lo=np.array(lo, float), hi=np.array(hi, float), note=kind))
 # ---- front panel (screens.py layout B, 2 units) ----
 Wp, panel = sc.layout("B", 2)
-DEPTH = {"glass": 6.0, "knob": 15.0, "jack": 20.0, "key": 5.0}   # ASSUMPTION: depth behind the panel inner face
+DEPTH = {"glass": 3.5, "knob": 15.0, "jack": 28.6, "key": 5.0}   # glass: DM-TFT40-389 3.5 mm (DS); jack: Cliff CL1450 28.6 mm (reseller, worst of 23 / 28.6); knob, key: ASSUMPTION (no MPN yet)
 for i, it in enumerate(panel):
     if it["kind"] == "active":
         continue
