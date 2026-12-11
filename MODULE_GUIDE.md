@@ -106,4 +106,34 @@ AI assistants are welcome, and most of bench_psu was done with one. They are als
 6. **Unknowns stay visible.** "TBD", "to be checked" and open questions are fine and expected. Inventing an answer to fill a gap is not.
 7. **You are responsible for it.** If you cannot explain a part or a value in your own words, it is not ready for review.
 
+## Lessons from the bench_psu schematic (checklist)
+
+Real mistakes found while drawing bench_psu, each caught only because someone checked. Run this list on every module; an AI assistant must do it too, and show the evidence.
+
+**Footprints and symbols (EasyEDA imports are wrong often)**
+- Compare every imported footprint with the datasheet's *recommended land pattern*, pad by pad. Found so far: LQFP-100 pads 1.6 mm long instead of 1.2 mm (0.4 mm too far under the body), Cosel and Mean Well modules drawn from the pin-side view (polarity swapped), Harting connector rows reversed and fixing holes 1.27 mm off, electrolytics with pins drawn inside-out.
+- Pin views: datasheets show *top* or *bottom* (pin-side) views. Say which one you used.
+- Run DRC with the footprints placed anywhere before routing: "no pad for pin" or pad-count mismatches show up there.
+
+**MCU pin maps**
+- Check every alternate function against the vendor's machine-readable pin data (ST: `STMicroelectronics/STM32_open_pin_data`, `mcu/<part>.xml`) with a script, not by reading the PDF table and not from memory. Check for duplicates and for pins left floating (mark them no-connect).
+- Before picking a peripheral, check the MCU actually has it. bench_psu first had an STM32G431, which has **no LTDC**, so it could never drive the RGB display; this was found late.
+- Count pins before committing to a package: the G431 in LQFP-48 ran out of GPIOs (display reset ended up tied to NRST).
+
+**Read the whole datasheet table, not the headline**
+- Ratings hide in one row: a "25 A" pogo pin (Same Sky CPG-91) is rated **12 V DC**, so it cannot sit on a 48 V bus. Check voltage, current *and* the condition each is quoted at (ΔT, % inductance drop, wire size).
+- Mating rules: Anderson Powerpole PCB contacts mate *only with wire contacts*. "Genderless" did not mean board-to-board.
+
+**Parts, stock, suppliers**
+- Stock and price are checked the day you write them (JLC API or LCSC page) and dated. A part can sit at 0 on LCSC even when it is common (Mean Well SKM10C-12 on 2026-12-11).
+- For any single-source or low-stock part, find a second source **with the same land pattern** (compare the recommended-layout drawings) so the PCB does not change. Example: L4 SER2915H (50 pcs, $10) → MTP2918E-100M-H (same layout, more margin, $2.81).
+- LCSC datasheet links often return an HTML challenge to scripts. Download them in a browser and put them in `datasheets/`; never use the catalogue text as the spec.
+- Large manufacturers (CFE: MOQ 10 000) do not sample students. Prefer parts sold by distributors in small quantities.
+- JLC assembly charges per *extended* part type. Count them: bench_psu went from 13 to 91 extended types, and the budget from $701 to $1,189.
+
+**Decisions and docs**
+- Before proposing an architecture change, read MODULE_INTERFACE.md and the decision notes. An assistant once recommended XT60 couplers that v0.1 had already rejected after a CAD check.
+- After every generator/schematic change: ERC, netlist diff against the previous commit (only the intended nets may change), DRC. Paste the real output.
+- PCB and housing are designed together (FreeCAD/build123d next to KiCad), checked after every placement change; heights come from datasheets (`max`, not `typ`).
+
 A good prompt to start with: *"Read MODULE_GUIDE.md, MODULE_INTERFACE.md and bench_psu/bench_psu.md. We are designing `<module>`. Do step N only. Use only the datasheets in `<module>/datasheets/` and distributor data checked today; cite the source for every value; list what you could not verify."*
