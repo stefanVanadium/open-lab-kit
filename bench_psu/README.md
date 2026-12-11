@@ -22,7 +22,7 @@ The design files below still describe the earlier frame version; they are update
 - **24-bit readback + 16-bit control**: `DAC80502` + `ADS1220` + `INA240A1` + `REF5025`, calibrated in `M24C64` EEPROM from day one
 - **4-wire remote sense** (`+S / -S`) compensating lead drop up to `10 A`
 - **Bus-powered, no mains inside**: `+48 V` SELV from the bus through an isolated `403 W` brick (Cosel `CHS4004848`), so the outputs float; `12 V` aux from an isolated Mean Well `SKM10C-12`
-- **Shared family UI**: `3.5"` `480×320` IPS TFT (`ST7796S`, non-touch), dual `EC11` rotary encoders, tactile keys, and isolated USB-C SCPI
+- **Shared family UI**: `4.0"` `480×480` IPS TFT (`ST7701S`, RGB), dual `EC11` rotary encoders, tactile keys, and isolated USB-C SCPI
 - **Plug-and-play PC / laptop / server telemetry**: SCPI + CSV/JSON through the `base` module (CAN-FD on the coupling faces, Ethernet to the PC), or isolated USB-C directly, driverless on Linux, macOS and Windows (CDC-ACM)
 
 ## How it works
@@ -30,10 +30,10 @@ The design files below still describe the earlier frame version; they are update
 ```
 Bus +48 V SELV (face)   ─┬─ CHS4004848 isolated brick (floating 48 V) ─┬─ LM5177 (buck-boost) ─ linear FETs ─ + / - / +S / -S
                                 │                                             └─ TPS26750 + BQ25756 ── USB-C PD 140W
-                                └─ SKM10C-12 isolated (12V) ─── Fan + STM32G431 + 3.5" TFT + ISO7741 USB
+                                └─ SKM10C-12 isolated (12V) ─── Fan + STM32H7B0 + 4.0" TFT + ISO7741 USB
 ```
 
-`STM32G431CBT6` commands the 16-bit `DAC80502` for `V_SET` / `I_SET`, sets `LM5177` tracking voltage (`V_OUT + 2 V`), reads true 4-wire output voltage/current via `ADS1220`, and logs/calibrates over an `ISO7741` + `B0505S` isolated USB-C SCPI link.
+`STM32H7B0VBT6` commands the 16-bit `DAC80502` for `V_SET` / `I_SET`, sets `LM5177` tracking voltage (`V_OUT + 2 V`), reads true 4-wire output voltage/current via `ADS1220`, and logs/calibrates over an `ISO7741` + `B0505S` isolated USB-C SCPI link.
 
 Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and bring-up/calibration tests are in **[bench_psu.md](bench_psu.md)**.
 
@@ -67,7 +67,7 @@ Simulation, not measurement: the numbers are checked again on the first board (B
 | Main output | `0.00–60.00 V`, `0.000–10.000 A`, `350 W` continuous max |
 | Auxiliary output | USB-C PD 3.1 EPR (`5–28 V`, up to `5 A` / `140 W`, PPS) |
 | Topology | `LM5177` tracking pre-reg + `OPA2192` CV/CC PI loops / `2× IPP075N15N3G` low-side linear stage |
-| Display & UI | `3.5"` `480×320` IPS TFT (`ST7796S`), `2× EC11` encoders, `6` tactile keys |
+| Display & UI | `4.0"` `480×480` IPS TFT (`DM-TFT40-389`, `ST7701S`), `2× EC11` encoders, `6` tactile keys |
 | Calibration | `M24C64` I2C EEPROM (`CRC32`), SCPI calibration over isolated USB-C |
 | Power input | `+48 V` SELV from the bus, `400 W` max, through the isolated `CHS4004848` brick |
 | Host / PC link | SCPI over the `base` module (CAN-FD on the faces, Ethernet to the PC) or isolated USB-C (`CH343P` + `ISO7741`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) |

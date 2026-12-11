@@ -28,6 +28,7 @@ def on_board(name, x, y, dx, dy, dz, note):
 on_board("brick CHS400", 8, 8, 58.9, 37.3, 12.7, "CHS4004848 baseplate option: 58.9 x 37.3 x 12.7, 90 g max (DS p.19); standard 58.4 x 36.8 x 9.5, 60 g")
 for i in range(3):
     on_board(f"electrolytic {i+1}", 74 + 14 * i, 10, 10, 10, 20, "NXA100V100M10*20 (LCSC C371307): D10 x L20; 100 uF 100 V does not exist in 10 x 16 (DS p.3)")
+on_board("inductor L4", 74, 20.2, 27.9, 19.8, 17.78, "MTP2918E-100M-H (C20069087): 27.9 x 19.8 x 17.78 max (COILMX DS); position is a placeholder until PCB placement")
 on_board("SKM10C-12", 118, 6, 25.4, 25.4, 10.2, "25.4 x 25.4 x 10.2 (Mean Well DS); mass not in DS")
 on_board("heatsink", 80, 40, 70, 50, 35, "ASSUMPTION: 70 x 50 x 35 extruded Al for 2 x IPP075 + LM5177, fins along Y to the fan")
 for i in range(6):

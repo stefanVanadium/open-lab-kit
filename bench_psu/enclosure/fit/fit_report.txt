@@ -1,6 +1,6 @@
-PASS  board vs shell: min clearance 17.1 mm (XT60PW 4 / L_boss), need >= 3
+PASS  board vs front: min clearance 7.2 mm (SKM10C-12 / panel jack 13), need >= 3
+PASS  board vs shell: min clearance 11.5 mm (XT60PW 4 / B0_boss), need >= 3
 PASS  front vs board: min clearance 5.5 mm (panel jack 10 / mainboard), need >= 3
-PASS  front vs shell: min clearance 115.3 mm (panel jack 10 / L_boss), need >= 3
 PASS  shell vs board: min clearance 4.0 mm (B0_boss / mainboard), need >= 3
 PASS  shell vs front: min clearance 95.6 mm (B0_boss / panel jack 10), need >= 3
 PASS  board items vs inner walls: min margin 21.5 mm (mainboard)
