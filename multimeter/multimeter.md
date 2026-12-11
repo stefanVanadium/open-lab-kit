@@ -235,9 +235,10 @@ Checked against the datasheets in `datasheets/` and the numbers above.
 | `20 V` divider | `19.98 V` FS (ratio `7.993`) | `19.98 V` | pass |
 | Gain taps | `1 / 10.09 / 101` (`0.9 %` and `1 %` high) | `1 / 10.09 / 101` | pass, calibrated |
 | `2 V` / `200 mV` ranges | `1.98 V` / `197.8 mV` FS via the `20 V` tap | matches | pass, calibrated |
-| Current ranges | `10 A` needs `×25`; `400 mA` and `4 mA` need `×62.5` | stage has only `1 / 10.09 / 101` | **fail: add `RF4 24 k` on `S4` and `RF5 61.9 k` on `S5`** |
+| Current ranges | `10 A` needs `×25`; `400 mA` and `4 mA` need `×62.5` | `×25` (`RF4 24 k` on `S4`) and `×62.9` (`RF5 61.9 k` on `S5`) | pass (`0.6 %` high, calibrated) |
 | `AD8436` true-RMS block | in the measurement path | not drawn yet | **open** |
 | LCSC codes | every LCSC part | `94/111`; 17 missing (jacks, HRC fuses, `2N7002`, `BAV99` half, precision resistors) | open |
+| Relay and mux control | 9 lines from the MCU (`CTRL_K1..3`, `FUNC_A0..2`, `GAIN_A0..2`) | no isolation part allocated; 2 spare `ISO7741` give 8 channels | **open: one `74HC595` behind a spare `ISO7741` (3 wires) drives all 9** |
 | ERC | only nets that wait for `mcu` | 9 errors: 6 mux control + 3 SPI; 15 warnings (`ground_pin_not_ground` ×2, single-label ×13) | expected until `mcu` |
 
 ## Status (`2026-12-10`)
@@ -251,7 +252,7 @@ Done:
 - [x] Buck block wired (`2026-12-10`): `PH` = `U1.8`-`C1.2`-`L1.1`-`D1.1`, `BOOT` = `U1.1`-`C1.1`, `VSENSE` = `U1.5`-`R1.2`-`R2.1`, `COMP` = `U1.6`-`R4.1`, `SS` = `U1.4`-`C2.1`, `EN` = `U1.3`-`R3.2`. Net membership checked in the exported netlist (18 nets; `GND` 21 pins, `+5V` 11, `+12V` 5).
 - [x] `measure` sheet drawn (`2026-12-10`): `AD7175-2` + `ADR4525B` on the floating side, floating `12 V → 5 V` buck, one `ISO7741` (3 forward + 1 reverse), internal `16 MHz` clock. `+5VA` 15 pins, `GNDA` 27 (joins the power sheet), `+2V5` 5.
 - [x] `protection` sheet, first block (`2026-12-10`): 4 jacks, HRC fuses, `MOV`/`GDT`/`PTC`, the `10 × 1 MΩ` string and the two bottom legs, `10 mΩ` / `100 mΩ` shunts. Relay switching and the gain stage are the next block.
-- [x] `protection` completed (`2026-12-11`): `K1` range relay, `K2` AC/DC relay, `K3` 4 mA/400 mA relay, relay drivers, function mux `U6` (`ADG1408`), gain stage `U4`/`U5` (`1 / 10.09 / 101`), AC coupling `CAC`, relay drivers with flyback. Verified against the datasheets and the netlist (table above). Open: gain taps for the current ranges, `AD8436` block, some LCSC codes.
+- [x] `protection` completed (`2026-12-11`): `K1` range relay, `K2` AC/DC relay, `K3` 4 mA/400 mA relay, relay drivers, function mux `U6` (`ADG1408`), gain stage `U4`/`U5` (`1 / 10.09 / 101`), AC coupling `CAC`, relay drivers with flyback. Verified against the datasheets and the netlist (table above). Open: control-line isolation, `AD8436` block, some LCSC codes.
 - [x] `PWR_FLAG` on `+12V`, `+5V`, `GND` only; values hidden so the rail labels stay readable. `EN` is a wire as well (`C2` moved horizontal to clear the `EN` channel).
 - [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).
 - [x] Render of the power sheet: `media/schematic_power.png`.
