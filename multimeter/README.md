@@ -2,17 +2,25 @@
 
 ![KiCad](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)
 ![DMM](https://img.shields.io/badge/DMM-5.5%20Digits%20True--RMS-informational)
-![Status](https://img.shields.io/badge/status-schematic%20power%20sheet-yellowgreen)
+![Status](https://img.shields.io/badge/status-schematic%20power%20%2B%20measure-yellowgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 A **5.5-digit (`200,000` counts) True-RMS benchtop multimeter** built around `AD7175-2`, `ADR4525B`, and `AD8436`, featuring `4-wire` Kelvin resistance, `CAT II 300 V` input protection, and full galvanic isolation — a standalone 1–2 unit module (110 × 90 × 230 mm per unit) of the Open Lab Kit (`+48 V` SELV bus, CAN-FD, `ESTOP#`; no mains parts in the module; see [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md)).
 
 > **Interface note (`2026-12-10`):** the module targets `MODULE_INTERFACE.md` v0.2. The `3U × 21 HP` / `DIN 41612` wording in the rest of this README and in `multimeter.md` is superseded. Width: 2 units (220 × 90 mm) proposed, TBD. Display per the 2026-12-10 decision: 4.0" 480 × 480 IPS on 2-unit modules — **the controller and the front-panel interface are not chosen yet** (an SPI `ST7796S` cannot do 480 × 480; RGB panels need a different header).
 
-Current schematic, buck section of the power sheet (`PH`, `BOOT`, `VSENSE`, `COMP`, `SS` and `EN` are drawn as wires; ERC 0/0):
+Current schematic, buck section of the power sheet (`PH`, `BOOT`, `VSENSE`, `COMP`, `SS` and `EN` are drawn as wires):
 
 <p align="center">
   <img src="media/schematic_power_buck.png" alt="Multimeter power sheet, buck section: TPS54331 with boot capacitor, catch diode, inductor and feedback divider" width="900">
+</p>
+
+True-RMS block added on the `measure` sheet (`AD8436`, datasheet Fig. 40): the gain-stage
+buffer output is AC-coupled into the RMS converter, and `K2` selects either the direct buffer
+(DC) or the RMS output (AC) at the ADC.
+
+<p align="center">
+  <img src="media/schematic_rms.png" alt="AD8436 true-RMS block: input coupling, averaging and crest-factor capacitors, output buffer and +12 V / -12 V rails" width="820">
 </p>
 
 <p align="center">
@@ -34,10 +42,10 @@ The design files below still describe the earlier frame version; they are update
 ## How it works
 
 ```
-Shrouded Jacks ─► HRC Fuses/MOV/GDT ─► 10MΩ Div / Shunts / 4WΩ ─► ADG1408 + OPA2188 + AD8436 ─► AD7175-2
-                                                                                                    │
-STM32G431CBT6 ◄────────── 2x ISO7741 SPI Barrier (5 mm PCB Slot) ───────────────────────────────────┘
-  └──► 3.5" 480x320 IPS TFT + 2x EC11 + Buzzer + M24C64 + Isolated USB-C SCPI
+Shrouded Jacks ─► HRC Fuses/MOV/GDT ─► 10MΩ Div / Shunts ─► ADG1408 ─► OPA2188 gain ─┬─► K2 ─► AD7175-2
+                                                                                      └─► AD8436 ─► K2
+STM32G431CBT6 ◄────────── 2x ISO7741 SPI Barrier (5 mm PCB Slot) ◄────────────────────────────┘
+  └──► 4.0" 480x480 IPS TFT + 2x EC11 + Buzzer + M24C64 + Isolated USB-C SCPI
 ```
 
 Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibration procedures are in **[multimeter.md](multimeter.md)**.
@@ -70,8 +78,9 @@ multimeter.tex         printable writeup
 
 - [x] Requirements, architecture, full BOM (`2026-11-19`)
 - [x] KiCad libraries (`lib/`) + datasheets (`datasheets/`)
+- [x] Schematic: `power`, `protection`, `measure` (incl. `AD8436` true-RMS); `mcu` and `interface` still empty
 - [ ] Safety Wave 0 CAT II clearance & HRC fuse layout
-- [ ] Schematic & 4-layer PCB
+- [ ] 4-layer PCB
 - [ ] Firmware & transfer calibration
 
 ## License

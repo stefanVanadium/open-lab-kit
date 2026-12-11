@@ -16,6 +16,7 @@ __pycache__/
 
 # MCP tool state and autosave backups
 .kicad-mcp/
+output/
 *.bak
 .history/
 multimeter-erc.rpt

@@ -31,10 +31,11 @@ Front Shrouded Jacks (V/Ω, COM, mA/SENSE, 10A)
   ├── HRC Fuses (500mA, 10A) + MOV + GDT + PTC Clamp
   ├── 10 MΩ Divider (10x 1MΩ 1206 0.1%) + TQ2-5V Relays + ADG1408 MUX
   ├── Shunts: 10 mΩ (10A) / 100 mΩ (400mA) / 10 Ω (4mA)
-  ├── OPA2188 (>10 GΩ Input Buffer & 4WΩ Current Source)
-  └── AD8436 (Monolithic True-RMS-to-DC, AC/AC+DC)
-        └──► AD7175-2 (24-bit ADC) ◄── ADR4525B (2.5V, 2ppm/°C)
-               ▲ (Floating Measurement Core — ±5 V linear from B1212S-2WR2)
+  ├── OPA2188 gain (x1 / x10.09 / x101 / x25 / x62.9) → OUT_BUF
+  ├── AD8436 (True-RMS, AC-coupled from OUT_BUF) → RMS_OUT
+  └── K2 selects OUT_BUF (DC) or RMS_OUT (AC) → AD7175-2 (24-bit ADC)
+         ◄── ADR4525B (2.5 V, 2 ppm/°C)
+         (Floating Measurement Core — ±12 V from B1212S-2WR2)
 ═══════════════╪══════ 5 mm PCB Isolation Slot ═══════════════════════════════
                ▼ (2x ISO7741DWR SPI Isolation)
 DIN 41612 F Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
@@ -46,7 +47,7 @@ DIN 41612 F Backplane (+48 V SELV, +5 V_SB, USB/I2C/TRIG/ESTOP#)
 ```
 
 - **Why `AD7175-2` + `ADR4525B` (`5.5` digits) instead of `ADS1115` or `4.5-digit` DMM chipset:** `AD7175-2` reaches `24` noise-free bits at `5–20 SPS` (`~20` bits even at `2.5 kSPS`) and integrates programmable input buffers + `50/60 Hz` simultaneous line-cycle rejection. Paired with `ADR4525B` (`2 ppm/°C`), it achieves real `200,000`-count (`0.012%` class) stability so you can use `multimeter/` to calibrate `bench_psu/` and `electronic_load/`!
-- **Why `AD8436` dedicated True-RMS IC:** calculating RMS digitally across wide bandwidths (`50 Hz – 100 kHz`) requires fast sampling and careful anti-aliasing. `AD8436` computes true RMS in analog up to `1 MHz` `-3 dB` (`1%` accuracy to `65 kHz`, crest factor up to `10`), feeding a clean DC voltage straight into `AD7175-2` (`±5 V` linear rails).
+- **Why `AD8436` dedicated True-RMS IC:** calculating RMS digitally across wide bandwidths (`50 Hz – 100 kHz`) requires fast sampling and careful anti-aliasing. `AD8436` computes true RMS in analog up to `1 MHz` `-3 dB` (`1%` accuracy to `65 kHz`, crest factor up to `10`), feeding a clean DC voltage straight into `AD7175-2` (`±12 V` rails, output 0–2.5 V).
 - **Why `2× ISO7741DWR` + floating front-end:** keeps the entire measurement section floating (`±300 V` CAT II common-mode vs Earth and PC USB) without running high-voltage common-mode wires through the front panel buttons or `3.5"` TFT!
 - **Why `10× RT1206BRD071ML` (`1 MΩ 0.1%`) in series:** a single `1206` resistor is only rated to `200 V` working voltage; `10` in series shares `300 V RMS` (`425 Vpk`) across `10` elements (`< 43 V` per resistor), avoiding voltage-coefficient drift and breakdown!
 
@@ -217,9 +218,41 @@ Shunts: `10 mΩ` (`100 mV` at `10 A`), `100 mΩ` (`40 mV` at `400 mA`), `10 Ω` 
 
 Not drawn yet, in this order:
 
-- the `TQ2-5V` range relays: the pin arrangement is a figure in `datasheets/TQ2-5V.pdf`, not extractable as text, so the contacts are not wired;
-- the gain stage (`OPA2188` + `ADG1408`) with `1× / 10× / 100×`;
-- the `MOV-14D471K` footprint (KiCad ships 12 mm discs only; needs a 14 mm, 7.5 mm pitch land pattern from the datasheet).
+- the `MOV-14D471K` footprint (KiCad ships 12 mm discs only; needs a 14 mm, 7.5 mm pitch land pattern from the datasheet);
+- the Ohms current source (2-wire / 4-wire), diode, continuity latch and capacitance blocks — `U6` inputs `S5..S8` are left free for them.
+
+### True-RMS block and signal path (`2026-12-11`)
+
+The gain-stage output (`OUT_BUF`, after the second `OPA2188` buffer) feeds `K2`, a `TQ2-5V`
+DPDT that selects the ADC input: de-energised = `OUT_BUF` (DC), energised = `RMS_OUT` (AC).
+The RMS converter therefore sits **after** the range/gain stage, not before it: the divider
+and shunt signals are already scaled to 0–2.5 V, which is inside the `AD8436` input range and
+keeps the 10 MΩ bias resistor (`R70`) from loading the 10 MΩ divider.
+
+| Part | Value | Source |
+|---|---|---|
+| `CAC` | 1 µF input coupling | `AD8436` datasheet Fig. 40 (p.15) uses 0.47 µF; 1 µF keeps the corner far below 50 Hz (0.016 Hz with 10 MΩ) |
+| `R70` | 10 MΩ, `IBUFIN+` to `IGND` | datasheet p.14, Fig. 33 |
+| `C71` | 10 µF, `RMS` to `IBUFOUT` | datasheet Fig. 40 |
+| `C72` | 4.7 µF, `IGND` to `GNDA` | datasheet p.15 (single-supply note) and Fig. 39 |
+| `C73` | 3.3 µF, `OUT` to `GNDA` (LPF) | datasheet Fig. 40 |
+| `C74` | 10 µF, `CAVG` to `+12VA` | datasheet Fig. 40 |
+| `C75` | 0.1 µF, `CCF` to `+12VA` | datasheet Fig. 40 |
+| Rails | ±12 V (`B1212S-2WR2`, 2 W) | power sheet |
+
+Not connected, per Fig. 40: `SUM` (20), `IBUFGN` (6, unity gain), `DNC` (1, 7), exposed pad (21).
+Pin numbers are the LFCSP-20 (`CP-20-10`) numbers from datasheet p.5.
+
+Open on this block:
+
+- **AC+DC is not implemented.** The input is AC-coupled, so the RMS reading is AC-only. An
+  AC+DC mode needs a switch across `CAC`; no spare relay pole is allocated.
+- **Crest factor 10 only at low input.** At the 2.5 V rms full scale the peak is 3.5 V; the
+  `AD8436` input limit (8.5 V p-p) allows CF ≈ 1.7. The datasheet's CF = 10 figure is at
+  300 mV rms, so only the lower AC ranges keep the full crest factor.
+- **No simulation of the AC path yet.** The values are the datasheet application circuit, not
+  a simulated bandwidth / step response.
+- **Accuracy:** `AD8436` is ±0.5 % typical; the 0.012 % target applies to the DC path only.
 
 ### Protection verification (`2026-12-11`)
 
@@ -236,12 +269,13 @@ Checked against the datasheets in `datasheets/` and the numbers above.
 | Gain taps | `1 / 10.09 / 101` (`0.9 %` and `1 %` high) | `1 / 10.09 / 101` | pass, calibrated |
 | `2 V` / `200 mV` ranges | `1.98 V` / `197.8 mV` FS via the `20 V` tap | matches | pass, calibrated |
 | Current ranges | `10 A` needs `×25`; `400 mA` and `4 mA` need `×62.5` | `×25` (`RF4 24 k` on `S4`) and `×62.9` (`RF5 61.9 k` on `S5`) | pass (`0.6 %` high, calibrated) |
-| `AD8436` true-RMS block | in the measurement path | not drawn yet | **open** |
-| LCSC codes | every LCSC part | `94/111`; 17 missing (jacks, HRC fuses, `2N7002`, `BAV99` half, precision resistors) | open |
+| `AD8436` true-RMS block | in the measurement path | drawn on `measure`: `RMS_IN`, `RMS_OUT`, `CAC`, `C71..C75`, `R70`; netlist checked | pass |
+| `K2` RMS select | DC = `OUT_BUF`, AC = `RMS_OUT` | `K2.3/8` = `ADC_AIN0`, `2/9` = `OUT_BUF`, `4/7` = `RMS_OUT` | pass |
+| LCSC codes | every LCSC part | 20/122 missing (jacks, HRC fuses, `MOV` footprint, `2N7002`, `BAV99` half, 0.1 % resistors); 3 more marked `TBD` (4.7 µF, 3.3 µF, 10 MΩ) | open |
 | Relay and mux control | 9 lines from the MCU (`CTRL_K1..3`, `FUNC_A0..2`, `GAIN_A0..2`) | no isolation part allocated; 2 spare `ISO7741` give 8 channels | **open: one `74HC595` behind a spare `ISO7741` (3 wires) drives all 9** |
 | ERC | only nets that wait for `mcu` | 9 errors: 6 mux control + 3 SPI; 15 warnings (`ground_pin_not_ground` ×2, single-label ×13) | expected until `mcu` |
 
-## Status (`2026-12-10`)
+## Status (`2026-12-11`)
 
 Interface: the module targets **[MODULE_INTERFACE.md](../MODULE_INTERFACE.md) v0.2** (modules couple directly, `CAN-FD`, no `DIN 41612` connector, no frame). Every `FRAME.md` reference below is kept as history and is superseded.
 
@@ -252,17 +286,20 @@ Done:
 - [x] Buck block wired (`2026-12-10`): `PH` = `U1.8`-`C1.2`-`L1.1`-`D1.1`, `BOOT` = `U1.1`-`C1.1`, `VSENSE` = `U1.5`-`R1.2`-`R2.1`, `COMP` = `U1.6`-`R4.1`, `SS` = `U1.4`-`C2.1`, `EN` = `U1.3`-`R3.2`. Net membership checked in the exported netlist (18 nets; `GND` 21 pins, `+5V` 11, `+12V` 5).
 - [x] `measure` sheet drawn (`2026-12-10`): `AD7175-2` + `ADR4525B` on the floating side, floating `12 V → 5 V` buck, one `ISO7741` (3 forward + 1 reverse), internal `16 MHz` clock. `+5VA` 15 pins, `GNDA` 27 (joins the power sheet), `+2V5` 5.
 - [x] `protection` sheet, first block (`2026-12-10`): 4 jacks, HRC fuses, `MOV`/`GDT`/`PTC`, the `10 × 1 MΩ` string and the two bottom legs, `10 mΩ` / `100 mΩ` shunts. Relay switching and the gain stage are the next block.
-- [x] `protection` completed (`2026-12-11`): `K1` range relay, `K2` AC/DC relay, `K3` 4 mA/400 mA relay, relay drivers, function mux `U6` (`ADG1408`), gain stage `U4`/`U5` (`1 / 10.09 / 101`), AC coupling `CAC`, relay drivers with flyback. Verified against the datasheets and the netlist (table above). Open: control-line isolation, `AD8436` block, some LCSC codes.
+- [x] `protection` completed (`2026-12-11`): `K1` range relay, `K2` RMS select relay, `K3` 4 mA/400 mA relay, relay drivers, function mux `U6` (`ADG1408`), gain stage `U4`/`U5` (`1 / 10.09 / 101`), buffer `OUT_BUF`, relay drivers with flyback. Verified against the datasheets and the netlist (table above). Open: control-line isolation, some LCSC codes.
+- [x] `measure` true-RMS block (`2026-12-11`): `AD8436` `U7` with the datasheet Fig. 40 circuit, input `RMS_IN` (AC-coupled `CAC` from `OUT_BUF`), output `RMS_OUT` selected by `K2`, `C71..C75`, `R70`, `±12 V` rails. 9 new parts, net membership checked (`RMS_IN`, `RMS_OUT`, `RMS_IBUF`, `RMS_IGND`, `RMS_CORE_OUT`, `RMS_CORE_IN`, `RMS_CAVG`, `RMS_CCF`).
+- [x] Full ERC (`2026-12-11`): **9 errors, 15 warnings**, all 9 expected until `mcu` drives the 6 mux address lines and 3 SPI inputs; the warnings are 13 single-label (control lines / SPI) plus 2 `VSS`-on-`GNDA` warnings.
 - [x] `PWR_FLAG` on `+12V`, `+5V`, `GND` only; values hidden so the rail labels stay readable. `EN` is a wire as well (`C2` moved horizontal to clear the `EN` channel).
 - [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).
 - [x] Render of the power sheet: `media/schematic_power.png`.
 
 Next:
-- [ ] Set electrical pin types in `lib/multimeter.kicad_sym` (power_in for supplies, input/output for SPI/GPIO) so ERC can catch real conflicts. This is the cause of the 23 warnings.
-- [ ] Module width: **2 units (220 × 90 mm) proposed, TBD** — with the `2026-12-10` display decision a 2-unit module carries a `4.0"` `480 × 480` IPS; controller and front-panel header TBD. Blocks the front panel and the enclosure.
-- [ ] `protection` sheet (CAT II front end) and `measure` sheet (`AD7175-2`, `ADR4525B`, `AD8436`).
-- [ ] `interface` sheet: 4 face sites, face switches, `CAN-FD`, hot-swap — waits for the CAN message set and the power-class protocol.
-- [ ] Divider and shunt ratio calculations for `200 mV / 2 V / 20 V / 300 V`.
+- [ ] Control-line isolation: 9 lines (`CTRL_K1..3`, `FUNC_A0..2`, `GAIN_A0..2`); plan is one `74HC595` on the floating side driven by 3 wires through a spare `ISO7741`.
+- [ ] `mcu` sheet: STM32, USB-C, front-panel header — blocked by the display controller choice (`ST7796S` SPI cannot drive 480 × 480).
+- [ ] `interface` sheet: 4 face sites, face switches, `CAN-FD`, hot-swap, and the missing 48 V → 12 V input converter (the `power` sheet starts at `+12V`; nothing drives it yet).
+- [ ] Ohms current source (2-wire / 4-wire), diode, continuity latch, capacitance blocks (`U6.S5..S8` free).
+- [ ] `MOV-14D471K` footprint and the remaining LCSC codes / footprints (jacks, HRC fuse clips, `2N7002`, `BAV99`, 0.1 % resistors).
+- [ ] AC path simulation: gain stage + `AD8436` bandwidth / step response; AC+DC switch across `CAC`.
 
 ## Status history (`2026-11-19`)
 
