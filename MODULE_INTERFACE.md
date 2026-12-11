@@ -94,10 +94,13 @@ So a full kit at worst case does not fit one 1 kW power module, and it does not 
 | S6 | `SGND` | signal ground, same net as `GND_BUS`, separate contact for clean CAN / trigger return |
 | S7, S8 | reserved | for v0.2 (for example a 10 MHz reference); unconnected in v0.1 |
 
-**Contact system (v0.2):**
-- Every coupling face of a module is **flat**: a small face PCB with **hard-gold pads** (electrolytic hard gold 0.8–1.3 µm over nickel, not ENIG), two large power pads (`+48V_BUS`, `GND_BUS`) and the 8 signal pads at 2.54 mm pitch. Nothing sticks out of the module and nothing is recessed deep, so top/bottom faces are as simple as the sides.
-- The **coupler plate carries every spring contact**, on both sides: 6–8 high-current pogo pins per power pole (30 A class pins run at ≤ 5 A each, for current sharing margin; candidate CFE `BP38111`, *datasheet, force, stroke, voltage rating and price still to be obtained*), plus 8 signal pogo pins (2 A class, for example LCSC `C5280862` type).
-- v0.1 tried Amass XT60PW: the CAD check showed a 28 mm deep recess, right-angle parts that cannot be soldered back to back on the coupler, and a riser board per top/bottom face. Rejected.
+**Contact system (v0.3, decided 2026-12-11):**
+- **Power: Anderson Powerpole PP15/45** (genderless `1327` housings, UL1977 600 V, hot-plug rating 45 A at 72 V DC for 250 cycles, silver contacts 10 000 cycles; DS-PP1545). Each face PCB carries a 2 × 2 Powerpole block (P1, P2 `+48V_BUS`; P3, P4 `GND_BUS`) on **25 A PCB contacts** (`1317G1` right angle or `1317G3` straight; holes Ø1.8 mm, 7.9 mm pole pitch, Anderson drawing 113881S1 rev 15). Two poles in parallel → 50 A per polarity, the link needs 30 A.
+- Anderson specifies PCB contacts for mating **with wire contacts only**, so two face PCBs never mate directly. The **coupler** carries the matching Powerpole block on **wire contacts**, the two sides joined by short 10–12 AWG links. It is still the only wear part, cheap and replaceable.
+- **Signals:** the face PCB has 8 **hard-gold pads** at 2.54 mm pitch (electrolytic hard gold 0.8–1.3 µm over nickel, not ENIG); the coupler carries 8 spring pins per side (Mill-Max `0985` class: 2 A continuous, 20 mΩ max, catalog; part number to fix with the face PCB).
+- `GND_BUS` first-make: Anderson has a pre-mate ground PCB contact (`1836G1`, 45 A); otherwise stagger the coupler contacts. *To decide with the face PCB.*
+- The Powerpole block sits in a recess in the face; the recess depth, the `1462G1` panel clamp cutout and the coupler thickness are set in FreeCAD together with the face PCB (drawings for `1327` and `1462G1` still to be obtained).
+- Rejected: Amass XT60PW as the coupling contact (v0.1: 28 mm deep recess, right-angle parts cannot sit back to back on the coupler, riser board per top/bottom face); 30 A pogo pins for power (CFE `BP38111`: MOQ 10 000, no samples; Same Sky `CPG-91-SMT-B`: rated 12 V DC). Inside the module, XT60PW + JST PH stay as the **cable** from each face PCB to the Mainboard (bench_psu `bus` sheet).
 - Hot-plug: no contact switches current while mating, because the face switch (§4.2) closes only after `PRESENT` sees the coupler fully seated. The `PRESENT` pin is the shortest, so it mates last and breaks first.
 - Signal lines stay ≤ 5 V.
 
@@ -156,7 +159,7 @@ A module sold alone gets a **single-module power adapter**: a small external 48 
 
 ## 7. Open questions
 
-1. High-current spring contact. CFE `BP38111` drawing ([datasheet](module_housing/datasheets/CFE_BP38111.pdf), rev A0 2016-11-05): 30 A / 12 V DC max per pin, contact resistance ≤ 30 mΩ, 200 g ± 20 % at 2.1 mm working stroke (2.5 mm max), 20 000 cycles, plunger Ø4 with R5 tip, barrel Ø5 × 9.5 mm, flange Ø6.5 × 2 mm, 17 mm long, 0.75 µm Au plunger. The drawing asks for a 3 s delay before more than 1 A flows (our face switch does this). Open: the 48 V rating (ask CFE), price and stock, and the contact loss: at the 30 mΩ maximum, 6 pins per pole at 5 A each dissipate 0.75 W per pin, so about 18 W per fully loaded coupler (4 contact rows). Fewer, more heavily loaded pins are worse (P = I²R per pin). Measure real resistance on samples. Coupler v0.3: staggered (zigzag) power pins, A-side and B-side pins offset like a D-sub/OBD row, so the barrels overlap and the plate shrinks from 25 mm to about 15 mm (approved by the team on 2026-12-10).
+1. ~~High-current spring contact~~ **Closed 2026-12-11:** CFE declined `BP38111` (MOQ 10 000, no samples) and its drawing rates it 30 A / 12 V DC per pin. Power moved to Anderson Powerpole (§4.1, contact system v0.3); spring pins stay for signals only.
 2. Latch: cam / quarter-turn latch plus two guide pins; magnets only for alignment. Choose after the spring force is known.
 3. Grid dimensions (110 × 90 × 230 mm): the CAD check showed the 160 × 100 mm bench_psu board does not fit lying flat in a 2-unit shell with 3 mm clearance when every face site sits at half depth. Move the face sites (or the board) in v0.2 of the CAD model.
 4. CAN-FD in a tower or block (mesh instead of a line): data rate and termination, in the two-module test.
