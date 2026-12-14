@@ -1,0 +1,63 @@
+(version 1)
+
+# ==============================================================================
+# bench_psu.kicad_dru — Custom DRC Rules (RULES-1, 2026-12-14)
+# Stackup: JLCPCB 4-layer JLC04161H-7628, 1.6 mm, 2 oz outer / 0.5 oz inner
+# Contracts: PLAN.md (SELV 60 V >= 0.6 mm, PE / isolation >= 2.5 mm)
+# ==============================================================================
+
+# --- 1. JLCPCB 4L 2oz outer manufacturing floors ---
+(rule "JLC_4L_2oz_outer_min_track"
+    (layer outer)
+    (constraint track_width (min 0.16mm)))
+
+(rule "JLC_4L_2oz_outer_min_clearance"
+    (layer outer)
+    (constraint clearance (min 0.16mm)))
+
+(rule "JLC_4L_inner_min_track"
+    (layer inner)
+    (constraint track_width (min 0.127mm)))
+
+(rule "JLC_4L_inner_min_clearance"
+    (layer inner)
+    (constraint clearance (min 0.127mm)))
+
+(rule "JLC_4L_min_via"
+    (constraint hole_size (min 0.20mm))
+    (constraint via_diameter (min 0.45mm))
+    (constraint annular_width (min 0.125mm)))
+
+(rule "JLC_4L_edge_clearance"
+    (constraint edge_clearance (min 0.30mm)))
+
+(rule "JLC_4L_hole_clearance"
+    (constraint hole_clearance (min 0.25mm)))
+
+# --- 2. High-voltage / SELV 60 V clearances (>= 0.6 mm per PLAN.md) ---
+# Exclude same-footprint pad pairs (package pitch < 0.6 mm on FETs/LM5177/U13)
+(rule "SELV_60V_HV48_clearance"
+    (condition "A.NetClass == 'HV48' && A.Net != B.Net && A.Parent != B.Parent")
+    (constraint clearance (min 0.60mm)))
+
+(rule "SELV_60V_OUT10A_clearance"
+    (condition "A.NetClass == 'OUT10A' && A.Net != B.Net && A.Parent != B.Parent")
+    (constraint clearance (min 0.60mm)))
+
+(rule "SELV_60V_PRE_SW_clearance"
+    (condition "A.NetClass == 'PRE_SW' && A.Net != B.Net && A.Parent != B.Parent")
+    (constraint clearance (min 0.60mm)))
+
+# --- 3. PE & Galvanic Isolation (GND_BP <-> floating secondary >= 2.5 mm) ---
+(rule "PE_isolation_clearance"
+    (condition "A.NetClass == 'PE' && A.Net != B.Net")
+    (constraint clearance (min 2.50mm)))
+
+(rule "Galvanic_isolation_BP_to_floating"
+    (condition "(A.NetName == 'GND_BP' || A.NetName == '+48V_BP' || A.NetName == '+48V_BUS') && (B.NetName == 'PGND' || B.NetName == 'AGND' || B.NetName == 'GND_D' || B.NetName == '+48V_ISO' || B.NetName == 'V_PRE' || B.NetName == 'OUT_N')")
+    (constraint clearance (min 2.50mm)))
+
+# --- 4. Sense / Kelvin protection ---
+(rule "SENSE_clearance_from_PRE_SW"
+    (condition "A.NetClass == 'SENSE' && B.NetClass == 'PRE_SW' && A.Parent != B.Parent")
+    (constraint clearance (min 1.00mm)))

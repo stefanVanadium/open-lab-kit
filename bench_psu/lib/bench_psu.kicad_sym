@@ -4271,7 +4271,7 @@
     )
     (property
       "Footprint"
-      "bench_psu:TO-220-3_L10.0-W4.5-P2.54-L"
+      "Package_TO_SOT_THT:TO-220-3_Horizontal_TabUp"
       (at 0 -12.70 0)
       (effects (font (size 1.27 1.27) ) hide)
     )

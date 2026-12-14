@@ -1,0 +1,18 @@
+(footprint "Wakefield_SKV606021-AL"
+  (version 20240108)
+  (generator "pcbnew")
+  (layer "F.Cu")
+  (descr "Wakefield SKV606021-AL heatsink, 60 x 60 mm, four M3 mounting holes on 53 mm square; elevated above PCB on spacers")
+  (tags "heatsink SKV606021-AL M3")
+  (property "Reference" "REF**" (at 0 -31.8) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
+  (property "Value" "Wakefield_SKV606021-AL" (at 0 32) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (attr board_only exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
+  (fp_rect (start -30 -30) (end 30 30) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
+  (fp_text user "Fins along Y" (at 0 0 90) (layer "Dwgs.User") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_text user "${REFERENCE}" (at 0 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (model "${KIPRJMOD}/lib/bench_psu.3dshapes/Wakefield_SKV606021-AL.step"
+    (offset (xyz 0 0 4.5))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 0))
+  )
+)
