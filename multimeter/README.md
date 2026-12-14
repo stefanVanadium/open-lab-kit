@@ -44,7 +44,7 @@ The design files below still describe the earlier frame version; they are update
 - **True 5.5-digit precision (`200,000` counts)**: `AD7175-2` (`24-bit` Σ-Δ ADC) + `ADR4525B` (`2 ppm/°C`) + `0.1% 5 ppm/°C` thin-film dividers (`1 µV` on `200 mV`)
 - **Monolithic True-RMS (`AD8436`)**: accurate `AC` and `AC+DC` RMS up to `100 kHz` (crest factor `<= 10`)
 - **Full bench functions**: `DC/AC V (200 mV–300 V)`, `DC/AC I (4 mA / 400 mA / 10 A)`, `2W & 4W Kelvin Ω`, `Diode`, `Fast Continuity (<1 ms)`, `Capacitance`
-- **CAT II 300 V protection & galvanic isolation**: `10×` series `1 MΩ` HV divider, `MOV` + `GDT` + `PTC`, dual `500 V` HRC ceramic fuses, and `5 mm` isolated barrier (`ISO7741` + `B1212S`)
+- **CAT II 300 V protection & galvanic isolation**: `10×` series `1 MΩ` HV divider, `MOV-14D621K` + series `SJ800` GDT + `PTCCL05H100SBE` PTC + `BAV199` clamp, HRC fuses on the current jacks, and `>=8 mm` isolated barrier (`ISO7741` + `REM3.5E-1212D/R8/A`)
 - **Shared family UI**: `4.0"` `480 × 480` IPS (2-unit module, decision `2026-12-10`; controller TBD) with large digits + bargraph + Min/Max/Avg, `2× EC11`, `8` keys, `M24C64` EEPROM, isolated USB-C SCPI
 - **Plug-and-play PC / laptop / server telemetry**: SCPI + CSV/JSON through the `base` module (CAN-FD on the coupling faces, Ethernet to the PC), or isolated USB-C directly, driverless on Linux, macOS and Windows (CDC-ACM)
 
@@ -53,7 +53,7 @@ The design files below still describe the earlier frame version; they are update
 ```
 Shrouded Jacks ─► HRC Fuses/MOV/GDT ─► 10MΩ Div / Shunts ─► ADG1408 ─► OPA2188 gain ─┬─► K2 ─► AD7175-2
                                                                                       └─► AD8436 ─► K2
-STM32H7B0VBT6 ◄────────── ISO7741 SPI + control (5 mm PCB Slot) ◄──────────────────────────────┘
+STM32H7B0VBT6 ◄────────── ISO7741 SPI + control (>=8 mm PCB Slot) ◄──────────────────────────────┘
   └──► 4.0" 480x480 IPS TFT + 2x EC11 + Buzzer + M24C64 + Isolated USB-C SCPI
 ```
 

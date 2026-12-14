@@ -13,10 +13,10 @@ has a source or is marked as an estimate.
   `2026-12-14`** (local commits, not pushed); simulations in `multimeter/sim/`.
 - `main` is `d2d4978`; the branch includes the `origin/main` merge. No
   `multimeter/` conflicts.
-- Schematic: 5 sheets under `multimeter.kicad_sch`, **381 parts / 399 nets**
-  (`kicad-cli` netlist: 292 named + 107 `unconnected-*`).
+- Schematic: 5 sheets under `multimeter.kicad_sch`, **382 parts / 400 nets**
+  (`kicad-cli` netlist: 293 named + 107 `unconnected-*`).
   - `power` — done: `TPS54331` 12→5 V (comp `20k/4.7n` + `C186` 47p from SIM-1),
-    `AMS1117` 3V3, `LP5907` 3V3_A, `B1212S-2WR2` floating ±12 V, `B0505S-1WR3`
+    `AMS1117` 3V3, `LP5907` 3V3_A, `REM3.5E-1212D/R8/A` floating ±12 V, `B0505S-1WR3`
     isolated 5 V, and the **48 V → 12 V input** (`F3`, `C90`, `PS3`
     `SKM10C-12`, `C91..C95`).
   - `protection` — done: CAT II input, 10 MΩ divider, `K1` range, `K2` RMS
@@ -79,7 +79,7 @@ kicad-cli sch export pdf -o /tmp/mm.pdf multimeter.kicad_sch
 - The converter is on the **non-floating Earth/MCU side**, so 1.5 kVDC is
   enough; the “reinforced 5 kVAC” wording was removed from `multimeter.md`.
 - Load sum (§3): **2.63 W on 12 V**, **3.6 W at 48 V** with 20% margin;
-  **5.7 W** if `B1212S` runs at its 2 W maximum. 10 W has ~2.8× margin.
+  **6.0 W** if `REM3.5E` runs at its 3.5 W maximum. 10 W has ~2.8× margin.
 - Still open: `MODULE_INTERFACE.md`/`ROADMAP.md` say **20 W**. That is a
   shared-file change and needs its own PR; do not edit it in the multimeter
   PR. `SKM10C-12` was 0 on LCSC on `2026-12-10`; `URB4812YMD-10WR3`
@@ -115,17 +115,13 @@ bus block from `bench_psu/bus.kicad_sch` adapted to the multimeter:
 
 ### 2.4 CAT II isolation barrier (safety, needs review)
 
-- `B1212S-2WR2` crosses the CAT II barrier and is rated **1500 VDC**
-  (datasheet). `ISO7741` is 5 kVrms; the PCB slot is 5 mm.
-- For CAT II 300 V the barrier is expected to be **reinforced**; 1.5 kVDC is
-  basic-class. The docs call the 48→12 “reinforced”, but the part that
-  actually crosses the measurement barrier is `B1212S`.
-- Options:
-  1. Use a **reinforced** isolated DC-DC for the floating ±12 V (5 kVAC
-     class), or
-  2. keep `B1212S` and write a safety case with the 5 mm slot + 5 kVrms
-     isolators (needs a safety review; do not assume it passes), or
-  3. move the floating supply to a certified barrier module.
+- `REM3.5E-1212D/R8/A` crosses the CAT II barrier: reinforced, 8 kVDC / 4 kVAC,
+  2 MOPP, 250 VAC working voltage, >8 mm clearance/creepage (datasheet).
+  `ISO7741` is 5 kVrms; the PCB slot must be >=8 mm, not the old 5 mm.
+- The remaining CAT II question is the **250 VAC working voltage rating vs
+  300 V CAT II**: a formal IEC 61010-1 review is still required before PCB.
+- Options: keep `REM3.5E` with a written safety case + >=8 mm slot, or move
+  the floating supply to a certified 300 V CAT II barrier module.
 - **Do not freeze the PCB before this is resolved.**
 
 ---
@@ -144,7 +140,7 @@ bus block from `bench_psu/bus.kicad_sch` adapted to the multimeter:
 | **Subtotal 5 V** | | **1.60 W** | |
 | `TPS54331` 12→5 V | 1.60 / 0.90 | **1.77 W** | 90% assumed |
 
-### 3.2 Floating side (from `B1212S-2WR2`)
+### 3.2 Floating side (from `REM3.5E-1212D/R8/A`)
 
 | Load | Calculation | Power | Source |
 |---|---|---:|---|
@@ -153,13 +149,13 @@ bus block from `bench_psu/bus.kicad_sch` adapted to the multimeter:
 | ADR4525/OPA2188/AD8436/ADG1408 | small | 0.06 W | datasheets |
 | Floating 5 V buck + ISO7741 + 595 | — | 0.15 W | estimate |
 | **Subtotal floating** | | **0.69 W** | |
-| `B1212S` at 80% | 0.69 / 0.80 | **0.86 W** | B1212S datasheet |
+| `REM3.5E` at 80% | 0.69 / 0.80 | **0.86 W** | RECOM datasheet |
 
 ### 3.3 Total
 
 - 12 V real: 1.77 + 0.86 = **2.63 W**.
 - +20% margin: **3.2 W**; at 48 V (89%): **3.6 W**.
-- If `B1212S` runs at its 2 W maximum: 1.77 + 2.5 = 4.27 W → **5.7 W** at 48 V.
+- If `REM3.5E` runs at its 3.5 W maximum: 1.77 + 3.5/0.8 = 6.15 W → **6.0 W** at 48 V (round).
 - `SKM10C-12` (10 W) fits both; a 5 W part would be marginal.
 - **Implemented on the power sheet (`2026-12-14`):** `F3`, `C90`, `PS3`,
   `C91..C95`. The diagram is at `multimeter/power.kicad_sch`, group
@@ -227,6 +223,15 @@ bus block from `bench_psu/bus.kicad_sch` adapted to the multimeter:
 
 ---
 
+### 4.1 CAT II / power fixes (`2026-12-14`)
+
+- `PS1`: `B1212S-2WR2` (single 12 V output wired as ±12 V, `GNDA` floating, 1.5 kVDC basic) replaced with `REM3.5E-1212D/R8/A` (dual ±12 V, 3.5 W, 8 kVDC/4 kVAC, 2 MOPP, >8 mm, `Com` tied to `GNDA`).
+- `MOV1`: `MOV-14D471K` → `MOV-14D621K` (385 Vrms), now **in series** with `SJ800` GDT (800 V) instead of the old 90 V GDT directly across the input.
+- `PTC1`: `SMD1812P110TF` (8 V) → `PTCCL05H100SBE` (600 V, 10 mA).
+- `DIV` clamp: `BAV199` (3 pA typ leakage) pin 3 = `DIV`, pin 1 = `-12VA`, pin 2 = `+12VA`.
+- `F1` 500 mA HRC moved from `J1` to the mA jack `J3`; `J4` keeps the 10 A fuse. Footprints and 10 kA HRC holder choice still need the footprint/LCSC audit.
+- Open: formal IEC 61010-1 review (250 VAC working voltage + creepage on the actual PCB), HRC holder footprints, `MOV-14D621K` footprint; the front-end topology/bias/leakage issues in `sim/README.md` remain.
+
 ## 5. Verification gaps
 
 ### 5.1 Footprints vs datasheet land patterns
@@ -241,8 +246,8 @@ for the imported footprints. First result:
   footprint is derived and within the package tolerances. Confirm with
   IPC-7351 before the PCB.
 
-Still to check: `AD7175` TSSOP-24, `ISO7741` SOIC-16, `TQ2`, `B1212S`/`B0505S`,
-`WSL2512`, `RT1206`, `MOV-14D471K`, `PTC` F1812, `TPS54331`, `ADR4525`,
+Still to check: `AD7175` TSSOP-24, `ISO7741` SOIC-16, `TQ2`, `REM3.5E`/`B0505S`,
+`WSL2512`, `RT1206`, `MOV-14D621K`, `PTCCL05H100SBE`, `SJ800`, `TPS54331`, `ADR4525`,
 `OPA2188`, `ADG1408` (standard KiCad TSSOP-16), `AMS1117`, `LP5907`, `SS14`,
 `L` 22 µH, jacks/fuses.
 
@@ -256,7 +261,7 @@ Still to check: `AD7175` TSSOP-24, `ISO7741` SOIC-16, `TQ2`, `B1212S`/`B0505S`,
   `Y1`, `J5..J7`) — LCSC codes for `U17`, `Y1`, `J5`, `J6`, `J7`, `U18`,
   `U19`, `U20`, `U21` and passives are in the library; total is now
   **171 parts / 246 netlist nets**.
-- `MOV-14D471K` needs a 14 mm disc, 7.5 mm pitch land pattern; KiCad has
+- `MOV-14D621K` needs a 14 mm disc, 7.5 mm pitch land pattern; KiCad has
   12 mm only.
 - The 4 mm jacks and HRC fuse clips need footprints.
 
@@ -267,8 +272,8 @@ Still to check: `AD7175` TSSOP-24, `ISO7741` SOIC-16, `TQ2`, `B1212S`/`B0505S`,
   ambient or continuous 10 A it needs derating. Options: `WSL2816` 10 mΩ
   (2 W), a 5 mΩ shunt with a different gain, or parallel shunts. Verify the
   10 A path and Kelvin sense.
-- **CAT II**: 5 mm slot/creepage, HRC fuses, MOV/GDT/PTC ratings, and the
-  `B1212S` barrier need a safety review; the PCB creepage is not checked yet.
+- **CAT II**: >=8 mm slot/creepage, HRC fuses, MOV/GDT/PTC ratings, and the
+  `REM3.5E` barrier need a safety review (250 VAC working vs 300 V CAT II); the PCB creepage is not checked yet.
 - **Relays**: `TQ2` contact rating vs 400 mA/4 mA (fine), but verify the
   contact rating and the 10 A path does not go through a relay.
 
@@ -339,14 +344,14 @@ enclosure, BOM, `README.md` and `code.md` now use `STM32H7B0VBT6` +
   order day. `SKM10C-12` had 0 on LCSC; `URB4812` had 40.
 - Footprint land patterns: only `AD8436` checked; no recommended pattern in
   the AD8436 datasheet.
-- `B1212S` CAT II suitability; the 5 mm slot/creepage is a design target,
+- `REM3.5E` CAT II suitability (250 VAC working rating); the >=8 mm slot/creepage is a design target,
   not measured.
 - 10 A shunt thermal derating at ambient.
 - The `annotation errors` netlist warning (pre-existing).
 - Simulation model limits (`sim/README.md`): TPS54331 is a behavioural average
   current-mode model (no ripple/input voltage/current limit); ADG1408 is
   behavioural (Ron 5 Ω, no charge injection); OPAx188 is the TI PSpice model;
-  AD8436, AD7175-2, LDOs, B1212S and interface transients are not simulated.
+  AD8436, AD7175-2, LDOs, `REM3.5E` and interface transients are not simulated.
 - `+3V3_A` has no load in the schematic.
 
 ---
@@ -358,6 +363,6 @@ enclosure, BOM, `README.md` and `code.md` now use `STM32H7B0VBT6` +
 - `bench_psu/bench_psu.md`, `bench_psu/power_in.kicad_sch`,
   `bench_psu/bus.kicad_sch`, `bench_psu/bench_psu_schematic.pdf` page 3.
 - Datasheets in `multimeter/datasheets/`: `AD8436JCPZ`, `AD7175-2BRUZ`,
-  `B1212S-2WR2`, `B0505S-1WR3`, `TQ2-5V`, `WSL2512R0100FEA`, `STM32G431CBT6`,
+  `REM3.5E-1212D/R8/A`, `B0505S-1WR3`, `TQ2-5V`, `WSL2512R0100FEA`, `STM32H7B0VBT6`,
   `CH343P`, `TPS54331DR`.
 - `bench_psu/datasheets/SKM10C-12.pdf`.

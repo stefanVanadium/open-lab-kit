@@ -2876,6 +2876,29 @@
 			)
 			(embedded_fonts no)
 		)
+	
+		(symbol "multimeter:REM3.5E-1212D_R8_A"
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (property "Reference" "PS" (at 0 12.70 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "REM3.5E-1212D/R8/A" (at 0 -15.24 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "multimeter:DIP24_RECOM_REM3.5E_THT" (at 0 -17.78 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "https://g.recomcdn.com/media/Datasheet/pdf/.fxsVeqVX/.t3b3b2392fcdcb6dd1819/Datasheet-256/REM3_5E.pdf" (at 0 -20.32 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Manufacturer" "RECOM" (at 0 -22.86 0) (effects (font (size 1.27 1.27)) hide))
+    (property "MPN" "REM3.5E-1212D/R8/A" (at 0 -25.40 0) (effects (font (size 1.27 1.27)) hide))
+    (symbol "REM3.5E-1212D_R8_A_0_1"
+      (rectangle (start -5.08 10.16) (end 12.70 -10.16) (stroke (width 0.254) (type default)) (fill (type background)))
+    )
+    (symbol "REM3.5E-1212D_R8_A_1_1"
+      (pin power_in line (at -10.16 7.62 0) (length 5.08) (name "+Vin" (effects (font (size 1.27 1.27)))) (number "22" (effects (font (size 1.27 1.27)))))
+      (pin power_in line (at -10.16 5.08 0) (length 5.08) (name "+Vin" (effects (font (size 1.27 1.27)))) (number "23" (effects (font (size 1.27 1.27)))))
+      (pin power_in line (at -10.16 -5.08 0) (length 5.08) (name "-Vin" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+      (pin power_out line (at 17.78 7.62 180) (length 5.08) (name "+Vout" (effects (font (size 1.27 1.27)))) (number "14" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 17.78 0 180) (length 5.08) (name "Com" (effects (font (size 1.27 1.27)))) (number "16" (effects (font (size 1.27 1.27)))))
+      (pin power_out line (at 17.78 -7.62 180) (length 5.08) (name "-Vout" (effects (font (size 1.27 1.27)))) (number "11" (effects (font (size 1.27 1.27)))))
+    )
+  )
 	)
 	(junction
 		(at 139.7 106.68)
@@ -4173,158 +4196,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:+12VA")
-		(at 67.31 207.01 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1ef4aed4-2d7c-447e-98cb-73e40e28a2de")
-		(property "Reference" "#PWR097"
-			(at 67.31 200.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+12VA"
-			(at 67.31 201.93 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 67.31 207.01 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 67.31 207.01 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 67.31 207.01 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "8c359b55-414a-4d4e-9ed4-5efc48d04851")
-		)
-		(instances
-			(project "multimeter"
-				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
-					(reference "#PWR097")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:-12VA")
-		(at 67.31 201.93 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "247037db-57f4-44a8-b474-b93a3f7c3fb0")
-		(property "Reference" "#PWR101"
-			(at 67.31 195.58 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "-12VA"
-			(at 67.31 196.85 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 67.31 201.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 67.31 201.93 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 67.31 201.93 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "990c720c-9f12-49f8-be28-890cf59509f0")
-		)
-		(instances
-			(project "multimeter"
-				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
-					(reference "#PWR101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:+12V")
 		(at 49.53 176.53 0)
 		(unit 1)
@@ -5036,7 +4907,7 @@
 		)
 	)
 	(symbol
-		(lib_id "multimeter:B1212S-2WR2_C2992388")
+		(lib_id "multimeter:REM3.5E-1212D_R8_A")
 		(at 80.01 199.39 0)
 		(unit 1)
 		(body_style 1)
@@ -5047,85 +4918,55 @@
 		(dnp no)
 		(uuid "4a640309-a68f-4970-abee-b09b3e6e6f51")
 		(property "Reference" "PS1"
-			(at 80.01 195.58 0)
+			(at 80.01 186.69 0)
 			(show_name no)
 			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "B1212S-2WR2"
-			(at 80.01 203.2 0)
+		(property "Value" "REM3.5E-1212D/R8/A"
+			(at 80.01 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "multimeter:PWRM-TH_BXXXXS-1WR3"
+		(property "Footprint" "multimeter:DIP24_RECOM_REM3.5E_THT"
 			(at 80.01 199.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://g.recomcdn.com/media/Datasheet/pdf/.fxsVeqVX/.t3b3b2392fcdcb6dd1819/Datasheet-256/REM3_5E.pdf"
 			(at 80.01 199.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" ""
-			(at 80.01 199.39 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC Part" "C2992388"
+		(property "Manufacturer" "RECOM"
 			(at 80.01 199.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+			(effects (font (size 1.27 1.27)))
 		)
-		(pin "1"
-			(uuid "b238b437-c853-4b9e-a135-29e620edd34e")
+		(property "MPN" "REM3.5E-1212D/R8/A"
+			(at 80.01 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
 		)
-		(pin "2"
-			(uuid "04141d9d-238e-4304-8fcf-96dafd45f810")
-		)
-		(pin "4"
-			(uuid "021cdc6c-95e4-473c-b7c8-04e4c6476f26")
-		)
-		(pin "6"
-			(uuid "27284888-88ac-430d-b665-a3deba8025be")
-		)
+		(pin "2" (uuid "351814ef-60d1-438b-8d47-a2319ed72048"))
+		(pin "11" (uuid "d4c19fe4-ce5d-4914-b1cd-3a1c305a5fcf"))
+		(pin "14" (uuid "3025a761-0959-4313-8ee9-2bcacc9ac02d"))
+		(pin "16" (uuid "92b98ad1-6ec7-4752-bdd1-08a831f799ec"))
+		(pin "22" (uuid "d1607077-1178-4e84-9cd8-0713fe388b17"))
+		(pin "23" (uuid "2a4e35a0-8930-417d-87e7-d2d4a9da3774"))
 		(instances
 			(project "multimeter"
 				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
-					(reference "PS1")
-					(unit 1)
+					(reference "PS1") (unit 1)
 				)
 			)
 		)
@@ -8432,82 +8273,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 67.31 194.31 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ae79b525-3120-4cfd-aec5-c1d94fcd45bf")
-		(property "Reference" "#PWR024"
-			(at 67.31 200.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 67.31 199.39 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 67.31 194.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 67.31 194.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 67.31 194.31 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "767403d5-8b07-4f13-a0f6-2b57bcb78db0")
-		)
-		(instances
-			(project "multimeter"
-				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
-					(reference "#PWR024")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "multimeter:AMS1117-3.3")
 		(at 255.27 80.01 0)
 		(unit 1)
@@ -9162,82 +8927,6 @@
 		)
 	)
 	
-	(symbol
-		(lib_id "power:+12V")
-		(at 67.31 191.77 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e4d05c7e-788a-4cba-b365-419a0c7c0897")
-		(property "Reference" "#PWR004"
-			(at 67.31 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+12V"
-			(at 67.31 186.69 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 67.31 191.77 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 67.31 191.77 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 67.31 191.77 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "68d4b9d8-5ab7-45fe-b2f1-f0ee997a832b")
-		)
-		(instances
-			(project "multimeter"
-				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
-					(reference "#PWR004")
-					(unit 1)
-				)
-			)
-		)
-	)
 	(symbol
 		(lib_id "power:+5V")
 		(at 245.11 198.12 0)
@@ -10678,7 +10367,7 @@
 	(text "Step-down that makes the 5 V rail; the 3V3 LDOs and the isolated converters hang off it." (exclude_from_sim no) (at 22.0 33.0 0) (effects (font (size 1.6 1.6) (thickness 0.254) (color 0 0 200 1)) (justify left top)) (uuid "a9a73598-f717-4bde-bd24-29834e3ce6fe"))
 	(text "5 V to 3V3 and 3V3_A (LDOs)" (exclude_from_sim no) (at 222.0 26.0 0) (effects (font (size 2.54 2.54) (thickness 0.254) (color 0 0 200 1) (bold yes)) (justify left top)) (uuid "f0b3ab4f-9976-4982-86ee-c3df744a7a25"))
 	(text "AMS1117 for the digital rail, LP5907 for the low-noise analog 3V3_A." (exclude_from_sim no) (at 222.0 33.0 0) (effects (font (size 1.6 1.6) (thickness 0.254) (color 0 0 200 1)) (justify left top)) (uuid "f9bcf117-b25c-42e8-9a59-d9a91214f253"))
-	(text "Floating +/-12 V (B1212S)" (exclude_from_sim no) (at 22.0 160.0 0) (effects (font (size 2.54 2.54) (thickness 0.254) (color 0 0 200 1) (bold yes)) (justify left top)) (uuid "7fc62bd8-2f57-41c5-bd9d-caae69667a25"))
+	(text "Floating +/-12 V (REM3.5E-1212D, reinforced)" (exclude_from_sim no) (at 22.0 160.0 0) (effects (font (size 2.54 2.54) (thickness 0.254) (color 0 0 200 1) (bold yes)) (justify left top)) (uuid "7fc62bd8-2f57-41c5-bd9d-caae69667a25"))
 	(text "Isolated rails for the CAT II measurement core; GNDA is the floating ground." (exclude_from_sim no) (at 22.0 167.0 0) (effects (font (size 1.6 1.6) (thickness 0.254) (color 0 0 200 1)) (justify left top)) (uuid "e5897e18-0dcf-41b3-a921-137a1a1c724a"))
 	(text "Isolated 5 V for USB (B0505S)" (exclude_from_sim no) (at 222.0 160.0 0) (effects (font (size 2.54 2.54) (thickness 0.254) (color 0 0 200 1) (bold yes)) (justify left top)) (uuid "8b2f97ef-e4c0-4192-826f-2b60310e5da6"))
 	(text "Powers the floating side of the USB-UART isolation." (exclude_from_sim no) (at 222.0 167.0 0) (effects (font (size 1.6 1.6) (thickness 0.254) (color 0 0 200 1)) (justify left top)) (uuid "1eade53c-0d38-404a-a2f1-958da14912f2"))
@@ -13233,11 +12922,6 @@
 		(uuid "45afec60-12d6-4608-846e-5b1c3e4b774b")
 	)
 	(wire
-		(pts (xy 67.31 191.77) (xy 72.39 191.77))
-		(stroke (width 0) (type solid))
-		(uuid "45dc9bb8-79eb-49f3-aff6-07505c07fb4b")
-	)
-	(wire
 		(pts (xy 238.76 82.55) (xy 243.84 82.55))
 		(stroke (width 0) (type solid))
 		(uuid "4d246b6d-8247-4e81-b6ed-9eee37474562")
@@ -13393,11 +13077,6 @@
 		(uuid "9355a99e-28f2-42d1-9b22-d50b9a335ae3")
 	)
 	(wire
-		(pts (xy 67.31 201.93) (xy 72.39 201.93))
-		(stroke (width 0) (type solid))
-		(uuid "99ad4294-9880-42a8-907f-ecbdf07a6c1f")
-	)
-	(wire
 		(pts (xy 139.7 119.38) (xy 139.7 124.46))
 		(stroke (width 0) (type solid))
 		(uuid "9b2ad897-dafa-4566-b632-81f67f3ef9a9")
@@ -13463,11 +13142,6 @@
 		(uuid "d45852ad-bcb2-490d-8ddc-302c881db1ca")
 	)
 	(wire
-		(pts (xy 67.31 194.31) (xy 72.39 194.31))
-		(stroke (width 0) (type solid))
-		(uuid "d80ae088-454a-467b-b9a0-7bb3e0c60fe7")
-	)
-	(wire
 		(pts (xy 110.49 110.49) (xy 115.57 110.49))
 		(stroke (width 0) (type solid))
 		(uuid "d9472699-f6e6-416d-9a44-02b3302fc6cf")
@@ -13496,11 +13170,6 @@
 		(pts (xy 49.53 124.46) (xy 49.53 130.81))
 		(stroke (width 0) (type solid))
 		(uuid "ead1c7ea-3958-4d04-bd54-bac12a03b5cb")
-	)
-	(wire
-		(pts (xy 67.31 207.01) (xy 72.39 207.01))
-		(stroke (width 0) (type solid))
-		(uuid "f60a85ab-be7c-4b09-8a9a-fb868da30930")
 	)
 	(wire
 		(pts (xy 115.57 189.23) (xy 115.57 194.31))
@@ -13622,7 +13291,267 @@
 		(stroke (width 0) (type solid))
 		(uuid "3d14fe34-5e1a-4a6a-ae61-85cd38cbc47f")
 	)
-	(sheet_instances
+	(wire
+		(pts (xy 69.85 191.77) (xy 69.85 194.31))
+		(stroke (width 0) (type solid))
+		(uuid "8cd5164d-9771-4278-8def-910256ebe04e")
+	)
+	(wire
+		(pts (xy 64.77 191.77) (xy 69.85 191.77))
+		(stroke (width 0) (type solid))
+		(uuid "e7359e74-d207-46f5-a45e-59edefee0cd7")
+	)
+	(wire
+		(pts (xy 64.77 204.47) (xy 69.85 204.47))
+		(stroke (width 0) (type solid))
+		(uuid "68dfc43a-c6c5-4c26-8919-d9fe169c5240")
+	)
+	(wire
+		(pts (xy 97.79 191.77) (xy 102.87 191.77))
+		(stroke (width 0) (type solid))
+		(uuid "1c0704ee-9147-4706-aed6-02b4028916c2")
+	)
+	(wire
+		(pts (xy 97.79 199.39) (xy 102.87 199.39))
+		(stroke (width 0) (type solid))
+		(uuid "6cd6a1cb-0df2-41d1-818c-fefced575b3f")
+	)
+	(wire
+		(pts (xy 97.79 207.01) (xy 102.87 207.01))
+		(stroke (width 0) (type solid))
+		(uuid "c601fb53-6866-4a4b-801b-4820e996598e")
+	)
+	(symbol
+		(lib_id "power:+12V")
+		(at 64.77 191.77 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4b675a2d-4303-4354-b8d0-41f81c10fb1e")
+		(property "Reference" "#PWR320"
+			(at 64.77 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "+12V"
+			(at 64.77 187.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 64.77 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 64.77 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1" (uuid "1aeb65f6-1ddc-495c-aac0-66fec7632ba0"))
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
+					(reference "#PWR320") (unit 1)
+				)
+			)
+		)
+	)	(symbol
+		(lib_id "power:GND")
+		(at 64.77 204.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8be1d876-ace1-48da-80d4-1ef23278ac88")
+		(property "Reference" "#PWR321"
+			(at 64.77 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "GND"
+			(at 64.77 200.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 64.77 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 64.77 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1" (uuid "b47780a1-cdb2-4693-bb9d-8c4fea991074"))
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
+					(reference "#PWR321") (unit 1)
+				)
+			)
+		)
+	)	(symbol
+		(lib_id "power:+12VA")
+		(at 102.87 191.77 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "610f6a75-f729-4bbd-a399-92d2d5ed9287")
+		(property "Reference" "#PWR322"
+			(at 102.87 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "+12VA"
+			(at 102.87 187.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 102.87 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 102.87 191.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1" (uuid "0b5e3cf7-e2a2-4432-9000-1bafbf9bcaa5"))
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
+					(reference "#PWR322") (unit 1)
+				)
+			)
+		)
+	)	(symbol
+		(lib_id "power:GNDA")
+		(at 102.87 199.39 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "08f7ec05-165d-4d80-8d3b-87a6452e78bd")
+		(property "Reference" "#PWR323"
+			(at 102.87 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "GNDA"
+			(at 102.87 195.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 102.87 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 102.87 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1" (uuid "a42c6139-1acf-4713-8919-eeedbce438d5"))
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
+					(reference "#PWR323") (unit 1)
+				)
+			)
+		)
+	)	(symbol
+		(lib_id "power:-12VA")
+		(at 102.87 207.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b2c1c2cd-2fe8-4979-9be5-6e1f157ba976")
+		(property "Reference" "#PWR324"
+			(at 102.87 212.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "-12VA"
+			(at 102.87 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 102.87 207.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Datasheet" ""
+			(at 102.87 207.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects (font (size 1.27 1.27)))
+		)
+		(pin "1" (uuid "673258ae-a1ad-46c6-b53d-a90c725a06ca"))
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
+					(reference "#PWR324") (unit 1)
+				)
+			)
+		)
+	)	(sheet_instances
 		(path "/"
 			(page "1")
 		)

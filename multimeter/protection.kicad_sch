@@ -4686,6 +4686,47 @@
 				)
 			)
 			(embedded_fonts no)
+		
+	
+	)
+	
+		(symbol "multimeter:GDT_2P"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(pin_names (hide yes))
+		(property "Reference" "GDT" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "GDT 800V SJ800" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "multimeter:DIO-SMD_L4.5-W3.2_SJ800" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/gas-discharge-tubes-sj-datasheet" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(symbol "GDT_2P_0_1"
+		(rectangle (start -5.08 2.54) (end 0 -2.54) (stroke (width 0.254) (type default)) (fill (type background)))
+		)
+		(symbol "GDT_2P_1_1"
+		(pin passive line (at -2.54 10.16 270) (length 7.62) (name "1" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+		(pin passive line (at -2.54 -10.16 90) (length 7.62) (name "2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+		)
+		)
+		(symbol "multimeter:BAV199"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(pin_names (hide yes))
+		(property "Reference" "D" (at 0 6.35 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "BAV199" (at 0 -6.35 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 0 -8.89 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BAV199.pdf" (at 0 -11.43 0) (effects (font (size 1.27 1.27)) hide))
+		(symbol "BAV199_0_1"
+		(rectangle (start -5.08 5.08) (end 5.08 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))
+		(polyline (pts (xy -2.54 1.27) (xy 0 1.27)) (stroke (width 0) (type default)) (fill (type none)))
+		(polyline (pts (xy 0 1.27) (xy 0 -1.27)) (stroke (width 0) (type default)) (fill (type none)))
+		(polyline (pts (xy 0 1.27) (xy 2.54 -1.27)) (stroke (width 0) (type default)) (fill (type none)))
+		)
+		(symbol "BAV199_1_1"
+		(pin passive line (at -12.7 0 0) (length 7.62) (name "A1" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+		(pin passive line (at 12.7 0 180) (length 7.62) (name "K2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+		(pin passive line (at 0 -12.7 90) (length 7.62) (name "K1A2" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+		)
 		)
 	)
 	(label "GATE_K3"
@@ -4881,7 +4922,8 @@
 			)
 		)
 	)
-	(label "J_IN"
+	(global_label "IN_HI"
+		(shape bidirectional)
 		(at 10.16 39.37 0)
 		(effects
 			(font
@@ -5283,7 +5325,7 @@
 		)
 		(uuid "b9a4e6cf-156d-41c7-94bf-a0652dce0645")
 	)
-	(label "J3_MA"
+	(label "J3_JACK"
 		(at 10.16 229.87 0)
 		(effects
 			(font
@@ -5337,8 +5379,8 @@
 		)
 		(uuid "c9771d7b-4eb4-463d-85da-f1061a9a8bf8")
 	)
-	(label "J_IN"
-		(at 49.53 30.48 90)
+	(label "J3_JACK"
+		(at 49.53 220.98 90)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -5852,28 +5894,7 @@
 			)
 		)
 	)
-	(global_label "COM"
-		(shape bidirectional)
-		(at 152.4 39.37 0)
-		(effects
-			(font
-				(size 1.524 1.524)
-			)
-			(justify left)
-		)
-		(uuid "8b616aa3-6ae5-4452-b875-9376f47cd8af")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 152.4 39.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-	)
+	
 	(global_label "COM"
 		(shape bidirectional)
 		(at 10.16 69.85 180)
@@ -6050,7 +6071,7 @@
 			)
 		)
 	)
-	(global_label "IN_HI"
+	(global_label "CLAMP_MID"
 		(shape bidirectional)
 		(at 132.08 29.21 180)
 		(effects
@@ -6072,7 +6093,7 @@
 			)
 		)
 	)
-	(global_label "COM"
+	(global_label "CLAMP_MID"
 		(shape bidirectional)
 		(at 120.65 39.37 0)
 		(effects
@@ -6116,9 +6137,8 @@
 			)
 		)
 	)
-	(global_label "IN_HI"
-		(shape bidirectional)
-		(at 49.53 48.26 270)
+	(label "J3_MA"
+		(at 49.53 238.76 270)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -6126,17 +6146,6 @@
 			(justify right)
 		)
 		(uuid "cdc687fb-6329-4a41-a219-a6931aa9e499")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 49.53 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 	)
 	(global_label "DIV"
 		(shape bidirectional)
@@ -9605,7 +9614,7 @@
 				)
 			)
 		)
-		(property "Value" "MOV 470V"
+		(property "Value" "MOV 385Vrms"
 			(at 110.49 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9783,7 +9792,7 @@
 				)
 			)
 		)
-		(property "Value" "PTC 1.1A"
+		(property "Value" "PTC 600V 10mA"
 			(at 80.01 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9793,7 +9802,7 @@
 				)
 			)
 		)
-		(property "Footprint" "multimeter:F1812"
+		(property "Footprint" "multimeter:PTC_RADIAL_D5.0_P5.0"
 			(at 80.01 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -11825,7 +11834,7 @@
 		)
 	)
 	(symbol
-		(lib_id "multimeter:B3D090L-C")
+		(lib_id "multimeter:GDT_2P")
 		(at 139.7 39.37 0)
 		(unit 1)
 		(body_style 1)
@@ -11835,86 +11844,13 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "bef52025-e971-47cf-9ca0-08354f115c8a")
-		(property "Reference" "GDT1"
-			(at 139.7 35.56 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GDT 90V"
-			(at 139.7 43.18 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "multimeter:DIO-DT-SMD_L7.6-W5.0_B3D090L-C"
-			(at 139.7 39.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 139.7 39.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 139.7 39.37 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC Part" "C511253"
-			(at 139.7 39.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "8b590476-6ac4-42f6-bdfa-e4e0eda0999e")
-		)
-		(pin "2"
-			(uuid "519d6cce-c6af-44b6-93f0-3fb5b32a66db")
-		)
-		(pin "3"
-			(uuid "f0b37e3e-ba1e-4012-993b-56f7f1290a70")
-		)
-		(instances
-			(project "multimeter"
-				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/6722d696-b3fa-463d-bb4a-446c1198adfa"
-					(reference "GDT1")
-					(unit 1)
-				)
-			)
-		)
+		(property "Reference" "GDT1" (at 139.7 27.94 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+		(property "Value" "GDT 800V" (at 139.7 53.34 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "multimeter:DIO-SMD_L4.5-W3.2_SJ800" (at 139.7 39.37 0) (hide yes) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://www.littelfuse.com/assetdocs/gas-discharge-tubes-sj-datasheet" (at 139.7 39.37 0) (hide yes) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "b324a27e-b611-49e9-9b2c-d868f1ac82ed"))
+		(pin "2" (uuid "acb72b8c-d698-4457-be19-2df5f70cf8e4"))
+		(instances (project "multimeter" (path "/8b3109e3-73f5-4d45-8569-357377cfa925/6722d696-b3fa-463d-bb4a-446c1198adfa" (reference "GDT1") (unit 1))))
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -13122,7 +13058,7 @@
 	)
 	(symbol
 		(lib_id "Device:Fuse")
-		(at 49.53 39.37 0)
+		(at 49.53 229.87 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13132,7 +13068,7 @@
 		(dnp no)
 		(uuid "de6d78b1-f0b0-42c2-aade-2f7dcd95c079")
 		(property "Reference" "F1"
-			(at 49.53 35.56 0)
+			(at 49.53 226.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13142,7 +13078,7 @@
 			)
 		)
 		(property "Value" "500mA 500V HRC"
-			(at 49.53 43.18 0)
+			(at 49.53 233.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13152,7 +13088,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 49.53 39.37 0)
+			(at 49.53 229.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13163,7 +13099,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 49.53 39.37 0)
+			(at 49.53 229.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13174,7 +13110,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 49.53 39.37 0)
+			(at 49.53 229.87 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14745,7 +14681,7 @@
 		(uuid "4fa1197c-4883-4fb3-b4b8-d68dee3f9e97")
 	)
 	(wire
-		(pts (xy 49.53 30.48) (xy 49.53 35.56))
+		(pts (xy 49.53 220.98) (xy 49.53 226.06))
 		(stroke (width 0) (type solid))
 		(uuid "5286af75-1c8a-4cd5-99d6-e28025f0e8b2")
 	)
@@ -14915,7 +14851,7 @@
 		(uuid "8a79cafd-4977-4fdc-8cb1-311674323bf1")
 	)
 	(wire
-		(pts (xy 49.53 43.18) (xy 49.53 48.26))
+		(pts (xy 49.53 233.68) (xy 49.53 238.76))
 		(stroke (width 0) (type solid))
 		(uuid "8abe7fc6-90b6-4352-afa7-e8d47fbf7058")
 	)
@@ -15264,11 +15200,7 @@
 		(stroke (width 0) (type solid))
 		(uuid "ee019dbf-3a96-4290-a1e3-df2e5039a72e")
 	)
-	(wire
-		(pts (xy 147.32 39.37) (xy 152.4 39.37))
-		(stroke (width 0) (type solid))
-		(uuid "efa454de-48b6-41f7-9b27-d6d1ad58a989")
-	)
+
 	(wire
 		(pts (xy 245.11 130.81) (xy 250.19 130.81))
 		(stroke (width 0) (type solid))
@@ -15334,7 +15266,56 @@
 		(stroke (width 0) (type solid))
 		(uuid "7eb4d651-2180-48e5-8e89-7fa79b823546")
 	)
-	(sheet_instances
+	(symbol
+		(lib_id "multimeter:BAV199")
+		(at 180.34 39.37 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "dd8cdbbd-efc8-43a1-979a-84a14843425a")
+		(property "Reference" "D23" (at 180.34 30.48 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+		(property "Value" "BAV199" (at 180.34 38.1 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 180.34 39.37 0) (hide yes) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/BAV199.pdf" (at 180.34 39.37 0) (hide yes) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "8caaeb8b-abbd-4d43-8db8-6461116969f8"))
+		(pin "2" (uuid "2d8013b7-f077-4997-93de-8c21ac291397"))
+		(pin "3" (uuid "5c203a29-81e0-400b-82bf-b4d098e927e9"))
+		(instances (project "multimeter" (path "/8b3109e3-73f5-4d45-8569-357377cfa925/6722d696-b3fa-463d-bb4a-446c1198adfa" (reference "D23") (unit 1))))
+	)	(wire
+		(pts (xy 162.56 39.37) (xy 167.64 39.37))
+		(stroke (width 0) (type solid))
+		(uuid "6b943dc0-348f-4d5f-a754-f661a8b56566")
+	)
+	(global_label "-12VA"
+		(shape bidirectional)
+		(at 162.56 39.37 180)
+		(effects (font (size 1.524 1.524)) (justify right))
+		(uuid "b0cb1d8e-05c7-420a-b5d1-f783c8762112")
+	)	(wire
+		(pts (xy 193.04 39.37) (xy 198.12 39.37))
+		(stroke (width 0) (type solid))
+		(uuid "dbcc3f13-fce1-444f-b67b-9f709895f342")
+	)
+	(global_label "+12VA"
+		(shape bidirectional)
+		(at 198.12 39.37 0)
+		(effects (font (size 1.524 1.524)) (justify left))
+		(uuid "81b0030f-569d-47d6-945e-9cadb3e558ac")
+	)	(wire
+		(pts (xy 180.34 52.07) (xy 180.34 57.15))
+		(stroke (width 0) (type solid))
+		(uuid "09a1d72b-d652-4a7d-940e-a650fc7e4a50")
+	)
+	(global_label "DIV"
+		(shape bidirectional)
+		(at 180.34 57.15 270)
+		(effects (font (size 1.524 1.524)) (justify right))
+		(uuid "4925f912-096b-41f2-a855-3e1cb9e1f523")
+	)	(sheet_instances
 		(path "/"
 			(page "1")
 		)

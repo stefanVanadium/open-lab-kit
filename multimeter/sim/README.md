@@ -24,7 +24,7 @@ setup as `bench_psu/sim/`. Sources of values: `power.kicad_sch`,
 * **ADG1408**: behavioural `Ron = 5 Ohm` (4-6 Ohm typ at +/-12 V); leakage is
   injected as a current source for the sensitivity test. Charge injection,
   switch capacitance and switching time are not modelled.
-* **AD8436** AC path, AD7175-2, ADR4525, LDOs, `B1212S`/`B0505S` and the
+* **AD8436** AC path, AD7175-2, ADR4525, LDOs, `REM3.5E`/`B0505S` and the
   interface block are **not** simulated yet. The AD8436 testbench waits for
   the user's model (as agreed).
 
@@ -124,5 +124,5 @@ Remaining issues (not fixed; need a decision):
   <=20 V is still not met by this topology).
 
 Not simulated yet: AD8436 AC path (waiting for the user model), OPA2188
-noise integration, AD7175-2 input/RC, AMS1117/LP5907 stability, B1212S and
+noise integration, AD7175-2 input/RC, AMS1117/LP5907 stability, REM3.5E and
 `SKM10C-12` transients, interface hot-swap.

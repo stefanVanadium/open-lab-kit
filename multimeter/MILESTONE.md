@@ -29,16 +29,17 @@ Commits, oldest first:
 | (local commit) | SCH: `mcu` sheet (`U17` H7B0, isolated USB-C, `J7` 2×25, `U21` M24C64) + datasheet verification |
 | (local commit) | SCH: `interface` sheet (shared bus block v0.3) + integration (`BRICK_RC`, `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO`, ID EEPROM `U48`) |
 | (local commit) | SIM: SIM-1 buck + SIM-2 AFE; fixes: `U10` comp series, `COM`–`GNDA` `R381`, `U6.S4`=`MA_4M`, buck comp `20k/4.7n/47p` (`C186`/`C187`) |
+| (local commit) | CAT II/power fixes: `REM3.5E-1212D/R8/A`, `MOV-14D621K`+`SJ800`, `PTCCL05H100SBE`, `BAV199` DIV clamp, `F1` on mA jack |
 
 ## Sheet state
 
-5 sheets under `multimeter.kicad_sch`; **381 parts, 399 nets** in the `kicad-cli` netlist (292 named + 107 `unconnected-*`).
+5 sheets under `multimeter.kicad_sch`; **382 parts, 400 nets** in the `kicad-cli` netlist (293 named + 107 `unconnected-*`).
 
 | Sheet | Contents | State |
 |---|---|---|
 | `interface` | shared bus block adapted to v0.3: 6 face sites (`XT60PW` + `JST PH` internal cables), PRESENT-gated face switches, bus standby 5V/3V3, hot-swap + ideal diode → `+48V_BUS`/`GND_BUS`, E-stop + `BRICK_RC` (drives `PS3.6`), isolated CAN-FD (`ISO1042` + choke/TVS/termination), isolated `ESTOP#`/`TRIG`/`TERM_EN` | done (copied from `bench_psu/bus.kicad_sch`, refs renumbered) |
-| `power` | 48 V → 12 V (`SKM10C-12`), 12 V → 5 V buck (`TPS54331`), LDOs (`AMS1117`, `LP5907`), floating ±12 V (`B1212S`), isolated 5 V (`B0505S`) | done, label-based, 5 titled groups |
-| `protection` | CAT II input, 10 MΩ divider, `K1` range, `K2` RMS select, `K3` 4 mA/400 mA, function mux `U6`, gain `U4`/`U5`, buffer `OUT_BUF`, relay drivers | done, verified |
+| `power` | 48 V → 12 V (`SKM10C-12`), 12 V → 5 V buck (`TPS54331`), LDOs (`AMS1117`, `LP5907`), floating ±12 V (`REM3.5E-1212D/R8/A`, reinforced, `Com` = `GNDA`), isolated 5 V (`B0505S`) | done, label-based, 5 titled groups |
+| `protection` | CAT II input (`MOV-14D621K` + `SJ800` series, `PTCCL05H100SBE`, `BAV199` DIV clamp), 10 MΩ divider, `K1` range, `K2` RMS select, `K3` 4 mA/400 mA, function mux `U6`, gain `U4`/`U5`, buffer `OUT_BUF`, relay drivers | done, verified + CAT II fixes |
 | `measure` | `AD7175-2` + `ADR4525B` on the floating side, floating 12 → 5 V buck, `ISO7741` (SPI) + `ISO7741` (control) + 2× `74HC595`, internal clock, **`AD8436` true-RMS block** | done |
 | `mcu` | `STM32H7B0VBT6` (`U17` A/B/C), HSE, VCAP/decoupling, reset/boot, SWD `J5`, isolated USB-C (`J6` Type-C, `U18` USBLC6, `U19` CH343P, `U20` ISO7741), front-panel `2×25` `J7`, EEPROM `U21` `M24C64` cal `0x50` + `U48` ID `0x51`, SPI/control to `U13`/`U14`, `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO` | done |
 
@@ -121,7 +122,7 @@ Full table in `multimeter.md` → "Protection verification". Summary:
     only 36 % (g1) / 20 % (g101); settling g101 72.5 µs to 0.01 %.
     Details in `sim/README.md`.
 - ERC after sim fixes (`2026-12-14`): **0 errors, 2 warnings**; netlist
-  **381 parts / 399 nets**.
+  **382 parts / 400 nets**.
 - `mcu` sheet checks (`2026-12-14`): netlist confirms `SPI_SCLK`=U13.3+U17.89,
   `SPI_DIN`=U13.4+U17.91, `SPI_DOUT`=U13.6+U17.90, `SPI_CS`=U13.5+U17.51;
   `CTRL_SER/SRCLK/RCLK`=U14.3/4/5+U17.34/35/36; `MCU_UART_TX/RX`=U17.86/87+U20.3/6;
@@ -174,7 +175,7 @@ Full table in `multimeter.md` → "Protection verification". Summary:
    relay pole or a small signal relay); document/verify crest factor vs range; decide OPA2188 vs
    OPA2192/split AC buffer (100 kHz slew/bandwidth) and low-leakage divider buffer; simulate
    `AD8436` with the user model before PCB.
-3. **Parts data**: LCSC codes for the remaining parts; `MOV-14D471K` land pattern (14 mm disc,
+3. **Parts data**: LCSC codes for the remaining parts; `MOV-14D621K` land pattern (14 mm disc,
    7.5 mm pitch — KiCad ships 12 mm only); footprints for the 4 mm jacks; `2N7002`/`BAV99` MPN.
 4. **CAN-FD protocol / power-class negotiation** (firmware; `interface` hardware is drawn).
 5. **Visual QA on the control block** — done `2026-12-14`: power-symbol values horizontal,
