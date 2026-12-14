@@ -2,9 +2,246 @@
 	(version 20260306)
 	(generator "eeschema")
 	(generator_version "10.0")
-	(uuid 9c1a3b7c-57e5-471d-b9a5-f69d1ab63a91)
-	(paper "A4")
+	(uuid "8b3109e3-73f5-4d45-8569-357377cfa925")
+	(paper "A3")
+	(title_block
+		(title "Multimeter")
+		(date "2026-12-10")
+		(rev "v1 draft")
+		(company "Open Lab Kit")
+		(comment 1 "Module interface v0.2")
+	)
 	(lib_symbols)
+	(sheet
+		(at 25.4 95.48)
+		(size 76.2 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 255 255 0)
+		)
+		(uuid "2c16dd76-2107-4cf1-8e61-f7ccacecbb6f")
+		(property "Sheetname" "measure"
+			(at 25.4 94.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "measure.kicad_sch"
+			(at 25.4 134.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 225.4 30.48)
+		(size 76.2 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 255 255 0)
+		)
+		(uuid "6722d696-b3fa-463d-bb4a-446c1198adfa")
+		(property "Sheetname" "protection"
+			(at 225.4 29.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "protection.kicad_sch"
+			(at 225.4 69.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 125.4 30.48)
+		(size 76.2 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 255 255 0)
+		)
+		(uuid "b3b74461-44ca-426f-9afe-c86bea009beb")
+		(property "Sheetname" "power"
+			(at 125.4 29.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 125.4 69.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 30.48)
+		(size 76.2 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 255 255 0)
+		)
+		(uuid "e67c5c61-8cb1-47f2-be70-38bf05fe6e2c")
+		(property "Sheetname" "interface"
+			(at 25.4 29.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "interface.kicad_sch"
+			(at 25.4 69.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 125.4 95.48)
+		(size 76.2 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 255 255 0)
+		)
+		(uuid "ebd01349-06ac-4c68-bb59-f502616e0f22")
+		(property "Sheetname" "mcu"
+			(at 125.4 94.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+					(bold yes)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 125.4 134.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925"
+					(page "6")
+				)
+			)
+		)
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")

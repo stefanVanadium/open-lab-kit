@@ -36,7 +36,7 @@ SITE_Y = UNIT_D - 70.0  # all sites (left, right, top, bottom) sit 70 mm from th
 # front panel / rear (placeholders)
 WIN_MARGIN_X = 15.0
 WIN_Z = (38.0, 76.0)    # display + controls window, z range on the panel
-SLOT_W, SLOT_PITCH, SLOT_Z = 3.0, 6.0, (8.0, 20.0)
+SLOT_W, SLOT_PITCH, SLOT_Z = 3.0, 6.0, (8.0, 20.0)  # default intake slots; a module can pass its own slot_z to shell()
 FAN = 60.0              # 60 mm fan: opening dia 56, holes on 50 mm square
 FAN_OPEN_D, FAN_HOLE_PITCH, FAN_HOLE_D, FAN_DEPTH = 56.0, 50.0, 3.4, 25.0
 FAN_Z = 49.0
@@ -215,18 +215,23 @@ def rear_zones(n_units: int, base: bool = False):
     return z
 
 
-def shell(n_units: int, base: bool = False):
+def shell(n_units: int, base: bool = False, front_window=None, slot_z=None):
+    """Shell of one module. ``front_window`` = (x0, x1, z0, z1) in mm from the left/floor;
+    default is the generic display + controls window (WIN_MARGIN_X, WIN_Z).
+    ``slot_z`` = (z0, z1) of the front air intake slots; default SLOT_Z."""
     w, d, h = module_dims(n_units)
     body = Box(w, d, h, align=MIN3) - Pos(WALL, WALL, WALL) * Box(w - 2 * WALL, d - 2 * WALL, h - 2 * WALL, align=MIN3)
     sites = module_sites(n_units)
     for s in sites:
         body += s.loc * site_boss()
     # front panel: display + controls window, air intake slots
-    body -= Pos(WIN_MARGIN_X, -0.1, WIN_Z[0]) * Box(w - 2 * WIN_MARGIN_X, WALL + 0.2, WIN_Z[1] - WIN_Z[0], align=MIN3)
+    fx0, fx1, fz0, fz1 = front_window if front_window else (WIN_MARGIN_X, w - WIN_MARGIN_X, WIN_Z[0], WIN_Z[1])
+    body -= Pos(fx0, -0.1, fz0) * Box(fx1 - fx0, WALL + 0.2, fz1 - fz0, align=MIN3)
+    sz = slot_z if slot_z else SLOT_Z
     nslot = int((w - 24) // SLOT_PITCH)
     x0 = (w - (nslot - 1) * SLOT_PITCH - SLOT_W) / 2
     for i in range(nslot):
-        body -= Pos(x0 + i * SLOT_PITCH, -0.1, SLOT_Z[0]) * Box(SLOT_W, WALL + 0.2, SLOT_Z[1] - SLOT_Z[0], align=MIN3)
+        body -= Pos(x0 + i * SLOT_PITCH, -0.1, sz[0]) * Box(SLOT_W, WALL + 0.2, sz[1] - sz[0], align=MIN3)
     # rear: fan opening + holes, USB-C, RP-SMA knockout (closed by a thin skin)
     fx = w - FAN_X_FROM_RIGHT
     body -= Pos(fx, d - WALL / 2, FAN_Z) * Rot(X=90) * Cylinder(FAN_OPEN_D / 2, WALL + 0.2, align=C3)
