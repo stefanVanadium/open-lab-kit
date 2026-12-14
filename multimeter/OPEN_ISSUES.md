@@ -1,6 +1,6 @@
 # Multimeter — open issues and handoff
 
-Status: **2026-12-14**, branch `multimeter/schematic`, commit `bf8bf69`.
+Status: **2026-12-14**, branch `multimeter/schematic`, commit `364600d` + uncommitted `mcu` sheet.
 This file lists what is done, what is broken or missing, the options, and the
 order to continue. It is meant to be handed to another engineer; every number
 has a source or is marked as an estimate.
@@ -9,25 +9,31 @@ has a source or is marked as an estimate.
 
 ## 1. Snapshot
 
-- Branch `multimeter/schematic`; the **48 V → 12 V block was added on
-  `2026-12-14`**.
+- Branch `multimeter/schematic`; the **`mcu` sheet was drawn on `2026-12-14`**
+  (uncommitted, local only).
 - `main` is `d2d4978`; the branch includes the `origin/main` merge. No
   `multimeter/` conflicts.
-- Schematic: 5 sheets under `multimeter.kicad_sch`, **136 parts / 142 nets**.
+- Schematic: 5 sheets under `multimeter.kicad_sch`, **171 parts / 246 nets**
+  (`kicad-cli` netlist: 167 named + 79 `unconnected-*`).
   - `power` — done: `TPS54331` 12→5 V, `AMS1117` 3V3, `LP5907` 3V3_A,
     `B1212S-2WR2` floating ±12 V, `B0505S-1WR3` isolated 5 V, and the
     **48 V → 12 V input** (`F3`, `C90`, `PS3` `SKM10C-12`, `C91..C95`).
   - `protection` — done: CAT II input, 10 MΩ divider, `K1` range, `K2` RMS
     select, `K3` 4 mA/400 mA, `U6` mux, `U4`/`U5` gain + buffer, relay drivers.
-  - `measure` — done: `AD7175-2`, `ADR4525B`, floating 12→5 V buck, one
-    `ISO7741`, `AD8436` true-RMS block (`U7`).
+  - `measure` — done: `AD7175-2`, `ADR4525B`, floating 12→5 V buck, two
+    `ISO7741` (SPI + control) + 2× `74HC595`, `AD8436` true-RMS block (`U7`).
+  - `mcu` — **done `2026-12-14`**: `STM32H7B0VBT6` (`U17`), HSE, decoupling,
+    SWD `J5`, isolated USB-C (`J6`, `U18` USBLC6, `U19` CH343P, `U20`
+    ISO7741), `2×25` front header `J7`, `M24C64` calibration EEPROM `U21`,
+    SPI/control/UART/FDCAN labels wired to `U13`/`U14`/`U20`.
   - `interface` — **empty**.
-  - `mcu` — **empty**.
-- ERC: **6 errors / 10 warnings**. The 6 errors are the expected
-  `input not driven` on 6 mux address lines + 3 SPI inputs that the `mcu`
-  sheet must drive. The warnings are 13 single-label (control lines/SPI),
-  2 `VSS not connected to ground` (`U5`, `U6`), and 1 for the `+48V_BUS`
-  global label that the `interface` sheet will join.
+- ERC: **0 errors / 5 warnings**. Warnings: 3 single-label that the `interface`
+  sheet will join (`+48V_BUS`, `FDCAN_RX`, `FDCAN_TX`) + 2 `VSS not connected
+  to ground` (`U5`, `U6`, pre-existing).
+- Symbol/footprint additions from `bench_psu`: `STM32H7B0VBT6` and
+  `PZ254V-12-50P` symbols (library + sheet cache) and the `LQFP-100` /
+  `HDR-TH_50P-P2.54` footprints; MCU pin types fixed
+  (`power_in`/`passive`/`bidirectional`) so ERC has no false `input not driven`.
 - Netlist export prints `Warning: schematic has annotation errors` — this is
   **pre-existing** at `HEAD`; all references are unique and ERC is unaffected.
   Not investigated further.
@@ -156,11 +162,31 @@ Reference circuit (from `bench_psu/power_in.kicad_sch`, page 3 of the PDF):
 
 1. **Control-line isolation — done `2026-12-14`.** `U14` `ISO7741` (3
    forward) + `U15`/`U16` `74HC595` cascade; `U15.Q0..Q7` = `CTRL_K1..3`,
-   `FUNC_A0..2`, `GAIN_A0,GAIN_A1`; `U16.Q0` = `GAIN_A2`. The block is
-   functional and netlist-correct; it needs a visual QA pass (power-symbol
-   text close to the pin labels).
-2. **`mcu` sheet** — empty. Needs MCU, USB-C, display header, EEPROM, control
-   lines; blocked by §2.1.
+   `FUNC_A0..2`, `GAIN_A0,GAIN_A1`; `U16.Q0` = `GAIN_A2`. Chain
+   `U14.OUTA` → `U15.DS` → (`U15.Q7S`) → `U16.DS`.
+   - Bug fixed `2026-12-14`: `U14.IND` (unused reverse input, floating
+     side) was tied to `GND` (Earth) which bridges the CAT II barrier;
+     now tied to `GNDA`. Only `U14.11` changed net.
+   - Layout: power-symbol values horizontal and clear of pin labels,
+     `C96..C98` off the symbol bodies; render checked.
+2. **`mcu` sheet — done `2026-12-14`.** Follow-ups:
+   - **Checked `2026-12-14` against datasheets** (`STM32H7B0xB` DS13196 Rev 6,
+     `ISO7741` SLLSEP4G, `CH343P`, `M24C64`, `USBLC6-2SC6`, `TYPE-C-31-M-12`,
+     `DM-TFT40-389`): 100/100 LQFP100 pin map match; AF verified (`PA15 LCD_R3`
+     = AF9, `PC9 LCD_G3` = AF10, rest LTDC AF14); power scheme Fig. 12 matches;
+     `C120` 100 nF added on `U20.VCC1` (`+3V3`) per ISO7741 requirement;
+     `V3_ISO` load (`ISO7741 ICC2` max 4.1 mA + CH343P VIO) is inside the
+     CH343P `V3` 10 mA limit (~5 mA margin) — `LP5907` not needed.
+   - `J7` 2×25 pinout checked against `DM-TFT40-389`: RGB565 (`VIPF=0101`,
+     `MDT=0`) panel DB mapping and backlight 18.6 V/40 mA documented in
+     `code.md` (front-panel PCB must map `LCD_R3..R7/G2..G7/B3..B7` to
+     `DB16..20 / DB8..13 / DB0..4` and tie unused DB to GND).
+   - Still open: ST7701S init sequence (`C3h` DE mode + `VIPF`/`MDT`) in
+     firmware; resistive touch pins 1–4 unused.
+   - `FDCAN_RX/TX` (`PA11/PA12`) and `+48V_BUS` global labels wait for
+     `interface`.
+   - USB-C is self-powered from `+5V_ISO`; `USB_VBUS` only feeds `CH343P`
+     detection + `USBLC6` (`PWR_FLAG` added, no VBUS load).
 3. **48 V hot-swap / face switches** — not drawn; the converter itself is on
    `power` (done), the hot-swap and face switches come from `interface`
    (§2.3).
@@ -206,8 +232,10 @@ Still to check: `AD7175` TSSOP-24, `ISO7741` SOIC-16, `TQ2`, `B1212S`/`B0505S`,
   `DF1..DF3` (BAV99 half), `F1`, `F2`, `J1..J4`, `MOV1` (footprint), `Q1..Q3`
   (`2N7002`), `R4MA`, `R20`, `R300`, `RF2..RF5`.
 - **3 parts** are `LCSC Part = TBD`: `C72` 4.7 µF, `C73` 3.3 µF, `R70` 10 MΩ.
-- The 8 new 48 V parts (`F3`, `C90..C95`, `PS3`) have LCSC codes; total is
-  now **136 parts / 142 nets**.
+- The `mcu` sheet added 35 parts (`U17..U21`, `C99..C120`, `R301..R305`,
+  `Y1`, `J5..J7`) — LCSC codes for `U17`, `Y1`, `J5`, `J6`, `J7`, `U18`,
+  `U19`, `U20`, `U21` and passives are in the library; total is now
+  **171 parts / 246 netlist nets**.
 - `MOV-14D471K` needs a 14 mm disc, 7.5 mm pitch land pattern; KiCad has
   12 mm only.
 - The 4 mm jacks and HRC fuse clips need footprints.

@@ -12758,7 +12758,7 @@
 	
 	(symbol
 		(lib_id "Device:C")
-		(at 330.2 292.1 0)
+		(at 330.2 299.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12766,12 +12766,12 @@
 		(dnp no)
 		(uuid "9fed82e4-d3e3-4e26-a603-9cfe88d9f28b")
 		(property "Reference" "C96"
-			(at 330.2 288.29 0)
-			(effects (font (size 1.27 1.27)))
+			(at 332.74 298.45 0)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Value" "100n"
-			(at 330.2 295.91 0)
-			(effects (font (size 1.27 1.27)))
+			(at 332.74 301.24 0)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 330.2 292.1 0)
@@ -12917,7 +12917,7 @@
 	
 	(symbol
 		(lib_id "Device:C")
-		(at 400.05 322.58 0)
+		(at 449.58 299.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12925,12 +12925,12 @@
 		(dnp no)
 		(uuid "8880cb69-27a0-46ea-9950-414224199fad")
 		(property "Reference" "C97"
-			(at 400.05 318.77 0)
-			(effects (font (size 1.27 1.27)))
+			(at 452.74 298.45 0)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Value" "100n"
-			(at 400.05 326.39 0)
-			(effects (font (size 1.27 1.27)))
+			(at 452.74 301.24 0)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 400.05 322.58 0)
@@ -13076,7 +13076,7 @@
 	
 	(symbol
 		(lib_id "Device:C")
-		(at 490.22 322.58 0)
+		(at 539.75 299.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13084,12 +13084,12 @@
 		(dnp no)
 		(uuid "64b5f9db-719a-4b12-8e25-b14ba5329c89")
 		(property "Reference" "C98"
-			(at 490.22 318.77 0)
-			(effects (font (size 1.27 1.27)))
+			(at 542.74 298.45 0)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Value" "100n"
-			(at 490.22 326.39 0)
-			(effects (font (size 1.27 1.27)))
+			(at 542.74 301.24 0)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 490.22 322.58 0)
@@ -13280,8 +13280,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+3V3"
-			(at 313.69 256.54 90)
-			(effects (font (size 1.27 1.27)))
+			(at 309.37 261.62 270)
+			(effects (font (size 1.27 1.27)) (justify right))
 		)
 		(property "Footprint" ""
 			(at 313.69 261.62 90)
@@ -13313,8 +13313,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GND"
-			(at 313.69 269.24 90)
-			(effects (font (size 1.27 1.27)))
+			(at 309.37 264.16 270)
+			(effects (font (size 1.27 1.27)) (justify right))
 		)
 		(property "Footprint" ""
 			(at 313.69 264.16 90)
@@ -13346,8 +13346,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GND"
-			(at 313.69 284.48 90)
-			(effects (font (size 1.27 1.27)))
+			(at 309.37 279.4 270)
+			(effects (font (size 1.27 1.27)) (justify right))
 		)
 		(property "Footprint" ""
 			(at 313.69 279.4 90)
@@ -13379,8 +13379,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+3V3"
-			(at 313.69 271.78 90)
-			(effects (font (size 1.27 1.27)))
+			(at 309.37 276.86 270)
+			(effects (font (size 1.27 1.27)) (justify right))
 		)
 		(property "Footprint" ""
 			(at 313.69 276.86 90)
@@ -13399,7 +13399,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
+		(lib_id "power:GNDA")
 		(at 346.71 274.32 270)
 		(unit 1)
 		(exclude_from_sim no)
@@ -13411,9 +13411,9 @@
 			(at 346.71 280.67 270)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
-		(property "Value" "GND"
-			(at 346.71 279.4 270)
-			(effects (font (size 1.27 1.27)))
+		(property "Value" "GNDA"
+			(at 351.79 274.32 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 346.71 274.32 270)
@@ -13445,8 +13445,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+5VA"
-			(at 346.71 271.78 270)
-			(effects (font (size 1.27 1.27)))
+			(at 351.79 276.86 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 346.71 276.86 270)
@@ -13478,8 +13478,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+5VA"
-			(at 346.71 256.54 270)
-			(effects (font (size 1.27 1.27)))
+			(at 351.79 261.62 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 346.71 261.62 270)
@@ -13511,8 +13511,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GNDA"
-			(at 346.71 269.24 270)
-			(effects (font (size 1.27 1.27)))
+			(at 351.79 264.16 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 346.71 264.16 270)
@@ -13544,8 +13544,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GNDA"
-			(at 346.71 284.48 270)
-			(effects (font (size 1.27 1.27)))
+			(at 351.79 279.4 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 346.71 279.4 270)
@@ -13592,8 +13592,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GNDA"
-			(at 384.81 313.69 90)
-			(effects (font (size 1.27 1.27)))
+			(at 380.49 308.61 270)
+			(effects (font (size 1.27 1.27)) (justify right))
 		)
 		(property "Footprint" ""
 			(at 384.81 308.61 90)
@@ -13630,8 +13630,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+5VA"
-			(at 415.29 300.99 270)
-			(effects (font (size 1.27 1.27)))
+			(at 420.37 306.07 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 415.29 306.07 270)
@@ -13673,8 +13673,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GNDA"
-			(at 415.29 303.53 270)
-			(effects (font (size 1.27 1.27)))
+			(at 420.37 298.45 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 415.29 298.45 270)
@@ -13711,8 +13711,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+5VA"
-			(at 415.29 285.75 270)
-			(effects (font (size 1.27 1.27)))
+			(at 420.37 290.83 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 415.29 290.83 270)
@@ -13744,8 +13744,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GNDA"
-			(at 474.98 313.69 90)
-			(effects (font (size 1.27 1.27)))
+			(at 470.66 308.61 270)
+			(effects (font (size 1.27 1.27)) (justify right))
 		)
 		(property "Footprint" ""
 			(at 474.98 308.61 90)
@@ -13777,8 +13777,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+5VA"
-			(at 505.46 300.99 270)
-			(effects (font (size 1.27 1.27)))
+			(at 510.54 306.07 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 505.46 306.07 270)
@@ -13820,8 +13820,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GNDA"
-			(at 505.46 303.53 270)
-			(effects (font (size 1.27 1.27)))
+			(at 510.54 298.45 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 505.46 298.45 270)
@@ -13858,8 +13858,8 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+5VA"
-			(at 505.46 285.75 270)
-			(effects (font (size 1.27 1.27)))
+			(at 510.54 290.83 90)
+			(effects (font (size 1.27 1.27)) (justify left))
 		)
 		(property "Footprint" ""
 			(at 505.46 290.83 270)
@@ -13879,7 +13879,7 @@
 	)
 	(symbol
 		(lib_id "power:+3V3")
-		(at 330.2 278.13 180)
+		(at 330.2 293.37 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13891,7 +13891,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+3V3"
-			(at 330.2 273.05 180)
+			(at 330.2 288.29 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" ""
@@ -13945,7 +13945,7 @@
 	)
 	(symbol
 		(lib_id "power:+5VA")
-		(at 400.05 308.61 180)
+		(at 449.58 293.37 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13957,7 +13957,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+5VA"
-			(at 400.05 303.53 180)
+			(at 449.58 288.29 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" ""
@@ -13978,7 +13978,7 @@
 	)
 	(symbol
 		(lib_id "power:GNDA")
-		(at 400.05 336.55 0)
+		(at 449.58 306.07 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13990,7 +13990,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GNDA"
-			(at 400.05 341.63 0)
+			(at 449.58 311.15 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" ""
@@ -14011,7 +14011,7 @@
 	)
 	(symbol
 		(lib_id "power:+5VA")
-		(at 490.22 308.61 180)
+		(at 539.75 293.37 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14023,7 +14023,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "+5VA"
-			(at 490.22 303.53 180)
+			(at 539.75 288.29 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" ""
@@ -14044,7 +14044,7 @@
 	)
 	(symbol
 		(lib_id "power:GNDA")
-		(at 490.22 336.55 0)
+		(at 539.75 306.07 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14056,7 +14056,7 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Value" "GNDA"
-			(at 490.22 341.63 0)
+			(at 539.75 311.15 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" ""
@@ -16632,32 +16632,32 @@
 		(uuid "a2ceb841-4acb-4404-a508-25e52720dbf8")
 	)
 	(wire
-		(pts (xy 330.2 278.13) (xy 330.2 288.29))
+		(pts (xy 330.2 293.37) (xy 330.2 295.91))
 		(stroke (width 0) (type solid))
 		(uuid "49834a6f-e272-4ab9-b187-5ce5f55362bc")
 	)
 	(wire
-		(pts (xy 330.2 295.91) (xy 330.2 306.07))
+		(pts (xy 330.2 303.53) (xy 330.2 306.07))
 		(stroke (width 0) (type solid))
 		(uuid "f2050a11-ae9c-4544-9016-0b706d200ef7")
 	)
 	(wire
-		(pts (xy 400.05 308.61) (xy 400.05 318.77))
+		(pts (xy 449.58 293.37) (xy 449.58 295.91))
 		(stroke (width 0) (type solid))
 		(uuid "d8b78c85-8c1e-49d0-9d27-2625677369e5")
 	)
 	(wire
-		(pts (xy 400.05 326.39) (xy 400.05 336.55))
+		(pts (xy 449.58 303.53) (xy 449.58 306.07))
 		(stroke (width 0) (type solid))
 		(uuid "ec944f1f-285d-4087-ba5b-30ec8d430030")
 	)
 	(wire
-		(pts (xy 490.22 308.61) (xy 490.22 318.77))
+		(pts (xy 539.75 293.37) (xy 539.75 295.91))
 		(stroke (width 0) (type solid))
 		(uuid "e9911751-1623-4664-b535-92fcddd34ce8")
 	)
 	(wire
-		(pts (xy 490.22 326.39) (xy 490.22 336.55))
+		(pts (xy 539.75 303.53) (xy 539.75 306.07))
 		(stroke (width 0) (type solid))
 		(uuid "7bc08d67-c10f-4f95-89c9-561b40f0c60f")
 	)

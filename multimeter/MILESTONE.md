@@ -25,11 +25,12 @@ Commits, oldest first:
 | `2d64f4a` | current-range gain taps ×25 and ×63 |
 | `bf8bf69` | SCH: AD8436 true-RMS block, K2 RMS select, docs |
 | `721807c` | SCH: 48 V → 12 V input (`SKM10C-12`, 10 W) |
-| (this commit) | DOCS: H7B0 + DM-TFT40; SCH: control-line isolation |
+| `364600d` | DOCS: H7B0 + DM-TFT40; SCH: control-line isolation |
+| (local commit) | SCH: `mcu` sheet (`U17` H7B0, isolated USB-C, `J7` 2×25, `U21` M24C64) + datasheet verification |
 
 ## Sheet state
 
-5 sheets under `multimeter.kicad_sch`; **136 parts, 142 nets**.
+5 sheets under `multimeter.kicad_sch`; **171 parts, 246 nets** in the `kicad-cli` netlist (167 named + 79 `unconnected-*`).
 
 | Sheet | Contents | State |
 |---|---|---|
@@ -37,7 +38,7 @@ Commits, oldest first:
 | `power` | 48 V → 12 V (`SKM10C-12`), 12 V → 5 V buck (`TPS54331`), LDOs (`AMS1117`, `LP5907`), floating ±12 V (`B1212S`), isolated 5 V (`B0505S`) | done, label-based, 5 titled groups |
 | `protection` | CAT II input, 10 MΩ divider, `K1` range, `K2` RMS select, `K3` 4 mA/400 mA, function mux `U6`, gain `U4`/`U5`, buffer `OUT_BUF`, relay drivers | done, verified |
 | `measure` | `AD7175-2` + `ADR4525B` on the floating side, floating 12 → 5 V buck, `ISO7741` (SPI) + `ISO7741` (control) + 2× `74HC595`, internal clock, **`AD8436` true-RMS block** | done |
-| `mcu` | STM32, USB-C, front panel header | empty, blocked by the display controller choice |
+| `mcu` | `STM32H7B0VBT6` (`U17` A/B/C), HSE, VCAP/decoupling, reset/boot, SWD `J5`, isolated USB-C (`J6` Type-C, `U18` USBLC6, `U19` CH343P, `U20` ISO7741), front-panel `2×25` `J7`, EEPROM `U21` `M24C64`, SPI/control to `U13`/`U14` | done |
 
 Rails (renamed to KiCad power-lib names so the builder uses compact symbols): `+5VA`, `GNDA`,
 `+12VA`, `-12VA` (floating core), `+2V5` (reference), `+5V`, `+3V3`, `+3V3_A`, `GND` (earth side),
@@ -64,12 +65,46 @@ Full table in `multimeter.md` → "Protection verification". Summary:
 - `OPA2188` unit 1 (`1,2,3,4,8`) and unit 2 (`5,6,7`) both placed.
 - Control isolation (`2026-12-14`): `U14` `ISO7741` (3 forward) + `U15`/`U16`
   `74HC595` cascade. Mapping: `U15.Q0..Q7` = `CTRL_K1,K2,K3`, `FUNC_A0..2`,
-  `GAIN_A0,GAIN_A1`; `U16.Q0` = `GAIN_A2`. `U16.Q7S` → `U15.DS`; clocks common;
-  `~MR` = `+5VA`, `~OE` = `GNDA`. Nets `CTRL_*`/`FUNC_*`/`GAIN_*` each have
-  2 pins (driver + load).
-- ERC: **6 errors, 10 warnings**. The 6 are `input not driven` on `U13`/`U14`
-  (3 SPI + 3 control) and will be driven by `mcu`; warnings are 8 single-label
-  (4 SPI + 3 control + `+48V_BUS`) plus 2 `VSS`.
+  `GAIN_A0,GAIN_A1`; `U16.Q0` = `GAIN_A2`. Chain `U14.OUTA` → `U15.DS` and
+  `U15.Q7S` → `U16.DS`; `U16.Q7S` no-connect; clocks common; `~MR` = `+5VA`,
+  `~OE` = `GNDA`. Nets `CTRL_*`/`FUNC_*`/`GAIN_*` each have 2 pins
+  (driver + load). The unused reverse input `U14.IND` was tied to `GND`
+  (Earth side) by mistake and is now `GNDA`; only `U14.11` changed nets.
+- Control block layout (`2026-12-14`): power-symbol values are horizontal and
+  offset clear of the pin labels; `C96..C98` moved off the symbol bodies
+  (grid 1.27 mm). Render checked.
+- Datasheet verification of the `mcu` sheet (`2026-12-14`):
+  - **STM32H7B0xB DS13196 Rev 6**: Table 7 LQFP100 pin map matches the symbol 100/100;
+    AF tables 8–12: LTDC AF14 except `PA15 LCD_R3` = **AF9** and `PC9 LCD_G3` = **AF10**;
+    SPI1 PB3/4/5 = AF5, SPI2 PB13/14/15 = AF5, I2C1 PB6/7 = AF4, USART2 PD5/6 = AF7,
+    FDCAN1 PA11/12 = AF9, SWD PA13/14 = AF0. Fig. 12 power scheme: `2×2.2 µF`
+    (ESR < 100 mΩ) on VCAP, `4.7 µF + 100 nF/pin` on VDD, `1 µF + 100 nF` on VDDA and
+    VREF+, `100 nF` on VBAT — all present. NRST internal 40 k pull-up + 100 nF.
+  - **ISO7741** (SLLSEP4G): pinout matches; `EN1/EN2` high; unused inputs `INB/INC`
+    tied to `GND` (U20) / `IND` tied to `GNDA` (U14); 0.1 µF on VCC1 and VCC2 —
+    `C120` (100 nF, `+3V3`) added for `U20.VCC1`, `C118` on `VCC2` (`V3_ISO`).
+  - **CH343P**: pin numbering matches (1 VIO, 2 GND + EP 0, 3 VDD5, 4 TXD, 5 RXD, 6 V3,
+    7 UD+, 8 UD−, 9 VBUS, 16 RI); `V3` 0.1 µF (`C115`), `VDD5` 100 nF (`C116`),
+    `UD+/UD−` direct (no series R, `USBLC6` is pass-through I/O1 1↔6, I/O2 3↔4);
+    `V3_ISO` load = `ISO7741` `ICC2` max 4.1 mA @ 1 Mbps + VIO µA ≤ 10 mA `V3` limit
+    (margin ~5 mA; keep UART ≤ 1–2 Mbps or add `LP5907` later if needed).
+  - **M24C64**: pinout E0/E1/E2/SDA/SCL/WC/VCC matches; A0–A2 = GND → `0x50`, WC = 0.
+  - **USBLC6-2SC6 / TYPE-C-31-M-12**: pin tables match the symbols; CC1/CC2 5.1 k Rd.
+  - **DM-TFT40-389**: 45-pin FPC, VCI/IOVCC 3.3 V, 16/18/24-bit RGB, RGB565
+    (`VIPF=0101, MDT=0`) DB mapping and 18.6 V / 40 mA backlight documented in `code.md`.
+- ERC (`mcu` done, `2026-12-14`): **0 errors, 5 warnings**. Warnings: 3 single-label
+  (`+48V_BUS`, `FDCAN_RX`, `FDCAN_TX` — wait for `interface`) + 2 pre-existing
+  `VSS`-on-`GNDA` (`U5`, `U6`).
+- `mcu` sheet checks (`2026-12-14`): netlist confirms `SPI_SCLK`=U13.3+U17.89,
+  `SPI_DIN`=U13.4+U17.91, `SPI_DOUT`=U13.6+U17.90, `SPI_CS`=U13.5+U17.51;
+  `CTRL_SER/SRCLK/RCLK`=U14.3/4/5+U17.34/35/36; `MCU_UART_TX/RX`=U17.86/87+U20.3/6;
+  `UART_ISO_TX/RX`=U19.4/5+U20.11/14; `I2C1_SCL/SDA`=U17.92/93+U21.6/5+R305.2/R304.2;
+  USB `USB_DP/DN` (`U18.1/3`↔`U19.7/8`), `USB_DP_CON/DN_CON` (`J6`↔`U18.6/4`),
+  `USB_VBUS` (`J6` VBUS×2 + `U18.5` + `U19.9` + PWR_FLAG), `USB_CC1/2` = 5.1 k to `GND_ISO`;
+  `V3_ISO` = `U19.1/6` + `U20.10/16` + `C115/C118`; `+5V_ISO` = `U19.3` + `C116` + `PS2.4`.
+  `J7` (2×25) pinout in `code.md`; `J7` pins 1/2 `+5V`, 5 `+3V3`, 7 GND, 40 signals.
+  All unused `U17` pins (28) have no-connect markers; `J5.6` (SWO) NC because `PB3`
+  is `SPI_SCLK`.
 - 20 of 136 parts still have no LCSC code or footprint (jacks, HRC fuses, `MOV` footprint,
   `2N7002`, `BAV99` half, 0.1 % resistors); 3 more are marked `LCSC Part = TBD`
   (4.7 µF, 3.3 µF, 10 MΩ).
@@ -104,16 +139,18 @@ Full table in `multimeter.md` → "Protection verification". Summary:
 
 ## Open items — exact next steps
 
-1. **`mcu` sheet**: `STM32H7B0VBT6` + `DM-TFT40-389` adopted `2026-12-14`; draw MCU,
-   USB-C, `2×25` header, `M24C64`, and the MCU-side ends of `U13`/`U14`.
+1. **`mcu` sheet follow-ups** (`2026-12-14`): verify `CH343P` `V3` LDO can supply
+   `ISO7741` `VCC2` + `VIO` (else add `LP5907` from `+5V_ISO` to `+3V3_ISO`);
+   check the proposed `J7` pinout against the `DM-TFT40-389` FPC datasheet before
+   the front-panel PCB; connect `FDCAN_RX/TX` and `+48V_BUS` from `interface`.
 2. **AC path**: decide AC+DC (switch across `CAC`, needs a relay pole or a small signal relay);
    document/verify crest factor vs range; simulate the gain stage + `AD8436` response before PCB.
 3. **Parts data**: LCSC codes for the remaining parts; `MOV-14D471K` land pattern (14 mm disc,
    7.5 mm pitch — KiCad ships 12 mm only); footprints for the 4 mm jacks; `2N7002`/`BAV99` MPN.
 4. **`interface` sheet**: **6 sites** for a 2-unit module, face switches, `CAN-FD`, hot-swap,
    E-stop; it must drive `+48V_BUS`/`GND_BUS` for the 48→12 converter already on `power`.
-5. **Visual QA on the new control block** (`measure`): `U14`/`U15`/`U16` power-symbol text is
-   close to the pin labels; netlist/ERC are correct, but the block needs a layout pass.
+5. **Visual QA on the control block** — done `2026-12-14`: power-symbol values horizontal,
+   `C96..C98` clear of the bodies; render checked.
 6. **PCB**: outline 160 × 100 and mounting holes derived from the housing model, connector
    positions from the enclosure (not the other way round), then placement, then routing.
 7. **Enclosure open items**: board mounting bosses, separate front panel (aluminium + panel PCB),
