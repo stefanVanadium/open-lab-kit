@@ -13,7 +13,7 @@ has a source or is marked as an estimate.
   `2026-12-14`**.
 - `main` is `d2d4978`; the branch includes the `origin/main` merge. No
   `multimeter/` conflicts.
-- Schematic: 5 sheets under `multimeter.kicad_sch`, **130 parts / 127 nets**.
+- Schematic: 5 sheets under `multimeter.kicad_sch`, **136 parts / 142 nets**.
   - `power` — done: `TPS54331` 12→5 V, `AMS1117` 3V3, `LP5907` 3V3_A,
     `B1212S-2WR2` floating ±12 V, `B0505S-1WR3` isolated 5 V, and the
     **48 V → 12 V input** (`F3`, `C90`, `PS3` `SKM10C-12`, `C91..C95`).
@@ -23,7 +23,7 @@ has a source or is marked as an estimate.
     `ISO7741`, `AD8436` true-RMS block (`U7`).
   - `interface` — **empty**.
   - `mcu` — **empty**.
-- ERC: **9 errors / 16 warnings**. The 9 errors are the expected
+- ERC: **6 errors / 10 warnings**. The 6 errors are the expected
   `input not driven` on 6 mux address lines + 3 SPI inputs that the `mcu`
   sheet must drive. The warnings are 13 single-label (control lines/SPI),
   2 `VSS not connected to ground` (`U5`, `U6`), and 1 for the `+48V_BUS`
@@ -47,27 +47,15 @@ kicad-cli sch export pdf -o /tmp/mm.pdf multimeter.kicad_sch
 
 ### 2.1 Display and MCU (hard blocker for `mcu`)
 
-- The multimeter is a **2-unit** module, so the interface decision gives it a
-  **4.0" 480 × 480 IPS** display.
-- `STM32G431` has **no LTDC**; a 480 × 480 `ST7701S` panel is RGB, not SPI.
-  The current `multimeter.md` still says `STM32G431` + 3.5" `ST7796S` in
-  places. That combination cannot drive the chosen 4.0" panel.
-- `main` already decided for `bench_psu` (`2026-12-11`):
-  **`STM32H7B0VBT6` + `DM-TFT40-389`** (ST7701S, RGB565, 2×25 header,
-  backlight 18.6 V / 40 mA).
-- Options:
-  1. **Adopt the same pair** (`STM32H7B0VBT6` + `DM-TFT40-389`) in the
-     multimeter. Pros: one MCU/display for the kit, LTDC, 1.4 MB RAM.
-     Cons: new `mcu` sheet (LQFP-100), 2×25 front header, backlight boost on
-     the front panel.
-  2. Keep `STM32G431` and use a **3.5" 480 × 320 SPI** panel, which means a
-     **1-unit** module or a very tight 2-unit panel; contradicts the
-     2026-12-10 display decision.
-  3. Keep `STM32G431` + a bridge IC (`SSD1963`-class) for RGB. Not verified
-     for 480 × 480; needs 8080 parallel + crystal + GPIO the G431 does not
-     have.
-- **Recommendation: option 1.** It is the only path consistent with the
-  current interface and with `bench_psu`.
+**Resolved `2026-12-14`: `STM32H7B0VBT6` + `DM-TFT40-389` adopted.**
+- `STM32G431` has no LTDC and cannot drive a 480 × 480 RGB panel; the
+  multimeter now uses the same pair as `bench_psu` (LQFP-100, RGB565,
+  `2×25` header, backlight 18.6 V / 40 mA).
+- `multimeter.md`, `README.md` and `code.md` were cleaned to this pair
+  (no more `STM32G431`, `ST7796S`, 3.5", `DIN 41612` in the current
+  sections; the old cost table is marked historical).
+- Next: draw the `mcu` sheet (MCU, USB-C, `2×25` header, `M24C64`, second
+  `ISO7741` for the control lines).
 
 ### 2.2 48 V → 12 V converter and module power class
 
@@ -166,10 +154,11 @@ Reference circuit (from `bench_psu/power_in.kicad_sch`, page 3 of the PDF):
 
 ## 4. Schematic gaps (not done)
 
-1. **Control-line isolation** — 9 lines cross the barrier:
-   `CTRL_K1..3`, `FUNC_A0..2`, `GAIN_A0..2`. Plan: one `74HC595` on the
-   floating side driven by 3 wires (data/clock/latch) through a spare
-   `ISO7741`. Not drawn. `74HC595` symbol exists in `lib/multimeter.kicad_sym`.
+1. **Control-line isolation — done `2026-12-14`.** `U14` `ISO7741` (3
+   forward) + `U15`/`U16` `74HC595` cascade; `U15.Q0..Q7` = `CTRL_K1..3`,
+   `FUNC_A0..2`, `GAIN_A0,GAIN_A1`; `U16.Q0` = `GAIN_A2`. The block is
+   functional and netlist-correct; it needs a visual QA pass (power-symbol
+   text close to the pin labels).
 2. **`mcu` sheet** — empty. Needs MCU, USB-C, display header, EEPROM, control
    lines; blocked by §2.1.
 3. **48 V hot-swap / face switches** — not drawn; the converter itself is on
@@ -218,7 +207,7 @@ Still to check: `AD7175` TSSOP-24, `ISO7741` SOIC-16, `TQ2`, `B1212S`/`B0505S`,
   (`2N7002`), `R4MA`, `R20`, `R300`, `RF2..RF5`.
 - **3 parts** are `LCSC Part = TBD`: `C72` 4.7 µF, `C73` 3.3 µF, `R70` 10 MΩ.
 - The 8 new 48 V parts (`F3`, `C90..C95`, `PS3`) have LCSC codes; total is
-  now **130 parts / 127 nets**.
+  now **136 parts / 142 nets**.
 - `MOV-14D471K` needs a 14 mm disc, 7.5 mm pitch land pattern; KiCad has
   12 mm only.
 - The 4 mm jacks and HRC fuse clips need footprints.
@@ -245,20 +234,20 @@ Still to check: `AD7175` TSSOP-24, `ISO7741` SOIC-16, `TQ2`, `B1212S`/`B0505S`,
 
 ## 6. Documentation inconsistencies
 
-`multimeter.md` and `README.md` still contain text from the old frame era and
-from the 3.5" display. Fix in the next docs pass:
+**Mostly cleaned `2026-12-14`.** The current requirements, architecture,
+enclosure, BOM, `README.md` and `code.md` now use `STM32H7B0VBT6` +
+`DM-TFT40-389`, 2 units, interface v0.3, 10 W `SKM10C-12`. Still open:
 
-- `DIN 41612 F`, `3U × 21 HP`, `FRAME.md`, `THM 20-4812WI` (should be
-  interface v0.3 and the chosen 10 W converter).
-- `3.5" 480 × 320 ST7796S` in the architecture/BOM vs **4.0" 480 × 480**
-  (controller TBD, recommendation H7B0 + `DM-TFT40-389`).
-- `ESP32-C6` Wi-Fi in the multimeter: the interface says **only the base
-  module has Wi-Fi**. Remove/defer.
-- `4 coupling faces` vs **6 sites** for a 2-unit module.
-- `20 W` vs the **10 W** sum.
-- `AD8436` “AC/AC+DC” vs the implemented **AC-only**.
-- `CH343P` isolated USB-C is in the docs but not drawn; decide whether the
-  module keeps it or uses CAN/Ethernet via the base.
+- The old cost table is marked **historical** (frame-era numbers); re-quote
+  before ordering.
+- `AD8436` is still described as “AC or AC+DC” in the requirements while the
+  schematic is **AC-only**; AC+DC needs a switch across `CAC`.
+- `CH343P` isolated USB-C is in the docs but not drawn; the `mcu` sheet must
+  include it or the docs must drop it.
+- `4 coupling faces` vs **6 sites** for a 2-unit module: check the remaining
+  historical sections; `MILESTONE.md` is already 6.
+- `20 W` → **10 W** is PR #2 (`MODULE_INTERFACE.md`/`ROADMAP.md`); merge
+  after review.
 
 ---
 
@@ -276,7 +265,6 @@ from the 3.5" display. Fix in the next docs pass:
    the converter already on `power`.
 6. **Update the shared power class** 20 W → 10 W in
    `MODULE_INTERFACE.md`/`ROADMAP.md` in a **separate PR**.
-6. **Control-line isolation** (`74HC595` + spare `ISO7741`).
 7. **Ohms/diode/continuity/capacitance** blocks (`U6.S5..S8`).
 8. **`mcu` sheet** once the display/MCU is decided.
 9. **Footprint/LCSC audit** (§5.1/5.2), including the 10 A shunt.

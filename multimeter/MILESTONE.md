@@ -24,18 +24,19 @@ Commits, oldest first:
 | `059c1b3` | protection completed + verification table |
 | `2d64f4a` | current-range gain taps ×25 and ×63 |
 | `bf8bf69` | SCH: AD8436 true-RMS block, K2 RMS select, docs |
-| (this commit) | SCH: 48 V → 12 V input (`SKM10C-12`, 10 W) |
+| `721807c` | SCH: 48 V → 12 V input (`SKM10C-12`, 10 W) |
+| (this commit) | DOCS: H7B0 + DM-TFT40; SCH: control-line isolation |
 
 ## Sheet state
 
-5 sheets under `multimeter.kicad_sch`; **130 parts, 127 nets**.
+5 sheets under `multimeter.kicad_sch`; **136 parts, 142 nets**.
 
 | Sheet | Contents | State |
 |---|---|---|
 | `interface` | 6 coupling sites (2-unit), CAN-FD, hot-swap | empty, waits for the CAN protocol |
 | `power` | 48 V → 12 V (`SKM10C-12`), 12 V → 5 V buck (`TPS54331`), LDOs (`AMS1117`, `LP5907`), floating ±12 V (`B1212S`), isolated 5 V (`B0505S`) | done, label-based, 5 titled groups |
 | `protection` | CAT II input, 10 MΩ divider, `K1` range, `K2` RMS select, `K3` 4 mA/400 mA, function mux `U6`, gain `U4`/`U5`, buffer `OUT_BUF`, relay drivers | done, verified |
-| `measure` | `AD7175-2` + `ADR4525B` on the floating side, floating 12 → 5 V buck, one `ISO7741`, internal clock, **`AD8436` true-RMS block** | done |
+| `measure` | `AD7175-2` + `ADR4525B` on the floating side, floating 12 → 5 V buck, `ISO7741` (SPI) + `ISO7741` (control) + 2× `74HC595`, internal clock, **`AD8436` true-RMS block** | done |
 | `mcu` | STM32, USB-C, front panel header | empty, blocked by the display controller choice |
 
 Rails (renamed to KiCad power-lib names so the builder uses compact symbols): `+5VA`, `GNDA`,
@@ -61,10 +62,15 @@ Full table in `multimeter.md` → "Protection verification". Summary:
   `3`=COM/`2`=NC/`4`=NO and `8`=COM/`9`=NC/`7`=NO. Both poles paralleled.
 - `ADG1408`: `A0`=1, `A1`=16, `A2`=15, `EN`=2 (active high), `D`=8, `S1..S8`=4,5,6,7,12,11,10,9.
 - `OPA2188` unit 1 (`1,2,3,4,8`) and unit 2 (`5,6,7`) both placed.
-- ERC: **9 errors, 16 warnings**. All 9 are `input not driven` on lines the `mcu` sheet will drive
-  (6 mux address lines, 3 SPI inputs); 2 warnings `ground_pin_not_ground` for `GNDA`, 13 single-label
-  warnings, plus 1 for the `+48V_BUS` global label that `interface` will join.
-- 20 of 130 parts still have no LCSC code or footprint (jacks, HRC fuses, `MOV` footprint,
+- Control isolation (`2026-12-14`): `U14` `ISO7741` (3 forward) + `U15`/`U16`
+  `74HC595` cascade. Mapping: `U15.Q0..Q7` = `CTRL_K1,K2,K3`, `FUNC_A0..2`,
+  `GAIN_A0,GAIN_A1`; `U16.Q0` = `GAIN_A2`. `U16.Q7S` → `U15.DS`; clocks common;
+  `~MR` = `+5VA`, `~OE` = `GNDA`. Nets `CTRL_*`/`FUNC_*`/`GAIN_*` each have
+  2 pins (driver + load).
+- ERC: **6 errors, 10 warnings**. The 6 are `input not driven` on `U13`/`U14`
+  (3 SPI + 3 control) and will be driven by `mcu`; warnings are 8 single-label
+  (4 SPI + 3 control + `+48V_BUS`) plus 2 `VSS`.
+- 20 of 136 parts still have no LCSC code or footprint (jacks, HRC fuses, `MOV` footprint,
   `2N7002`, `BAV99` half, 0.1 % resistors); 3 more are marked `LCSC Part = TBD`
   (4.7 µF, 3.3 µF, 10 MΩ).
 
@@ -98,19 +104,16 @@ Full table in `multimeter.md` → "Protection verification". Summary:
 
 ## Open items — exact next steps
 
-1. **Control-line isolation** (`protection`/`measure`): 9 lines cross the barrier (`CTRL_K1..3`,
-   `FUNC_A0..2`, `GAIN_A0..2`); one spare `ISO7741` gives only 4 channels. Plan: one `74HC595`
-   on the floating side driven by 3 wires (data/clock/latch) through the spare `ISO7741`; the 8
-   outputs drive the 9 lines (cascade or one shared). BOM impact: one more `74HC595`.
+1. **`mcu` sheet**: `STM32H7B0VBT6` + `DM-TFT40-389` adopted `2026-12-14`; draw MCU,
+   USB-C, `2×25` header, `M24C64`, and the MCU-side ends of `U13`/`U14`.
 2. **AC path**: decide AC+DC (switch across `CAC`, needs a relay pole or a small signal relay);
    document/verify crest factor vs range; simulate the gain stage + `AD8436` response before PCB.
-3. **`mcu` sheet**: blocked by the display/MCU choice; `main` uses `STM32H7B0VBT6` +
-   `DM-TFT40-389`. Decide whether the multimeter adopts the same pair, then draw MCU +
-   USB-C + 2×25 header + the second `ISO7741` for the control lines.
-4. **Parts data**: LCSC codes for the remaining parts; `MOV-14D471K` land pattern (14 mm disc,
+3. **Parts data**: LCSC codes for the remaining parts; `MOV-14D471K` land pattern (14 mm disc,
    7.5 mm pitch — KiCad ships 12 mm only); footprints for the 4 mm jacks; `2N7002`/`BAV99` MPN.
-5. **`interface` sheet**: **6 sites** for a 2-unit module, face switches, `CAN-FD`, hot-swap,
+4. **`interface` sheet**: **6 sites** for a 2-unit module, face switches, `CAN-FD`, hot-swap,
    E-stop; it must drive `+48V_BUS`/`GND_BUS` for the 48→12 converter already on `power`.
+5. **Visual QA on the new control block** (`measure`): `U14`/`U15`/`U16` power-symbol text is
+   close to the pin labels; netlist/ERC are correct, but the block needs a layout pass.
 6. **PCB**: outline 160 × 100 and mounting holes derived from the housing model, connector
    positions from the enclosure (not the other way round), then placement, then routing.
 7. **Enclosure open items**: board mounting bosses, separate front panel (aluminium + panel PCB),

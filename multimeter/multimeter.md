@@ -14,15 +14,14 @@ A true **5.5-digit (`200,000` counts) True-RMS benchtop digital multimeter** (`~
   - **Resistance (2-wire & 4-wire Kelvin):** `200 Ω` (`1 mΩ` res) up to `100 MΩ`
   - **Diode (`3 V` compliance), Fast Continuity (`< 1 ms` hardware latch + buzzer), Capacitance**
 - **Galvanic isolation & CAT II `300 V` safety (Safety Wave 0, `2026-11-19`):**
-  - Floating analog measurement core completely isolated across a `>= 5 mm` PCB slot via `2× ISO7741DWR` + `B1212S-2WR2` from the display/Earth MCU (`STM32G431`)
+  - Floating analog measurement core completely isolated across a `>= 5 mm` PCB slot via `ISO7741DWR` (SPI + control) + `B1212S-2WR2` from the Earth-side MCU (`STM32H7B0VBT6`)
   - `CAT II 300 V` front-end clamping (`MOV-14D471K`, `B3D090L-C` GDT, `PTC`, back-to-back clamp network, `2× 5×20 mm` ceramic HRC fuses in `BLX-A-B` clips)
   - Separate isolated USB-C (`ISO7741` + `B0505S`) for safe PC logging / SCPI
 - **Bus-powered (`+48 V` SELV from the coupling faces, `MODULE_INTERFACE.md` v0.3):** draws up to **`10 W`** from `+48 V` through an isolated `48 V → 12 V` DC-DC (**Mean Well `SKM10C-12`**, 10 W, `36–75 V` in, `12 V / 833 mA`, `1.5 kVDC`, 1 A slow fuse). The converter is on the **non-floating** MCU/Earth side; the CAT II barrier is the separate `B1212S` + `ISO7741` + 5 mm slot path (see the safety note in `OPEN_ISSUES.md`). The load sum is **3.6 W at 48 V** (design notes below), so 10 W leaves about 2.8× margin. No `230 V` parts inside the module.
-- **Open Lab Frame `3U Eurocard` module (`2026-11-26`, `../FRAME.md`):**
-  - **`3U` (`128.4 mm` tall) × `21 HP` (`106.3 mm` wide)** black anodized aluminum front panel (green accent ring/strip), top row of the 2-tier 19" subrack; `100 × 160 mm` Eurocard `Mainboard` + `DIN 41612 F` rear connector; optional 1-slot standalone sleeve with external `48 V` brick. `10 A` current jack routes directly to Mainboard shunt; `4×` shrouded `4 mm` safety banana sockets (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`) on the bottom row.
-  - **Shared display:** **4.0" 480 × 480 IPS (non-touch)** on a 2-unit module (display decision `2026-12-10`, `MODULE_INTERFACE.md`); the controller and front-panel header are not chosen yet — an SPI `ST7796S` cannot drive 480 × 480, so the 2 × 15 header in `code.md` may change. Displays large `5.5-digit` primary + secondary readout, bargraph, Min/Max/Avg/Histogram + `2× EC11` / `8` keys
-- **Calibration & slot ID from day one:** `M24C64` calibration EEPROM + non-isolated **`M24C64` slot ID EEPROM** on `+5 V_SB`
-- **Host connectivity (backplane USB + `lab_hub`):** galvanically isolated USB 2.0 (`CH343P` + `ISO7741DWR`, `5 kVrms`, moved to the backplane interface) connects automatically to `lab_hub` over `DIN 41612 F` (`SCPI` + live `JSON`/`CSV` + `TRIG_A/B`), with optional standalone USB-C in a 1-slot sleeve.
+- **2-unit module (`MODULE_INTERFACE.md` v0.3, display decision `2026-12-10`):**
+  - 2 units (`220 × 90 × 230 mm`), `4×` shrouded `4 mm` jacks (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`), `4.0"` `480 × 480` IPS (`DM-TFT40-389`, `ST7701S`), `STM32H7B0VBT6` + `2×25` front-panel header, `2× EC11` + `8` keys. No `DIN 41612`, no frame.
+- **Calibration:** `M24C64` calibration EEPROM on the Earth side; the module ID EEPROM lives in the shared bus block (`interface`).
+- **Host connectivity:** CAN-FD to the `base` module (SCPI over TCP) + isolated USB-C (`CH343P` + `ISO7741` + `B0505S`); no backplane USB, no Wi-Fi in this module (base only).
 
 ## Architecture
 
@@ -40,7 +39,7 @@ Front Shrouded Jacks (V/Ω, COM, mA/SENSE, 10A)
                ▼ (2x ISO7741DWR SPI Isolation)
 Coupling faces (MODULE_INTERFACE v0.3: +48 V SELV, CAN-FD, ESTOP#, TRIG; Powerpole + pogo signals)
   ├──► interface sheet (not drawn): face switches, hot-swap, isolated CAN-FD, ID EEPROM
-  └──► Isolated 48 V → 12 V (SKM10C-12, 10 W) ─► TPS54331 (5 V) ─► STM32G431CBT6
+  └──► Isolated 48 V → 12 V (SKM10C-12, 10 W) ─► TPS54331 (5 V) ─► STM32H7B0VBT6
                                                                                 ├── I2C ─► M24C64 (Cal EEPROM)
                                                                                 ├── 2x25 ─► 4.0" 480x480 RGB + EC11 + 8 keys + Buzzer
                                                                                 └── CAN-FD ─► base module (no Wi-Fi in this module)
@@ -48,12 +47,12 @@ Coupling faces (MODULE_INTERFACE v0.3: +48 V SELV, CAN-FD, ESTOP#, TRIG; Powerpo
 
 - **Why `AD7175-2` + `ADR4525B` (`5.5` digits) instead of `ADS1115` or `4.5-digit` DMM chipset:** `AD7175-2` reaches `24` noise-free bits at `5–20 SPS` (`~20` bits even at `2.5 kSPS`) and integrates programmable input buffers + `50/60 Hz` simultaneous line-cycle rejection. Paired with `ADR4525B` (`2 ppm/°C`), it achieves real `200,000`-count (`0.012%` class) stability so you can use `multimeter/` to calibrate `bench_psu/` and `electronic_load/`!
 - **Why `AD8436` dedicated True-RMS IC:** calculating RMS digitally across wide bandwidths (`50 Hz – 100 kHz`) requires fast sampling and careful anti-aliasing. `AD8436` computes true RMS in analog up to `1 MHz` `-3 dB` (`1%` accuracy to `65 kHz`, crest factor up to `10`), feeding a clean DC voltage straight into `AD7175-2` (`±12 V` rails, output 0–2.5 V).
-- **Why `2× ISO7741DWR` + floating front-end:** keeps the entire measurement section floating (`±300 V` CAT II common-mode vs Earth and PC USB) without running high-voltage common-mode wires through the front panel buttons or `3.5"` TFT!
+- **Why `ISO7741DWR` + floating front-end:** keeps the entire measurement section floating (`±300 V` CAT II common-mode vs Earth and PC USB) without running high-voltage common-mode wires through the front panel buttons or the `4.0"` TFT. One isolator carries SPI, the second carries the 3 control wires for the `74HC595` (9 relay/mux lines).
 - **Why `10× RT1206BRD071ML` (`1 MΩ 0.1%`) in series:** a single `1206` resistor is only rated to `200 V` working voltage; `10` in series shares `300 V RMS` (`425 Vpk`) across `10` elements (`< 43 V` per resistor), avoiding voltage-coefficient drift and breakdown!
 
 ## Enclosure & Mechanical
-- **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the top row of the 19" desktop mainframe (`100 × 160 mm` Mainboard, rear `DIN 41612 F`, bottom-to-top airflow).
-- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `3.5"` `480×320` IPS TFT top-left, `2× EC11` (green accent rings) + `8` keys (`VDC`, `VAC`, `IDC/IAC`, `OHM/4W`, `DIODE/CONT`, `CAP`, `HOLD`, `REL/NULL`), bottom-row `4×` shrouded `4 mm` safety banana jacks (`19.05 mm` pitch) directly on the Mainboard's floating CAT II zone.
+- **2-unit module (`MODULE_INTERFACE.md` v0.3):** `220 × 90 × 230 mm` shell from `enclosure/concept.py` (built on `module_housing`), 2 units wide, front panel `220 × 90 mm`; coupling faces per v0.3 (Powerpole for power, pogo pins for signals), fan at the back.
+- **Front panel:** `4.0"` `480 × 480` IPS (`DM-TFT40-389`), `2× EC11`, `8` keys, `4×` `4 mm` jacks; backlight `18.6 V / 40 mA` with a boost driver on the front-panel PCB; `2×25` header to the mainboard.
 
 ## Components (BOM v1)
 
@@ -88,26 +87,24 @@ JLC prices / stock checked on `2026-11-19` (qty 1–9).
 ### MCU, Power & UI
 | What | Part | LCSC | Package | Stock | Price | Qty | Type |
 |---|---|---|---|---|---|---|---|
-| MCU | **STM32G431CBT6** | C529355 | LQFP-48 | 5152 | $4.77 | 1 | extended |
+| MCU | **STM32H7B0VBT6** | C730227 | LQFP-100 | 1259 | $8.20 | 1 | extended (`2026-12-11`) |
 | 25 MHz crystal | **XXCEELNANF-25MHZ** | C117869 | SMD3225-4P | 4002 | $0.15 | 1 | extended |
 | cal EEPROM | **M24C64-RMN6TP** | C79988 | SOIC-8 | 92991 | $0.17 | 1 | extended |
 | USB-UART / port / ESD | **CH343P** + **TYPE-C-31-M-12** + **USBLC6** | C2846043 / C165948 / C7519 | TQFN / SMD / SOT23 | >14k | $1.35 | 1 | extended |
 | 12→5 V & 3.3 V LDOs | **TPS54331DR**, **AMS1117-3.3**, **LP5907MFX-3.3** | C9865 / C6186 / C5370990 | SOIC / SOT223 / SOT23 | >176k | $0.59 | 3 | basic + ext |
 | IO / glue / NTC | **74HC595D**, **SS14/B5819W/BAV99**, **NCP18XH103** | C5947 / C2480 / C8598 / C2500 / C13564 | SO-16 / SMA / 0603 | >255k | ~$0.30 | 9 | basic + ext |
-| encoders / keys / display | **EC11E18244AU** (×2), **K2-1102SP** (×8), **FH12-40S**, **2×15** | C202365 / C83916 / C202114 / C5337168 | THT / SMD | >1100 | $6.73 | 1 set | extended |
+| encoders / keys / display | **EC11E18244AU** (×2), **K2-1102SP** (×8), **DM-TFT40-389** (4.0" 480×480, ST7701S), **2×25** header (`PZ254V-12-50P`) | C202365 / C83916 / — / C22465948 | THT / SMD | >1100 | ~$42 | 1 set | extended (`2026-12-11`) |
 
 ### External / Mechanical (non-LCSC)
 
-Open Lab Frame module (`../FRAME.md`): no mains parts in the module. Prices checked on `2026-11-28` unless the row says otherwise.
+Open Lab Kit 2-unit module (`MODULE_INTERFACE.md` v0.3): no mains parts in the module. Prices checked on `2026-11-28` unless the row says otherwise.
 
 | What | Part | Source | Price | Qty | Notes |
 |---|---|---|---|---|---|
 | 48 V → 12 V isolated DC-DC (10 W) | **Mean Well `SKM10C-12`** (`36–75 V` in, `12 V / 833 mA`, `1.5 kVDC`, 89%) | LCSC `C6228547`, stock 0 on `2026-12-10`; external from Jameco/Findchips, ~$18 | ~$18 | 1 | Same part and circuit as `bench_psu/power_in.kicad_sch`: `F2` 1 A slow (`0452001.MRL`), `C39` 2.2 µF/100 V, `C41` 22 µF + `C42` 100 nF + `C43` 10 µF + `C44` 10 nF, `C40` 100 nF on TRIM. In-stock alternative: `URB4812YMD-10WR3` (`C53454428`, 40 pcs, $5.56, 18–75 V, 1500 VDC). |
-| backplane connector | **Harting `09061486901`** (DIN 41612 type F, 48-pin, 6 A/contact, male, 90° THT) | TME, `2026-11-28` | €5.10 (~$5.60) | 1 | Mates with `09062486834` on the backplane (`../FRAME.md`) |
-| slot ID EEPROM | **`M24C64-RMN6TP`** | LCSC `C79988`, `2026-11-28` | $0.17 | 1 | Non-isolated side, `+5 V_SB`; goes in the LCSC order |
-| shared display | **3.5" 480×320 IPS TFT (`ST7796S`)** | AliExpress | ~$7 | 1 | Non-touch; price from the `2026-11-25` check |
-| safety hardware | 4× shrouded 4 mm jacks, `500 mA/500 V` & `10 A/500 V` ceramic HRC fuses, test leads | TME / DigiKey | ~$28.5 | 1 | CAT II probes & HRC fuses; `2026-11-25` price minus ~$1 for the removed mains inlet (a plain inlet is €0.99–1.50 at Farnell / TME, `2026-11-28`) |
-| front panel | `3U 21 HP` black anodised aluminium panel (JLC aluminium PCB with cut-outs + legend, green accent) | JLC | ~$15 | 1 | *rough estimate, not price-checked* |
+| shared display | **4.0" 480×480 IPS `DM-TFT40-389`** (ST7701S, RGB565, 45-pin FPC) | product page, `2026-12-11` | ~$34.90 | 1 | 45-pin FPC connector part TBD; backlight 18.6 V / 40 mA needs a boost driver on the front panel. |
+| safety hardware | 4× shrouded 4 mm jacks, `500 mA/500 V` & `10 A/500 V` ceramic HRC fuses, test leads | TME / DigiKey | ~$28.5 | 1 | CAT II probes & HRC fuses; `2026-11-25` price minus ~$1 for the removed mains inlet |
+| front panel | `2-unit` (`220 × 90 mm`) black anodised aluminium panel (JLC aluminium PCB with cut-outs + legend, green accent) | JLC | ~$15 | 1 | *rough estimate, not price-checked* |
 
 ## Who solders what
 
@@ -115,9 +112,11 @@ Open Lab Frame module (`../FRAME.md`): no mains parts in the module. Prices chec
 `AD8436JCPZ-R7`, `RT1206BRD071ML` (×10), `HoAR0805-10KR-0.1%-TCR5` (×6), `HoAR0603-100KR-0.1%-TCR25` (×4), `WSL2512R0100FEA`, `WSL2512R1000FEA`, `XXCEELNANF-25MHZ`, `CH343P`, `NCP18XH103F03RB`, plus `basic` (`AMS1117-3.3`, `74HC595D`, `SS14`, `B5819W`, `BAV99`, passives).
 
 ### Me (iron + flux)
-`STM32G431CBT6`, `AD7175-2BRUZ` (TSSOP-24), `ADG1408YRUZ` (×2 TSSOP-16), `ADR4525BRZ`, `OPA2188AIDR` (×2), `M24C64`, `TPS54331`, `ISO7741DWR` (×3), `B3D090L-C`, `SMD1812P110TF`, `FH12-40S`, `TQ2-5V` (×3), `MOV-14D471K`, `BLX-A-B`, `B1212S-2WR2`, `B0505S-1WR3`, `EC11` (×2), `2×15` header.
+`STM32H7B0VBT6`, `AD7175-2BRUZ` (TSSOP-24), `ADG1408YRUZ` (×2 TSSOP-16), `ADR4525BRZ`, `OPA2188AIDR` (×2), `M24C64`, `TPS54331`, `ISO7741DWR` (×3), `B3D090L-C`, `SMD1812P110TF`, `TQ2-5V` (×3), `MOV-14D471K`, `BLX-A-B`, `B1212S-2WR2`, `B0505S-1WR3`, `EC11` (×2), `2×25` header.
 
-## Cost estimate (`2026-11-28`, Open Lab Frame module, full landed Romania budget)
+## Cost estimate (historical, `2026-11-28` frame module; not updated for v0.3)
+
+> **Historical:** this table was computed for the old 3U/DIN 41612 frame module. The module is now 2 units on `MODULE_INTERFACE.md` v0.3 (Powerpole, no backplane, 10 W `SKM10C-12`). The converter row was updated, but the PCB/panel/backplane lines and the totals are **not** valid for v0.3; re-quote before ordering.
 
 > **Open Lab Frame module (`2026-11-28`, `../FRAME.md`):** the per-module mains supply, mains inlet and 3D-printed shell are gone. The module carries its own DC-DC converter, the DIN 41612 type F connector and a `3U` aluminium front panel. The shared `48 V` supply, backplane, eFuses and subracks are costed once, in `../FRAME.md`.
 
@@ -158,7 +157,7 @@ Open Lab Frame module (`../FRAME.md`): no mains parts in the module. Prices chec
 *Notes:* `SKM10C-12` is ~$18 external; LCSC `C6228547` had stock 0 on `2026-12-10`; `URB4812YMD-10WR3` is ~$5.56 in stock. Section 1 still uses the PCB quote for the old `168×125 mm` board; the `100 × 160 mm` Eurocard is smaller, so it is conservative (re-quote TBD). Real certified `500 V` ceramic HRC multimeter fuses (`~$7.5` each at TME) are explicitly budgeted rather than cheap glass fuses. JLC+LCSC batch exceeds €150 IOSS limit → formal customs clearance included. Batching shared parts across the instrument/rework families (DC-DC converters and DIN 41612 connectors from TME, `4.0"` TFTs, shared `STM32`/`EC11`/passives) cuts total landed cost by **~12–18%**.
 
 ## Wireless, Lab Hub & AI Integration (`2026-11-26`)
-- **Wireless PC connectivity (`Wi-Fi`):** adds an **`ESP32-C6-MINI-1`** (`LCSC: TBD`, rough estimate `+$3–$5` BOM, not price-checked) on the **non-floating Earth/MCU side** (behind the `>= 5 mm` floating CAT II isolation slot), powered from the module's internal reinforced-isolated `48 V → 12 V → 3.3 V` digital rail (with RF keep-out) and linked to `STM32G431` via UART — Wi-Fi is inherently galvanically isolated over the air and **works with no USB cable connected**. Exposes **mDNS (`multimeter.local`)**, **`SCPI-over-TCP` (`:5025`)**, **`WebSocket`** live `5.5-digit` datalogging, and **`HTTP REST`**. Enables hands-free wireless logging of drift, thermal coefficients, and rail stability with zero ground-loop coupling to the PC. Front-panel RF mute disables Wi-Fi during microvolt-level metrology runs.
+- **Wireless PC connectivity (`Wi-Fi`):** not in this module. `MODULE_INTERFACE.md` gives Wi-Fi to the `base` module only; the multimeter reaches the PC over CAN-FD → base Ethernet (`SCPI` over TCP) or the isolated USB-C. No `ESP32-C6` in the multimeter BOM.
 - **Smart Lab Hub (`lab_hub`) integration:** connects to `lab_hub` via isolated USB-C or Wi-Fi LAN, acting as the precision reference meter for automated calibration and verification routines across `bench_psu`, `electronic_load`, and `battery_tester`.
 - **AI integration (`MCP` / automated metrology):** exposes typed **MCP** tools (`dmm_set_function`, `dmm_set_range`, `dmm_read_value`, `dmm_start_log`, `dmm_get_stats`, `dmm_zero_rel`) via PC bridge or `lab_hub`. An AI agent can run automated multi-point calibration scripts, compute drift (`ppm/°C`), verify board power rails against a netlist table, and flag out-of-spec voltages automatically.
 
@@ -308,21 +307,21 @@ Interface: the module targets **[MODULE_INTERFACE.md](../MODULE_INTERFACE.md) v0
 Done:
 - [x] Hierarchy created: `interface`, `power`, `protection`, `measure`, `mcu` (5 sheets under `multimeter.kicad_sch`).
 - [x] `power` sheet drawn: `+12 V` in, `TPS54331` buck to `+5 V`, `AMS1117-3.3` to `+3V3`, `LP5907` to `+3V3_A`, `B1212S-2WR2` floating `±12 V`, `B0505S-1WR3` isolated `+5V_ISO`. 29 parts with LCSC codes.
-- [x] 48 V input block added (`2026-12-14`): `F3` 1 A slow, `C90` 2.2 µF/100 V, `PS3` `SKM10C-12` (10 W, 1.5 kVDC), `C91` TRIM, `C92..C95` output caps; input labels `+48V_BUS`/`GND_BUS` wait for `interface`. Power sheet now 37 parts; total 130 parts / 127 nets.
+- [x] 48 V input block added (`2026-12-14`): `F3` 1 A slow, `C90` 2.2 µF/100 V, `PS3` `SKM10C-12` (10 W, 1.5 kVDC), `C91` TRIM, `C92..C95` output caps; input labels `+48V_BUS`/`GND_BUS` wait for `interface`. Power sheet now 37 parts; total 136 parts / 142 nets.
 - [x] Electrical pin types set in `lib/multimeter.kicad_sym` and in the schematic caches (340 pins: `power_in`/`power_out`, `input`/`output`, `passive`, `no_connect`). ERC on the hierarchy: **0 errors, 0 warnings**.
 - [x] Buck block wired (`2026-12-10`): `PH` = `U1.8`-`C1.2`-`L1.1`-`D1.1`, `BOOT` = `U1.1`-`C1.1`, `VSENSE` = `U1.5`-`R1.2`-`R2.1`, `COMP` = `U1.6`-`R4.1`, `SS` = `U1.4`-`C2.1`, `EN` = `U1.3`-`R3.2`. Net membership checked in the exported netlist (18 nets; `GND` 21 pins, `+5V` 11, `+12V` 5).
 - [x] `measure` sheet drawn (`2026-12-10`): `AD7175-2` + `ADR4525B` on the floating side, floating `12 V → 5 V` buck, one `ISO7741` (3 forward + 1 reverse), internal `16 MHz` clock. `+5VA` 15 pins, `GNDA` 27 (joins the power sheet), `+2V5` 5.
 - [x] `protection` sheet, first block (`2026-12-10`): 4 jacks, HRC fuses, `MOV`/`GDT`/`PTC`, the `10 × 1 MΩ` string and the two bottom legs, `10 mΩ` / `100 mΩ` shunts. Relay switching and the gain stage are the next block.
 - [x] `protection` completed (`2026-12-11`): `K1` range relay, `K2` RMS select relay, `K3` 4 mA/400 mA relay, relay drivers, function mux `U6` (`ADG1408`), gain stage `U4`/`U5` (`1 / 10.09 / 101`), buffer `OUT_BUF`, relay drivers with flyback. Verified against the datasheets and the netlist (table above). Open: control-line isolation, some LCSC codes.
 - [x] `measure` true-RMS block (`2026-12-11`): `AD8436` `U7` with the datasheet Fig. 40 circuit, input `RMS_IN` (AC-coupled `CAC` from `OUT_BUF`), output `RMS_OUT` selected by `K2`, `C71..C75`, `R70`, `±12 V` rails. 9 new parts, net membership checked (`RMS_IN`, `RMS_OUT`, `RMS_IBUF`, `RMS_IGND`, `RMS_CORE_OUT`, `RMS_CORE_IN`, `RMS_CAVG`, `RMS_CCF`).
-- [x] Full ERC (`2026-12-11`): **9 errors, 15 warnings**, all 9 expected until `mcu` drives the 6 mux address lines and 3 SPI inputs; the warnings are 13 single-label (control lines / SPI) plus 2 `VSS`-on-`GNDA` warnings.
+- [x] Control-line isolation (`2026-12-14`): `U14` `ISO7741` (3 forward) + `U15`/`U16` `74HC595` cascade. `U15.Q0..Q7` = `CTRL_K1,K2,K3`, `FUNC_A0..2`, `GAIN_A0,GAIN_A1`; `U16.Q0` = `GAIN_A2`; `U16.Q7S` → `U15.DS`; `~MR` = `+5VA`, `~OE` = `GNDA`. 6 new parts (with `C96..C98`); total 136 parts / 142 nets.
+- [x] Full ERC (`2026-12-14`): **6 errors, 10 warnings**, all 6 expected until `mcu` drives `U13` (3 SPI) and `U14` (3 control); warnings are 8 single-label (4 SPI + 3 control + `+48V_BUS`) plus 2 `VSS`-on-`GNDA`.
 - [x] `PWR_FLAG` on `+12V`, `+5V`, `GND` only; values hidden so the rail labels stay readable. `EN` is a wire as well (`C2` moved horizontal to clear the `EN` channel).
 - [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).
 - [x] Render of the power sheet: `media/schematic_power.png`.
 
 Next:
-- [ ] Control-line isolation: 9 lines (`CTRL_K1..3`, `FUNC_A0..2`, `GAIN_A0..2`); plan is one `74HC595` on the floating side driven by 3 wires through a spare `ISO7741`.
-- [ ] `mcu` sheet: STM32, USB-C, front-panel header — blocked by the display controller choice (`ST7796S` SPI cannot drive 480 × 480).
+- [ ] `mcu` sheet: `STM32H7B0VBT6` + `DM-TFT40-389` (decision `2026-12-14`); draw MCU, USB-C, `2×25` front header, `M24C64`, second `ISO7741` for the control lines.
 - [ ] `interface` sheet: **6 sites** for a 2-unit module, face switches, `CAN-FD`, hot-swap; the 48→12 block is drawn on `power` and takes `+48V_BUS`/`GND_BUS` from this sheet.
 - [ ] Ohms current source (2-wire / 4-wire), diode, continuity latch, capacitance blocks (`U6.S5..S8` free).
 - [ ] `MOV-14D471K` footprint and the remaining LCSC codes / footprints (jacks, HRC fuse clips, `2N7002`, `BAV99`, 0.1 % resistors).

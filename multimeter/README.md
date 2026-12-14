@@ -7,7 +7,7 @@
 
 A **5.5-digit (`200,000` counts) True-RMS benchtop multimeter** built around `AD7175-2`, `ADR4525B`, and `AD8436`, featuring `4-wire` Kelvin resistance, `CAT II 300 V` input protection, and full galvanic isolation — a standalone 1–2 unit module (110 × 90 × 230 mm per unit) of the Open Lab Kit (`+48 V` SELV bus, CAN-FD, `ESTOP#`; no mains parts in the module; see [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md)).
 
-> **Interface note (`2026-12-10`):** the module targets `MODULE_INTERFACE.md` v0.2. The `3U × 21 HP` / `DIN 41612` wording in the rest of this README and in `multimeter.md` is superseded. Width: 2 units (220 × 90 mm) proposed, TBD. Display per the 2026-12-10 decision: 4.0" 480 × 480 IPS on 2-unit modules — **the controller and the front-panel interface are not chosen yet** (an SPI `ST7796S` cannot do 480 × 480; RGB panels need a different header).
+> **Interface note (`2026-12-14`):** the module targets `MODULE_INTERFACE.md` v0.3 (Powerpole power, pogo signals, no `DIN 41612`). Width: 2 units (220 × 90 mm). Display: 4.0" 480 × 480 IPS `DM-TFT40-389` (ST7701S) driven by `STM32H7B0VBT6` over RGB565, 2×25 front header (decision `2026-12-14`).
 
 Current schematic, buck section of the power sheet (`PH`, `BOOT`, `VSENSE`, `COMP`, `SS` and `EN` are drawn as wires):
 
@@ -53,7 +53,7 @@ The design files below still describe the earlier frame version; they are update
 ```
 Shrouded Jacks ─► HRC Fuses/MOV/GDT ─► 10MΩ Div / Shunts ─► ADG1408 ─► OPA2188 gain ─┬─► K2 ─► AD7175-2
                                                                                       └─► AD8436 ─► K2
-STM32G431CBT6 ◄────────── 2x ISO7741 SPI Barrier (5 mm PCB Slot) ◄────────────────────────────┘
+STM32H7B0VBT6 ◄────────── ISO7741 SPI + control (5 mm PCB Slot) ◄──────────────────────────────┘
   └──► 4.0" 480x480 IPS TFT + 2x EC11 + Buzzer + M24C64 + Isolated USB-C SCPI
 ```
 
@@ -67,7 +67,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | Ranges | `DC/AC V` (`200 mV–300 V`), `DC/AC I` (`4 mA / 400 mA / 10 A`), `2W/4W Ω` (`200 Ω–100 MΩ`) |
 | ADC / Ref / RMS | `AD7175-2` (`24-bit`), `ADR4525B` (`2 ppm/°C`), `AD8436` True-RMS |
 | Safety & Isolation | `CAT II 300 V`, dual `500 V` HRC fuses, `ISO7741` floating core |
-| Display & UI | `4.0"` `480 × 480` IPS (controller and header TBD), `2× EC11`, `8` keys |
+| Display & UI | `4.0"` `480 × 480` IPS `DM-TFT40-389` (ST7701S), `STM32H7B0VBT6`, `2×25` header, `2× EC11`, `8` keys |
 | Calibration & power | `M24C64` EEPROM; `+48 V` bus → isolated Mean Well `SKM10C-12` (`10 W`, `1.5 kVDC`) |
 | Host / PC link | SCPI over the `base` module (CAN-FD on the faces, Ethernet to the PC) or isolated USB-C (`CH343P` + `ISO7741`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) |
 | Est. prototype cost | `~$615` (`~€562` / `~3,001 RON`) landed in RO; `~$769` (`~€703`) w/ `25%` re-spin buffer; the shared power module is not included — see [multimeter.md](multimeter.md#cost-estimate-2026-11-28-open-lab-frame-module-full-landed-romania-budget) |
