@@ -12,6 +12,31 @@
 - Mapping (`2026-12-14`): `U15.Q0..Q7` = `CTRL_K1`, `CTRL_K2`, `CTRL_K3`, `FUNC_A0`, `FUNC_A1`, `FUNC_A2`, `GAIN_A0`, `GAIN_A1`; `U16.Q0` = `GAIN_A2`.
 - Shift order: after 9 clocks the first bit sent lands in `U16.Q0`, the last in `U15.Q0`. Send `GAIN_A2` first, then `GAIN_A1`, `GAIN_A0`, `FUNC_A2..A0`, `CTRL_K3..K1`; `CTRL_K1` is the last bit. Latch with `CTRL_RCLK`, then `~OE` is already low.
 
+## Range/function multiplexers (`U6` input, `U5` gain)
+
+`ADG1408` truth table (datasheet Table 9): `EN = 1` (tied to `+5VA`), address `A2 A1 A0`:
+
+| Code `A2 A1 A0` | `U6` input (`FUNC_A`) | `U5` gain (`GAIN_A`) |
+|---|---|---|
+| `000` | `S1` = `DIV` (voltage / Ohms) | `S1` = 1 (`RF1` 0R; with mux Ron ≈ 1.005) |
+| `001` | `S2` = `SENSE_MA` (400 mA shunt) | `S2` = 10.09 (`RF2` 9.09 k) |
+| `010` | `S3` = `SENSE_10A` (10 A shunt) | `S3` = 101 (`RF3` 100 k) |
+| `011` | `S4` = `MA_4M` (4 mA shunt, fixed `2026-12-14`) | `S4` = 25 (`RF4` 24 k) |
+| `100` | unused | `S5` = 62.9 (`RF5` 61.9 k) |
+| `101..111` | unused (`S6..S8` free for Ohms/diode etc.) | unused |
+
+Relay states (`CTRL_K1..K3`, de-energised = NC):
+
+| Relay | De-energised (0) | Energised (1) |
+|---|---|---|
+| `K1` range | 300 V leg `R300` 84.5 k | 20 V tap `R20` 1.43 M |
+| `K2` ADC select | DC `OUT_BUF` | AC `RMS_OUT` (`AD8436`) |
+| `K3` mA range | 400 mA shunt `RS_MA` 100 mΩ (`U6.S2`) | 4 mA shunt `R4MA` 10 Ω (`U6.S4`) |
+
+Examples: 200 mV = `FUNC_A 000` + `GAIN_A 010`; 20 V = `000` + `000`; 10 A = `010` + `011`;
+400 mA = `001` + `100`; 4 mA = `011` + `100`. `COM` is tied to `GNDA` by `R381` 0R
+(star point, added `2026-12-14`).
+
 ## Hardware limits the firmware must respect
 - **Auto-range hysteresis & relay safety:** switch `TQ2-5V` HV/4W relays ONLY when `ADG1408` connects safe attenuation or before input voltage exceeds `±18 V`; auto-step up to `300 V` range within `< 1 ms` if `AD7175-2` senses `> 95%` full-scale (`> 20.5 V` on `20 V` range) to keep the `OPA2188` buffer well inside `±15 V` supply rails!
 - **Current range safety:** never toggle relays while measuring `10 A` (the `10 A` jack goes straight to its `10 mΩ` Kelvin shunt; only the `ADG1408` sense tap switches!).

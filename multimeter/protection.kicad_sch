@@ -14062,7 +14062,6 @@
 			)
 		)
 	)
-	(no_connect (at 389.89 95.25) (uuid "851d9e32-b011-4237-bf18-4136d9db8faf"))
 	(no_connect (at 389.89 97.79) (uuid "107da79a-6859-4ca0-af04-4aa30fe89fdc"))
 	(no_connect (at 389.89 100.33) (uuid "30da3801-e2ba-41d1-b0aa-b6f18523c43a"))
 	(no_connect (at 389.89 102.87) (uuid "ae6f0ead-0e6c-4481-af49-f0d2403dba02"))
@@ -14133,6 +14132,402 @@
 		(at 309.88 114.3 270)
 		(effects (font (size 1.524 1.524)) (justify right))
 		(uuid "e40ca443-320e-4d01-847d-d5f57bedda3f")
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(symbol
+		(lib_id "Device:R")
+		(at 50.8 347.98 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a181321f-2341-4aa7-a495-a9a785aa6490")
+		(property "Reference" "R381"
+			(at 50.8 344.17 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "0R"
+			(at 50.8 351.79 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 50.8 347.98 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 50.8 347.98 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/6722d696-b3fa-463d-bb4a-446c1198adfa"
+					(reference "R381") (unit 1)
+				)
+			)
+		)
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(global_label "COM"
+		(shape bidirectional)
+		(at 50.8 334.01 90)
+		(effects (font (size 1.524 1.524)) (justify left))
+		(uuid "3a9cd479-b7e8-445c-82f0-fb90dfa4811f")
+	)
+	(symbol
+		(lib_id "power:GNDA")
+		(at 50.8 361.95 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "82ff4bf2-40ba-4741-b275-38312dedf125")
+		(property "Reference" "#PWR240"
+			(at 50.8 368.3 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Value" "GNDA"
+			(at 50.8 367.03 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 50.8 361.95 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 50.8 361.95 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/6722d696-b3fa-463d-bb4a-446c1198adfa"
+					(reference "#PWR240") (unit 1)
+				)
+			)
+		)
+	)
+	(label "MA_4M"
+		(at 384.81 95.25 180)
+		(effects (font (size 1.524 1.524)) (justify right))
+		(uuid "dab790fa-acf4-4d48-958e-c3b4fb80123d")
 	)
 	(wire
 		(pts (xy 85.09 193.04) (xy 85.09 198.12))
@@ -14923,6 +15318,21 @@
 		(pts (xy 309.88 104.14) (xy 309.88 114.3))
 		(stroke (width 0) (type solid))
 		(uuid "6c84840e-3ba1-4926-bbcb-3f30747e3c4b")
+	)
+	(wire
+		(pts (xy 50.8 334.01) (xy 50.8 344.17))
+		(stroke (width 0) (type solid))
+		(uuid "500c4688-c58d-4e63-a19c-015153f63fb6")
+	)
+	(wire
+		(pts (xy 50.8 351.79) (xy 50.8 361.95))
+		(stroke (width 0) (type solid))
+		(uuid "21901690-1a9a-4e84-a52a-011638391a67")
+	)
+	(wire
+		(pts (xy 384.81 95.25) (xy 389.89 95.25))
+		(stroke (width 0) (type solid))
+		(uuid "7eb4d651-2180-48e5-8e89-7fa79b823546")
 	)
 	(sheet_instances
 		(path "/"

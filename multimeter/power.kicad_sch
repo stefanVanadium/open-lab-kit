@@ -8274,7 +8274,7 @@
 				)
 			)
 		)
-		(property "Value" "10n"
+		(property "Value" "4.7n"
 			(at 49.53 138.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9335,7 +9335,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "20k"
 			(at 49.53 119.38 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12888,6 +12888,270 @@
 	
 	
 	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(global_label "BRICK_RC"
+		(shape bidirectional)
+		(at 401.32 102.87 180)
+		(effects (font (size 1.524 1.524)) (justify right))
+		(uuid "e03e4f1c-18b6-4f26-beac-09fcf12615e7")
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 35.56 133.35 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9fc631d0-a77b-4037-a5b3-6fba97da5443")
+		(property "Reference" "C186"
+			(at 35.56 129.54 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "47p"
+			(at 35.56 137.16 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 35.56 133.35 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 35.56 133.35 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
+					(reference "C186") (unit 1)
+				)
+			)
+		)
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(global_label "COMP"
+		(shape bidirectional)
+		(at 35.56 119.38 90)
+		(effects (font (size 1.524 1.524)) (justify left))
+		(uuid "30c9dc96-234e-48ee-be78-ea3ad4198a84")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 35.56 147.32 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8a3e4da6-6480-4cee-bceb-d9fba75a0097")
+		(property "Reference" "#PWR053"
+			(at 35.56 153.67 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Value" "GND"
+			(at 35.56 152.4 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 35.56 147.32 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 35.56 147.32 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/b3b74461-44ca-426f-9afe-c86bea009beb"
+					(reference "#PWR053") (unit 1)
+				)
+			)
+		)
+	)
 	(wire
 		(pts (xy 49.53 106.68) (xy 49.53 111.76))
 		(stroke (width 0) (type solid))
@@ -13348,11 +13612,15 @@
 		(stroke (width 0) (type solid))
 		(uuid "1bf03aea-4085-4a1b-a405-69f31cfa370d")
 	)
-	(global_label "BRICK_RC"
-		(shape bidirectional)
-		(at 401.32 102.87 180)
-		(effects (font (size 1.524 1.524)) (justify right))
-		(uuid "e03e4f1c-18b6-4f26-beac-09fcf12615e7")
+	(wire
+		(pts (xy 35.56 119.38) (xy 35.56 129.54))
+		(stroke (width 0) (type solid))
+		(uuid "ae61d69e-3b91-4eba-940a-a9649f7b9a93")
+	)
+	(wire
+		(pts (xy 35.56 137.16) (xy 35.56 147.32))
+		(stroke (width 0) (type solid))
+		(uuid "3d14fe34-5e1a-4a6a-ae61-85cd38cbc47f")
 	)
 	(sheet_instances
 		(path "/"

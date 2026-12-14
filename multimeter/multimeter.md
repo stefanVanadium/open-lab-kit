@@ -223,7 +223,7 @@ non-floating side; the CAT II barrier is `B1212S` + `ISO7741` + the 5 mm slot.
 Open on this stage:
 
 - **`D1` is an `SS14` (1 A).** At the full `3 A` output the average diode current is `I_OUT (1 − D) = 1.75 A`, so the diode is undersized. Our `+5 V` load is `< 1 A`, so it is fine now; use a `3 A` Schottky (`SS34`) if the `5 V` rail grows.
-- **Compensation `R4 = 10 k`, `C17 = 10 nF`** is a starting point, not a verified design: it has to be checked with the datasheet procedure (`g_m = 92 µA/V`, `L = 22 µH`, `C_OUT = 44 µF`) before the board is ordered.
+- **Compensation checked by simulation (`2026-12-14`, `sim/README.md`):** `R4 = 10 k`, `C17 = 10 nF` was stable but slow (load step 0.32 → 1 A droops 282 mV). Changed to `R4 = 20 k`, `C17 = 4.7 nF` plus `C186 = 47 pF` (`COMP`–`GND`) on both `U1` and `U10`; loop `Fco` 9.4–22.2 kHz, PM 78–83° over `C_OUT` 25–60 µF, load-step droop 159 mV. The floating buck `U10` had `R8`/`C37` in **parallel** to `GNDA` (regulated 1.54 V instead of 4.98 V); rewired as series `R8 = 20 k`, `C37 = 4.7 nF` plus `C187 = 47 pF` (`COMP_F`–`GNDA`). Model limits in `sim/README.md`; Bode/load step still to be measured on the board.
 - **Input source:** the `12 V` comes from the isolated `SKM10C-12` (`10 W`). The `5 V` buck is rated `3 A` (`15 W`), but the 10 W input limits the whole module: with the `B1212S` (2 W) and `B0505S` (1 W) budgets, the `5 V` rail is effectively limited to about `1.4 A` continuous. The actual `5 V` load is ~`0.32 A`, so there is ~4× headroom.
 
 ### Input front end (protection) design numbers (`2026-12-10`)
@@ -275,8 +275,13 @@ Open on this block:
 - **Crest factor 10 only at low input.** At the 2.5 V rms full scale the peak is 3.5 V; the
   `AD8436` input limit (8.5 V p-p) allows CF ≈ 1.7. The datasheet's CF = 10 figure is at
   300 mV rms, so only the lower AC ranges keep the full crest factor.
-- **No simulation of the AC path yet.** The values are the datasheet application circuit, not
-  a simulated bandwidth / step response.
+- **AC path simulation (`2026-12-14`, `sim/README.md`):** the gain stage with the TI OPAx188
+  model was simulated: -3 dB bandwidth `1.57 MHz` (gain 1) down to `18.4 kHz` (gain 101); a
+  100 kHz full-scale 2.5 Vrms sine reaches only `35.8 %` (gain 1) / `19.7 %` (gain 101)
+  because of the OPA2188 0.8 V/µs slew rate and bandwidth. The `AD8436` itself still waits
+  for the user model. A faster op amp or separate AC buffer is needed for the 100 kHz
+  requirement; OPA2188 bias current (160 pA) and ADG1408 leakage (±0.1 nA) also cause
+  0.7 % / 0.5 % of FS on the 200 mV range (see `sim/README.md`).
 - **Accuracy:** `AD8436` is ±0.5 % typical; the 0.012 % target applies to the DC path only.
 
 ### Protection verification (`2026-12-11`)
@@ -295,6 +300,8 @@ Checked against the datasheets in `datasheets/` and the numbers above.
 | `2 V` / `200 mV` ranges | `1.98 V` / `197.8 mV` FS via the `20 V` tap | matches | pass, calibrated |
 | Current ranges | `10 A` needs `×25`; `400 mA` and `4 mA` need `×62.5` | `×25` (`RF4 24 k` on `S4`) and `×62.9` (`RF5 61.9 k` on `S5`) | pass (`0.6 %` high, calibrated) |
 | `AD8436` true-RMS block | in the measurement path | drawn on `measure`: `RMS_IN`, `RMS_OUT`, `CAC`, `C71..C75`, `R70`; netlist checked | pass |
+| `COM` reference | tied to floating `GNDA` | `R381` 0R `COM`–`GNDA` added `2026-12-14` (was floating: 2 V range read 0.025 V in SIM-2) | fixed, sim pass |
+| Function mux `U6` | S1 `DIV`, S2 `SENSE_MA`, S3 `SENSE_10A`, S4 `MA_4M` | S4 connected to `MA_4M` `2026-12-14` (4 mA range was reading 0 V); table in `code.md` | fixed, sim pass |
 | `K2` RMS select | DC = `OUT_BUF`, AC = `RMS_OUT` | `K2.3/8` = `ADC_AIN0`, `2/9` = `OUT_BUF`, `4/7` = `RMS_OUT` | pass |
 | LCSC codes | every LCSC part | 20/122 missing (jacks, HRC fuses, `MOV` footprint, `2N7002`, `BAV99` half, 0.1 % resistors); 3 more marked `TBD` (4.7 µF, 3.3 µF, 10 MΩ) | open |
 | Relay and mux control | 9 lines from the MCU (`CTRL_K1..3`, `FUNC_A0..2`, `GAIN_A0..2`) | no isolation part allocated; 2 spare `ISO7741` give 8 channels | **open: one `74HC595` behind a spare `ISO7741` (3 wires) drives all 9** |
@@ -318,18 +325,20 @@ Done:
 - [x] Full ERC before `mcu` (`2026-12-14`): **6 errors, 10 warnings**, all 6 expected until `mcu` drives `U13` (3 SPI) and `U14` (3 control); warnings are 8 single-label (4 SPI + 3 control + `+48V_BUS`) plus 2 `VSS`-on-`GNDA`.
 - [x] `mcu` sheet drawn (`2026-12-14`): `STM32H7B0VBT6` (`U17` 3 units, LQFP-100) + `25 MHz` HSE (`Y1`, `12 pF`), `2×2.2 µF` `VCAP`, `8×100 nF + 4.7 µF + 2×1 µF` MCU-rail decoupling + `2×12 pF` HSE + `100 nF` `NRST`, `NRST` 100 nF, `BOOT0` 10 k pulldown, SWD `2×05` 1.27 mm (`J5`); isolated USB-C (`J6` Type-C, `U18` USBLC6, `U19` CH343P, `U20` ISO7741, `2×5.1 k` CC, `4×100 nF` (incl. `C120` on `U20.VCC1`)); `2×25` front-panel header `J7` (RGB565 + SPI + encoders + 8 keys, pinout in `code.md`); calibration EEPROM `U21` `M24C64` (`0x50`) + `2×4.7 k` pull-ups; connected to `U13` (`SPI_SCLK/DIN/DOUT/CS`), `U14` (`CTRL_SER/SRCLK/RCLK`) and `FDCAN_RX/TX` (global labels, wait for `interface`). Fitted all unused MCU pins with no-connect. 35 new parts incl. `C120` (171 total; 246 netlist nets, 79 `unconnected-*`). Verified against datasheets (`2026-12-14`): LQFP100 pin map 100/100, AF tables (PA15 `LCD_R3` = AF9, PC9 `LCD_G3` = AF10, other LTDC AF14), Fig. 12 power scheme, ISO7741/CH343P/M24C64/USBLC6/Type-C and DM-TFT40-389 RGB565/backlight. MCU symbol pin types fixed (`power_in`/`passive`/`bidirectional`), header pins `passive`.
 - [x] Full ERC (`2026-12-14`, after `mcu`): **0 errors, 5 warnings** — 3 single-label awaiting `interface` (`+48V_BUS`, `FDCAN_RX`, `FDCAN_TX`) and 2 pre-existing `VSS`-on-`GNDA`.
-- [x] `interface` sheet drawn (`2026-12-14`) by adapting the shared bus block (`bench_psu/bus.kicad_sch`) to v0.3: 6 face sites (`J8..J19`: L, R, T1, T2, B1, B2) with internal `XT60PW` power + `JST PH` 8-pin signal cables (v0.3 Powerpole + pogo pads are on the face PCB), PRESENT-delayed back-to-back face switches (`VOM1271T` + `TLV3202`), bus standby supply (`MP9486` 48→5 V + `LP5907` 3.3 V, `+5V_SB`/`+3V3_SB`), module tap (`F4` 15 A fuse, TVS, `LM5069` hot-swap, `LM5050` ideal diode → global `+48V_BUS`/`GND_BUS`), E-stop conditioning + `BRICK_RC` (now drives `PS3.6` RC: `SKM10C-12` off; `R378` pull-up moved to `+48V_BUS` per RC > 5.5 V ON spec), isolated CAN-FD (`ISO1042DWR`, choke, TVS, switchable split termination via `TMUX1219` + `TERM_EN`), isolated `ESTOP#_ISO`/`TRIG_A_ISO`/`TERM_EN` (`ISO7741F`). Integration: internal bus local net renamed `BUS_48V`; `+3V3_D`/`GND_D` → `+3V3`/`GND`; `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO` connected to `U17` PA0/PA1/PA7; module ID EEPROM `U48` `M24C64` (`0x51`) + `C153` on `mcu`; pin types of imported symbols fixed (`unspecified` → `passive`). Refs: `C154..C185`, `R306..R380`, `U49..U74`, `Q4..Q46`, `D3..D22`, `J8..J19`, `L3..L4`, `F4`.
-- [x] Full ERC (`2026-12-14`, all 5 sheets): **0 errors, 2 warnings** — only the 2 pre-existing `VSS`-on-`GNDA` (`U5`, `U6`). Netlist: **378 parts / 399 nets** (291 named + 108 `unconnected-*`).
+- [x] `interface` sheet drawn (`2026-12-14`) by adapting the shared bus block (`bench_psu/bus.kicad_sch`) to v0.3: 6 face sites (`J8..J19`: L, R, T1, T2, B1, B2) with internal `XT60PW` power + `JST PH` 8-pin signal cables (v0.3 Powerpole + pogo pads are on the face PCB), PRESENT-delayed back-to-back face switches (`VOM1271T` + `TLV3202`), bus standby supply (`MP9486` 48→5 V + `LP5907` 3.3 V, `+5V_SB`/`+3V3_SB`), module tap (`F4` 15 A fuse, TVS, `LM5069` hot-swap, `LM5050` ideal diode → global `+48V_BUS`/`GND_BUS`), E-stop conditioning + `BRICK_RC` (now drives `PS3.6` RC: `SKM10C-12` off; `R378` pull-up moved to `+48V_BUS` per RC > 5.5 V ON spec), isolated CAN-FD (`ISO1042DWR`, choke, TVS, switchable split termination via `TMUX1219` + `TERM_EN`), isolated `ESTOP#_ISO`/`TRIG_A_ISO`/`TERM_EN` (`ISO7741F`). Integration: internal bus local net renamed `BUS_48V`; `+3V3_D`/`GND_D` → `+3V3`/`GND`; `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO` connected to `U17` PA0/PA1/PA7; module ID EEPROM `U48` `M24C64` (`0x51`) + `C153` on `mcu`; pin types of imported symbols fixed (`unspecified` → `passive`). Refs: `C154..C187`, `R306..R381`, `U49..U74`, `Q4..Q46`, `D3..D22`, `J8..J19`, `L3..L4`, `F4`.
+- [x] Simulations (`2026-12-14`, `sim/`): **SIM-1** TPS54331 12→5 V loop/load-step/start-up (behavioural average current-mode; TI TINA model encrypted) and **SIM-2** analog front-end with the TI OPAx188 PSpice model + behavioural ADG1408. Fixed: `U10` `R8`/`C37` parallel→series (floating buck regulated 1.54 V), `COM` tied to `GNDA` via `R381` 0R, `U6.S4` connected to `MA_4M`, buck compensation → `20 k / 4.7 n / 47 p` (`C186`/`C187` added). Open findings: OPA2188 bias 160 pA → 0.7 % FS on 200 mV; ADG1408 leakage ±0.1 nA → ±0.5 % FS on 200 mV; OPA2188 BW/slew limits 100 kHz AC full scale. Details in `sim/README.md`.
+- [x] Full ERC after simulation fixes (`2026-12-14`, all 5 sheets): **0 errors, 2 warnings** — only the 2 pre-existing `VSS`-on-`GNDA` (`U5`, `U6`). Netlist: **381 parts / 399 nets** (292 named + 107 `unconnected-*`).
 - [x] `PWR_FLAG` on `+12V`, `+5V`, `GND` only; values hidden so the rail labels stay readable. `EN` is a wire as well (`C2` moved horizontal to clear the `EN` channel).
 - [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).
 - [x] Render of the power sheet: `media/schematic_power.png`.
 
 Next:
+- [ ] Front-end decisions from `sim/README.md`: OPA2188 vs OPA2192/split AC buffer (bias current, leakage, AC bandwidth/slew); low-leakage buffer at the divider tap; input impedance >10 GΩ requirement.
 - [ ] Face PCB / coupler: **Powerpole PP15/45** 2×2 block (25 A PCB contacts) + **8 hard-gold pogo pads** per site, coupler with wire contacts and 8 spring pins, `GND_BUS` first-make decision, latch.
 - [ ] CAN-FD message set / power-class protocol + base `PRESENT`/ID negotiation (firmware); switchable termination test in row/tower.
 - [ ] Ohms current source (2-wire / 4-wire), diode, continuity latch, capacitance blocks (`U6.S5..S8` free).
 - [ ] `MOV-14D471K` footprint and the remaining LCSC codes / footprints (jacks, HRC fuse clips, `2N7002`, `BAV99`, 0.1 % resistors).
-- [ ] AC path simulation: gain stage + `AD8436` bandwidth / step response; AC+DC switch across `CAC`.
+- [ ] `AD8436` AC path simulation with the user's model; AC+DC switch across `CAC`.
 
 ## Status history (`2026-11-19`)
 

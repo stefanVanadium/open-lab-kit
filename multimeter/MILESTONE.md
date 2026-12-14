@@ -28,10 +28,11 @@ Commits, oldest first:
 | `364600d` | DOCS: H7B0 + DM-TFT40; SCH: control-line isolation |
 | (local commit) | SCH: `mcu` sheet (`U17` H7B0, isolated USB-C, `J7` 2×25, `U21` M24C64) + datasheet verification |
 | (local commit) | SCH: `interface` sheet (shared bus block v0.3) + integration (`BRICK_RC`, `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO`, ID EEPROM `U48`) |
+| (local commit) | SIM: SIM-1 buck + SIM-2 AFE; fixes: `U10` comp series, `COM`–`GNDA` `R381`, `U6.S4`=`MA_4M`, buck comp `20k/4.7n/47p` (`C186`/`C187`) |
 
 ## Sheet state
 
-5 sheets under `multimeter.kicad_sch`; **378 parts, 399 nets** in the `kicad-cli` netlist (291 named + 108 `unconnected-*`).
+5 sheets under `multimeter.kicad_sch`; **381 parts, 399 nets** in the `kicad-cli` netlist (292 named + 107 `unconnected-*`).
 
 | Sheet | Contents | State |
 |---|---|---|
@@ -104,6 +105,23 @@ Full table in `multimeter.md` → "Protection verification". Summary:
   `BRICK_RC` = `PS3.6` + `Q45.3` + `R378.1` (pull-up to `+48V_BUS`).
 - ERC (`interface` done, `2026-12-14`): **0 errors, 2 warnings** — only the 2
   pre-existing `VSS`-on-`GNDA` (`U5`, `U6`).
+- Simulations (`2026-12-14`, `multimeter/sim/`):
+  - **SIM-1 TPS54331** (behavioural average current-mode): old `10k/10n` stable
+    (PM 72–89°, Fco 4.9–11.4 kHz), load step 0.32→1 A droops 282 mV; new
+    `20k/4.7n/47p` (PM 78–83°, Fco 9.4–22.2 kHz over 25–60 µF) droops 159 mV;
+    start-up 4 ms ramp overshoot 13 mV. `U10` as drawn (`R8 || C37`) regulated
+    only 1.54 V; series rewire + `C187` fixes it to 4.984 V. Schematic updated
+    (`R4`/`R8` 20 k, `C17`/`C37` 4.7 n, `C186`/`C187` 47 p).
+  - **SIM-2 AFE** (TI OPAx188 PSpice model, behavioural ADG1408): DC table
+    +0.50 % (300 V/20 V gain-1 mux Ron), -0.71 % FS (200 mV OPA bias 160 pA
+    across 1.25 M), 10 A +0.03 %, 400 mA/4 mA +0.66 %. Found and fixed:
+    `COM` not tied to `GNDA` (`R381` 0R), 4 mA `MA_4M` not on mux (`U6.S4`
+    connected). Open: ADG1408 leakage ±0.1 nA → ±0.51 % FS at 200 mV;
+    OPA2188 BW 18.4 kHz at gain 101 / 0.8 V/µs slew → 100 kHz full-scale sine
+    only 36 % (g1) / 20 % (g101); settling g101 72.5 µs to 0.01 %.
+    Details in `sim/README.md`.
+- ERC after sim fixes (`2026-12-14`): **0 errors, 2 warnings**; netlist
+  **381 parts / 399 nets**.
 - `mcu` sheet checks (`2026-12-14`): netlist confirms `SPI_SCLK`=U13.3+U17.89,
   `SPI_DIN`=U13.4+U17.91, `SPI_DOUT`=U13.6+U17.90, `SPI_CS`=U13.5+U17.51;
   `CTRL_SER/SRCLK/RCLK`=U14.3/4/5+U17.34/35/36; `MCU_UART_TX/RX`=U17.86/87+U20.3/6;
@@ -131,7 +149,7 @@ Full table in `multimeter.md` → "Protection verification". Summary:
 ## Decisions taken
 
 - Interface **MODULE_INTERFACE v0.3**, 2-unit module, 4.0" 480 × 480 display
-  (`STM32H7B0VBT6` + `DM-TFT40-389` as in `bench_psu`; the multimeter `mcu` sheet is still empty).
+  (`STM32H7B0VBT6` + `DM-TFT40-389` as in `bench_psu`; `mcu` sheet drawn `2026-12-14`).
 - **48 V → 12 V: `SKM10C-12` (10 W, 1.5 kVDC),** drawn on `power` (`2026-12-14`). The load sum is
   3.6 W at 48 V (5.7 W worst case), so 10 W has ~2.8× margin; 20 W was the sum of converter
   ratings, not the load. The shared `MODULE_INTERFACE.md`/`ROADMAP.md` 20 W → 10 W change needs its
@@ -152,8 +170,10 @@ Full table in `multimeter.md` → "Protection verification". Summary:
    PP15/45 2×2 block + 8 hard-gold pogo pads), coupler (wire contacts + spring pins),
    decide `GND_BUS` first-make and latch; CAN message set / power-class protocol;
    test switchable termination in row/tower.
-2. **AC path**: decide AC+DC (switch across `CAC`, needs a relay pole or a small signal relay);
-   document/verify crest factor vs range; simulate the gain stage + `AD8436` response before PCB.
+2. **AC path / front-end decisions from SIM-2**: decide AC+DC (switch across `CAC`, needs a
+   relay pole or a small signal relay); document/verify crest factor vs range; decide OPA2188 vs
+   OPA2192/split AC buffer (100 kHz slew/bandwidth) and low-leakage divider buffer; simulate
+   `AD8436` with the user model before PCB.
 3. **Parts data**: LCSC codes for the remaining parts; `MOV-14D471K` land pattern (14 mm disc,
    7.5 mm pitch — KiCad ships 12 mm only); footprints for the 4 mm jacks; `2N7002`/`BAV99` MPN.
 4. **CAN-FD protocol / power-class negotiation** (firmware; `interface` hardware is drawn).
@@ -178,7 +198,7 @@ Full table in `multimeter.md` → "Protection verification". Summary:
 - Labels: 1.0 mm font, horizontal (`at ... 0`), `justify left`; hide `PWR_FLAG` values.
 - Local nets appear in the netlist as `/protection/NAME` or `/measure/NAME`; check them with the
   sheet prefix.
-- Nine ERC errors are **expected** until `mcu` exists; do not chase them.
+- ERC is **0 errors / 2 pre-existing warnings** (`U5`, `U6` `VSS`-on-`GNDA`).
 - A rebuild wipes text items and no-connect flags; re-add them with the scripts after each build.
 - `sch_add_pin_labels` extends stubs to avoid label collisions; two passives sharing the same
   x can get overlapping stubs and silently merge two nets. Always check the netlist, not the
@@ -191,7 +211,7 @@ Full table in `multimeter.md` → "Protection verification". Summary:
 
 ```bash
 cd open-lab-kit/multimeter
-kicad-cli sch erc multimeter.kicad_sch                 # expect 9 errors while mcu is empty
+kicad-cli sch erc multimeter.kicad_sch                 # expect 0 errors / 2 warnings
 kicad-cli sch export netlist -o /tmp/mm.net multimeter.kicad_sch
 kicad-cli sch export pdf -o /tmp/mm.pdf multimeter.kicad_sch
 ```

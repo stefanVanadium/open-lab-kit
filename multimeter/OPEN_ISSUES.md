@@ -1,6 +1,6 @@
 # Multimeter — open issues and handoff
 
-Status: **2026-12-14**, branch `multimeter/schematic`, local commits incl. `mcu` + `interface` sheets.
+Status: **2026-12-14**, branch `multimeter/schematic`, local commits incl. `mcu` + `interface` sheets + simulation/fixes.
 This file lists what is done, what is broken or missing, the options, and the
 order to continue. It is meant to be handed to another engineer; every number
 has a source or is marked as an estimate.
@@ -9,17 +9,19 @@ has a source or is marked as an estimate.
 
 ## 1. Snapshot
 
-- Branch `multimeter/schematic`; the **`mcu` sheet was drawn on `2026-12-14`**
-  (uncommitted, local only).
+- Branch `multimeter/schematic`; **`mcu` + `interface` sheets drawn on
+  `2026-12-14`** (local commits, not pushed); simulations in `multimeter/sim/`.
 - `main` is `d2d4978`; the branch includes the `origin/main` merge. No
   `multimeter/` conflicts.
-- Schematic: 5 sheets under `multimeter.kicad_sch`, **378 parts / 399 nets**
-  (`kicad-cli` netlist: 291 named + 108 `unconnected-*`).
-  - `power` — done: `TPS54331` 12→5 V, `AMS1117` 3V3, `LP5907` 3V3_A,
-    `B1212S-2WR2` floating ±12 V, `B0505S-1WR3` isolated 5 V, and the
-    **48 V → 12 V input** (`F3`, `C90`, `PS3` `SKM10C-12`, `C91..C95`).
+- Schematic: 5 sheets under `multimeter.kicad_sch`, **381 parts / 399 nets**
+  (`kicad-cli` netlist: 292 named + 107 `unconnected-*`).
+  - `power` — done: `TPS54331` 12→5 V (comp `20k/4.7n` + `C186` 47p from SIM-1),
+    `AMS1117` 3V3, `LP5907` 3V3_A, `B1212S-2WR2` floating ±12 V, `B0505S-1WR3`
+    isolated 5 V, and the **48 V → 12 V input** (`F3`, `C90`, `PS3`
+    `SKM10C-12`, `C91..C95`).
   - `protection` — done: CAT II input, 10 MΩ divider, `K1` range, `K2` RMS
-    select, `K3` 4 mA/400 mA, `U6` mux, `U4`/`U5` gain + buffer, relay drivers.
+    select, `K3` 4 mA/400 mA, `U6` mux, `U4`/`U5` gain + buffer, relay drivers;
+    `COM`–`GNDA` `R381` 0R star tie and `U6.S4`=`MA_4M` fixed from SIM-2.
   - `measure` — done: `AD7175-2`, `ADR4525B`, floating 12→5 V buck, two
     `ISO7741` (SPI + control) + 2× `74HC595`, `AD8436` true-RMS block (`U7`).
   - `mcu` — **done `2026-12-14`**: `STM32H7B0VBT6` (`U17`), HSE, decoupling,
@@ -210,10 +212,16 @@ bus block from `bench_psu/bus.kicad_sch` adapted to the multimeter:
 6. **Crest factor** — datasheet CF = 10 is at 300 mV rms. At 2.5 V rms full
    scale the peak is 3.5 V; the `AD8436` input limit (8.5 V p-p) allows
    CF ≈ 1.7. Only lower AC ranges keep CF = 10.
-7. **AC path simulation** — not done; the values are the datasheet
-   application circuit. The user will provide an `AD8436` simulation.
-8. **5 V buck compensation** — `R4 = 10 k`, `C17 = 10 nF` is a starting
-   point, not verified with the datasheet procedure.
+7. **AC path simulation** — gain stage simulated (`sim/README.md`): OPA2188
+   bandwidth `18.4 kHz` at gain 101 / `0.8 V/µs` slew → 100 kHz full-scale
+   sine only 36 % (gain 1) / 20 % (gain 101); `AD8436` model still awaited.
+8. **5 V buck compensation — done by SIM-1 (`2026-12-14`).** `R4`/`R8` =
+   20 k, `C17`/`C37` = 4.7 n, added `C186`/`C187` 47 p (`COMP`/`COMP_F` to
+   ground); `U10` `R8`/`C37` were parallel to `GNDA` (regulated 1.54 V) and
+   are now series. Load step 0.32→1 A droop 282 → 159 mV; PM 78–83°.
+   Open from SIM-2: OPA2188 bias 160 pA → 0.7 % FS on 200 mV; ADG1408
+   leakage ±0.1 nA → ±0.5 % FS on 200 mV; >10 GΩ input impedance on <=20 V
+   not met (11.43 MΩ). See `sim/README.md`.
 9. **`D1` `SS14`** — 1 A diode; at 3 A output the average is 1.75 A. Actual
    5 V load is ~0.32 A, so it is fine now; use `SS34` if the rail grows.
 
@@ -266,9 +274,16 @@ Still to check: `AD7175` TSSOP-24, `ISO7741` SOIC-16, `TQ2`, `B1212S`/`B0505S`,
 
 ### 5.4 ERC
 
-- 9 errors / 15 warnings as above. Do not chase the 9 until `mcu` exists.
+- **0 errors / 2 warnings** (`2026-12-14`, all 5 sheets after sim fixes).
 - 2 `VSS` warnings on `U5`/`U6` (`GNDA` vs `VSS` name) are real but benign;
   could be fixed by renaming the pin/net or adding a `PWR_FLAG`; decide.
+- Netlist export prints the pre-existing `schematic has annotation errors`
+  warning; all refs are unique and ERC is unaffected.
+- Simulation findings (not schematic/ERC errors): `sim/README.md` — front-end
+  bias current, mux leakage, OPA2188 AC bandwidth/slew, input impedance, and
+  the gain-1/current static gain errors; `+3V3_A` (`U3` LP5907) currently has
+  no loads in the netlist (C10/C11 only) — decide whether to use it for ADC
+  IOVDD (would need level matching to `U13`) or remove it.
 
 ---
 
@@ -308,8 +323,8 @@ enclosure, BOM, `README.md` and `code.md` now use `STM32H7B0VBT6` +
 7. **Ohms/diode/continuity/capacitance** blocks (`U6.S5..S8`).
 8. **`mcu` sheet** once the display/MCU is decided.
 9. **Footprint/LCSC audit** (§5.1/5.2), including the 10 A shunt.
-10. **Simulation** before PCB: AC path (with the user's `AD8436` model),
-    5 V buck compensation, protection/transient.
+10. **Simulation** before PCB: `AD8436` AC path (user model); decide front-end
+    fixes from `sim/README.md`; power-tree / hot-swap transients.
 11. **PCB + enclosure fit**, then tests.
 
 ---
@@ -328,6 +343,11 @@ enclosure, BOM, `README.md` and `code.md` now use `STM32H7B0VBT6` +
   not measured.
 - 10 A shunt thermal derating at ambient.
 - The `annotation errors` netlist warning (pre-existing).
+- Simulation model limits (`sim/README.md`): TPS54331 is a behavioural average
+  current-mode model (no ripple/input voltage/current limit); ADG1408 is
+  behavioural (Ron 5 Ω, no charge injection); OPAx188 is the TI PSpice model;
+  AD8436, AD7175-2, LDOs, B1212S and interface transients are not simulated.
+- `+3V3_A` has no load in the schematic.
 
 ---
 
