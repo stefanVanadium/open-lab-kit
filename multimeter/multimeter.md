@@ -20,7 +20,7 @@ A true **5.5-digit (`200,000` counts) True-RMS benchtop digital multimeter** (`~
 - **Bus-powered (`+48 V` SELV from the coupling faces, `MODULE_INTERFACE.md` v0.3):** draws up to **`10 W`** from `+48 V` through an isolated `48 V → 12 V` DC-DC (**Mean Well `SKM10C-12`**, 10 W, `36–75 V` in, `12 V / 833 mA`, `1.5 kVDC`, 1 A slow fuse). The converter is on the **non-floating** MCU/Earth side; the CAT II barrier is the separate `B1212S` + `ISO7741` + 5 mm slot path (see the safety note in `OPEN_ISSUES.md`). The load sum is **3.6 W at 48 V** (design notes below), so 10 W leaves about 2.8× margin. No `230 V` parts inside the module.
 - **2-unit module (`MODULE_INTERFACE.md` v0.3, display decision `2026-12-10`):**
   - 2 units (`220 × 90 × 230 mm`), `4×` shrouded `4 mm` jacks (`V/Ω/C`, `COM/FORCE-`, `SENSE+/mA`, `10 A`), `4.0"` `480 × 480` IPS (`DM-TFT40-389`, `ST7701S`), `STM32H7B0VBT6` + `2×25` front-panel header, `2× EC11` + `8` keys. No `DIN 41612`, no frame.
-- **Calibration:** `M24C64` calibration EEPROM on the Earth side; the module ID EEPROM lives in the shared bus block (`interface`).
+- **Calibration & ID:** `M24C64` calibration EEPROM (`U21`, `0x50`) and `M24C64` module ID EEPROM (`U48`, `0x51`) on the Earth side, shared `I2C1` (PB6/PB7) with `2×4.7 k` pull-ups.
 - **Host connectivity:** CAN-FD to the `base` module (SCPI over TCP) + isolated USB-C (`CH343P` + `ISO7741` + `B0505S`); no backplane USB, no Wi-Fi in this module (base only).
 
 ## Architecture
@@ -38,7 +38,7 @@ Front Shrouded Jacks (V/Ω, COM, mA/SENSE, 10A)
 ═══════════════╪══════ 5 mm PCB Isolation Slot ═══════════════════════════════
                ▼ (2x ISO7741DWR SPI Isolation)
 Coupling faces (MODULE_INTERFACE v0.3: +48 V SELV, CAN-FD, ESTOP#, TRIG; Powerpole + pogo signals)
-  ├──► interface sheet (not drawn): face switches, hot-swap, isolated CAN-FD, ID EEPROM
+  ├──► interface sheet: 6 face sites (L/R/T1/T2/B1/B2), PRESENT-gated face switches, bus standby 5V/3V3, hot-swap + ideal diode, isolated CAN-FD, E-stop/TRIG/TERM_EN isolation
   └──► Isolated 48 V → 12 V (SKM10C-12, 10 W) ─► TPS54331 (5 V) ─► STM32H7B0VBT6
                                                                                 ├── I2C ─► M24C64 (Cal EEPROM)
                                                                                 ├── 2x25 ─► 4.0" 480x480 RGB + EC11 + 8 keys + Buzzer
@@ -318,12 +318,15 @@ Done:
 - [x] Full ERC before `mcu` (`2026-12-14`): **6 errors, 10 warnings**, all 6 expected until `mcu` drives `U13` (3 SPI) and `U14` (3 control); warnings are 8 single-label (4 SPI + 3 control + `+48V_BUS`) plus 2 `VSS`-on-`GNDA`.
 - [x] `mcu` sheet drawn (`2026-12-14`): `STM32H7B0VBT6` (`U17` 3 units, LQFP-100) + `25 MHz` HSE (`Y1`, `12 pF`), `2×2.2 µF` `VCAP`, `8×100 nF + 4.7 µF + 2×1 µF` MCU-rail decoupling + `2×12 pF` HSE + `100 nF` `NRST`, `NRST` 100 nF, `BOOT0` 10 k pulldown, SWD `2×05` 1.27 mm (`J5`); isolated USB-C (`J6` Type-C, `U18` USBLC6, `U19` CH343P, `U20` ISO7741, `2×5.1 k` CC, `4×100 nF` (incl. `C120` on `U20.VCC1`)); `2×25` front-panel header `J7` (RGB565 + SPI + encoders + 8 keys, pinout in `code.md`); calibration EEPROM `U21` `M24C64` (`0x50`) + `2×4.7 k` pull-ups; connected to `U13` (`SPI_SCLK/DIN/DOUT/CS`), `U14` (`CTRL_SER/SRCLK/RCLK`) and `FDCAN_RX/TX` (global labels, wait for `interface`). Fitted all unused MCU pins with no-connect. 35 new parts incl. `C120` (171 total; 246 netlist nets, 79 `unconnected-*`). Verified against datasheets (`2026-12-14`): LQFP100 pin map 100/100, AF tables (PA15 `LCD_R3` = AF9, PC9 `LCD_G3` = AF10, other LTDC AF14), Fig. 12 power scheme, ISO7741/CH343P/M24C64/USBLC6/Type-C and DM-TFT40-389 RGB565/backlight. MCU symbol pin types fixed (`power_in`/`passive`/`bidirectional`), header pins `passive`.
 - [x] Full ERC (`2026-12-14`, after `mcu`): **0 errors, 5 warnings** — 3 single-label awaiting `interface` (`+48V_BUS`, `FDCAN_RX`, `FDCAN_TX`) and 2 pre-existing `VSS`-on-`GNDA`.
+- [x] `interface` sheet drawn (`2026-12-14`) by adapting the shared bus block (`bench_psu/bus.kicad_sch`) to v0.3: 6 face sites (`J8..J19`: L, R, T1, T2, B1, B2) with internal `XT60PW` power + `JST PH` 8-pin signal cables (v0.3 Powerpole + pogo pads are on the face PCB), PRESENT-delayed back-to-back face switches (`VOM1271T` + `TLV3202`), bus standby supply (`MP9486` 48→5 V + `LP5907` 3.3 V, `+5V_SB`/`+3V3_SB`), module tap (`F4` 15 A fuse, TVS, `LM5069` hot-swap, `LM5050` ideal diode → global `+48V_BUS`/`GND_BUS`), E-stop conditioning + `BRICK_RC` (now drives `PS3.6` RC: `SKM10C-12` off; `R378` pull-up moved to `+48V_BUS` per RC > 5.5 V ON spec), isolated CAN-FD (`ISO1042DWR`, choke, TVS, switchable split termination via `TMUX1219` + `TERM_EN`), isolated `ESTOP#_ISO`/`TRIG_A_ISO`/`TERM_EN` (`ISO7741F`). Integration: internal bus local net renamed `BUS_48V`; `+3V3_D`/`GND_D` → `+3V3`/`GND`; `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO` connected to `U17` PA0/PA1/PA7; module ID EEPROM `U48` `M24C64` (`0x51`) + `C153` on `mcu`; pin types of imported symbols fixed (`unspecified` → `passive`). Refs: `C154..C185`, `R306..R380`, `U49..U74`, `Q4..Q46`, `D3..D22`, `J8..J19`, `L3..L4`, `F4`.
+- [x] Full ERC (`2026-12-14`, all 5 sheets): **0 errors, 2 warnings** — only the 2 pre-existing `VSS`-on-`GNDA` (`U5`, `U6`). Netlist: **378 parts / 399 nets** (291 named + 108 `unconnected-*`).
 - [x] `PWR_FLAG` on `+12V`, `+5V`, `GND` only; values hidden so the rail labels stay readable. `EN` is a wire as well (`C2` moved horizontal to clear the `EN` channel).
 - [x] Symbols generated with `easyeda2kicad` for `AD7175-2`, `AD8436`, `OPA2188`, `TQ2-5V`, `B1212S-2WR2`, `WSL2512` shunts, `MOV-14D471K`, `B3D090L-C`, `SMD1812P110TF`, `RT1206` divider. Pin numbers checked against the datasheet for `AD7175-2` (TSSOP-24).
 - [x] Render of the power sheet: `media/schematic_power.png`.
 
 Next:
-- [ ] `interface` sheet: **6 sites** for a 2-unit module, face switches, `CAN-FD`, hot-swap; the 48→12 block is drawn on `power` and takes `+48V_BUS`/`GND_BUS` from this sheet.
+- [ ] Face PCB / coupler: **Powerpole PP15/45** 2×2 block (25 A PCB contacts) + **8 hard-gold pogo pads** per site, coupler with wire contacts and 8 spring pins, `GND_BUS` first-make decision, latch.
+- [ ] CAN-FD message set / power-class protocol + base `PRESENT`/ID negotiation (firmware); switchable termination test in row/tower.
 - [ ] Ohms current source (2-wire / 4-wire), diode, continuity latch, capacitance blocks (`U6.S5..S8` free).
 - [ ] `MOV-14D471K` footprint and the remaining LCSC codes / footprints (jacks, HRC fuse clips, `2N7002`, `BAV99`, 0.1 % resistors).
 - [ ] AC path simulation: gain stage + `AD8436` bandwidth / step response; AC+DC switch across `CAC`.

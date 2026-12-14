@@ -2,7 +2,7 @@
 
 ## First boot & calibration
 1. Flash `STM32H7B0VBT6` over SWD (`25 MHz` HSE → `280 MHz`) with CAT II input disconnected.
-2. Probe `M24C64` (`0x50`) and verify isolated SPI transaction to `AD7175-2` (`ID` register = `0x0CDx`) and `ADG1408` range latches across `ISO7741`.
+2. Probe `M24C64` calibration (`0x50`) and module ID (`0x51`), then verify isolated SPI transaction to `AD7175-2` (`ID` register = `0x0CDx`) and `ADG1408` range latches across `ISO7741`.
 3. Configure `AD7175-2` for `SINC3 + 50/60 Hz` simultaneous rejection (`5 / 10 / 20 SPS` for `5.5-digit` DC mode, `1 kSPS` fast mode for bargraph & continuity), run internal zero/full-scale self-cal, then store range constants into `M24C64` (`CRC32`).
 4. Display: `DM-TFT40-389` (ST7701S), RGB565 over LTDC, 3-wire SPI init, `2×25` front header; backlight `18.6 V / 40 mA` through the front-panel boost, PWM on `LCD_BL`.
 
@@ -29,9 +29,10 @@ LTDC / SPI2 / I2C1 / encoder pins follow the verified `bench_psu` map.
 | Front panel keys | `KEY_0..7` = PE0, PE2, PE3, PE4, PE5, PE6, PE7, PE8 (active low to GND on panel) |
 | AD7175-2 SPI (via `U13`/`U14`) | `SPI_SCLK` PB3, `SPI_DOUT` (MISO) PB4, `SPI_DIN` (MOSI) PB5 (SPI1, AF5); `SPI_CS` PB12 (GPIO, software CS) |
 | Control barrier (`U14`) | `CTRL_SER` PB0, `CTRL_SRCLK` PB1, `CTRL_RCLK` PB2 |
-| Calibration EEPROM (`U21`, `0x50`) | `I2C1_SCL` PB6, `I2C1_SDA` PB7 (AF4, `2×4.7 k` pull-ups) |
+| EEPROMs on shared `I2C1` | `U21` calibration (`0x50`) + `U48` module ID (`0x51`); `I2C1_SCL` PB6, `I2C1_SDA` PB7 (AF4, `2×4.7 k` pull-ups); both powered from `+3V3` |
 | USB-C UART (`U19`/`U20`) | `MCU_UART_TX` PD5 (USART2_TX, AF7), `MCU_UART_RX` PD6 (USART2_RX, AF7) |
-| CAN-FD (`interface`) | `FDCAN_RX` PA11, `FDCAN_TX` PA12 (FDCAN1, AF9) |
+| CAN-FD (`interface`) | `FDCAN_RX` PA11, `FDCAN_TX` PA12 (FDCAN1, AF9); `ISO1042DWR` on `interface` (bus side `+5V_SB`) |
+| Bus control (`interface`) | `TERM_EN` PA0 (out, CAN split-termination switch), `ESTOP#_ISO` PA1 (in), `TRIG_A_ISO` PA7 (in); `BRICK_RC` hardware only (`PS3.6` RC) |
 | SWD / boot | `SWDIO` PA13, `SWCLK` PA14 (AF0), `NRST` (100 nF; internal 40 k pull-up), `BOOT0` (10 k pulldown); `J5.6` (SWO) NC |
 | Clock / core | `OSC_IN` PH0, `OSC_OUT` PH1 (`Y1` 25 MHz, 12 pF); `VCAP1/2` pins 48/73 → `C110/C111` 2.2 µF; `VDD` ×5, `VDDA`, `VREF+`, `VBAT` from `+3V3` |
 

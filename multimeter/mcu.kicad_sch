@@ -12488,9 +12488,6 @@
 		(diameter 0)
 		(uuid "6270e707-cb7c-425b-9668-2ae01c11d3f3")
 	)
-	(no_connect (at 38.1 102.87) (uuid "11b635a4-f227-44b4-9a61-58d1e33212a1"))
-	(no_connect (at 38.1 105.41) (uuid "47365eb5-946e-4c75-8006-04949ea5e8eb"))
-	(no_connect (at 38.1 120.65) (uuid "b3414774-a70b-4358-95ec-6ae2dd190217"))
 	(no_connect (at 38.1 123.19) (uuid "3245dd14-b587-4e83-ac39-90b36cb9f09d"))
 	(no_connect (at 38.1 128.27) (uuid "86654287-a085-4b34-a74d-f7041b02c576"))
 	(no_connect (at 132.08 62.23) (uuid "fa222c87-d231-4eba-916a-2daf4231cf55"))
@@ -13428,6 +13425,2020 @@
 			(project "multimeter"
 				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/ebd01349-06ac-4c68-bb59-f502616e0f22"
 					(reference "#PWR238") (unit 1)
+				)
+			)
+		)
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+		
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+		
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+		
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(global_label "TERM_EN"
+		(shape bidirectional)
+		(at 33.02 102.87 180)
+		(effects (font (size 1.524 1.524)) (justify right))
+		(uuid "88b124c4-05c4-4b7a-b015-cea3be2ec92c")
+	)
+	(global_label "ESTOP#_ISO"
+		(shape bidirectional)
+		(at 25.4 105.41 180)
+		(effects (font (size 1.524 1.524)) (justify right))
+		(uuid "7ba76e04-90a8-43bc-8e94-d72f138dce9a")
+	)
+	(global_label "TRIG_A_ISO"
+		(shape bidirectional)
+		(at 33.02 120.65 180)
+		(effects (font (size 1.524 1.524)) (justify right))
+		(uuid "d7478237-d0e3-4fcb-bd62-9053e9d6ba57")
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+		
+	
+	
+	(symbol
+		(lib_id "multimeter:M24C64-RMN6TP")
+		(at 381 330.2 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "88462b9a-7be8-4199-96f7-8a113090d34a")
+		(property "Reference" "U48"
+			(at 381 317.5 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "M24C64 module ID"
+			(at 381 321.31 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "multimeter:SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL"
+			(at 381 330.2 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 381 330.2 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/ebd01349-06ac-4c68-bb59-f502616e0f22"
+					(reference "U48") (unit 1)
+				)
+			)
+		)
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(symbol
+		(lib_id "Device:C")
+		(at 381 365.76 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "312d19b6-890c-4807-a60e-72a13cda93f6")
+		(property "Reference" "C153"
+			(at 381 361.95 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Value" "100n"
+			(at 381 369.57 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 381 365.76 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 381 365.76 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/ebd01349-06ac-4c68-bb59-f502616e0f22"
+					(reference "C153") (unit 1)
+				)
+			)
+		)
+	)
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	(symbol
+		(lib_id "power:GND")
+		(at 398.78 328.93 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "21201efa-6557-4a15-bfd9-79069b90a56e")
+		(property "Reference" "#PWR249"
+			(at 398.78 335.28 270)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Value" "GND"
+			(at 403.86 328.93 90)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" ""
+			(at 398.78 328.93 270)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 398.78 328.93 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/ebd01349-06ac-4c68-bb59-f502616e0f22"
+					(reference "#PWR249") (unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 406.4 326.39 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0865af7f-6512-44ac-b2e9-21a7a6ba431d")
+		(property "Reference" "#PWR251"
+			(at 406.4 320.04 270)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Value" "+3V3"
+			(at 411.48 326.39 90)
+			(effects (font (size 1.27 1.27)) (justify left))
+		)
+		(property "Footprint" ""
+			(at 406.4 326.39 270)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 406.4 326.39 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/ebd01349-06ac-4c68-bb59-f502616e0f22"
+					(reference "#PWR251") (unit 1)
+				)
+			)
+		)
+	)
+	(label "I2C1_SDA"
+		(at 406.4 334.01 0)
+		(effects (font (size 1.524 1.524)))
+		(uuid "0b5579a3-bda7-4575-97f6-2a82db9b389a")
+	)
+	(label "I2C1_SCL"
+		(at 411.48 331.47 0)
+		(effects (font (size 1.524 1.524)))
+		(uuid "8e5c9df4-037e-4c1d-b4bc-04228e9d9126")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 381 351.79 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ece73d99-3bfd-4d3b-94df-f7f7acc2e3db")
+		(property "Reference" "#PWR252"
+			(at 381 345.44 180)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Value" "+3V3"
+			(at 381 346.71 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 381 351.79 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 381 351.79 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/ebd01349-06ac-4c68-bb59-f502616e0f22"
+					(reference "#PWR252") (unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 381 379.73 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "80ba85af-811a-4386-b72d-6ba975c42629")
+		(property "Reference" "#PWR253"
+			(at 381 386.08 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Value" "GND"
+			(at 381 384.81 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 381 379.73 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 381 379.73 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/ebd01349-06ac-4c68-bb59-f502616e0f22"
+					(reference "#PWR253") (unit 1)
 				)
 			)
 		)
@@ -14681,6 +16692,120 @@
 		(pts (xy 165.1 257.81) (xy 165.1 267.97))
 		(stroke (width 0) (type solid))
 		(uuid "9b55e21a-25c4-4ee2-a64c-49e1fdc7fd25")
+	)
+	(wire
+		(pts (xy 33.02 102.87) (xy 38.1 102.87))
+		(stroke (width 0) (type solid))
+		(uuid "05e94b18-b7a2-479e-aeca-5e7987a7ba0d")
+	)
+	(wire
+		(pts (xy 25.4 105.41) (xy 38.1 105.41))
+		(stroke (width 0) (type solid))
+		(uuid "54f2f392-6d14-489c-84f0-923d2f5fdc1f")
+	)
+	(wire
+		(pts (xy 33.02 120.65) (xy 38.1 120.65))
+		(stroke (width 0) (type solid))
+		(uuid "894d3b2d-958d-487e-9dc9-2746b18b00bb")
+	)
+	(wire
+		(pts (xy 363.22 326.39) (xy 368.3 326.39))
+		(stroke (width 0) (type solid))
+		(uuid "1621f1f8-ff79-4fcb-a063-09096a80e17d")
+	)
+	(wire
+		(pts (xy 363.22 328.93) (xy 368.3 328.93))
+		(stroke (width 0) (type solid))
+		(uuid "1e1ee639-4902-49d7-a606-8aab47873d80")
+	)
+	(wire
+		(pts (xy 363.22 331.47) (xy 368.3 331.47))
+		(stroke (width 0) (type solid))
+		(uuid "d53ef73f-4e35-402f-92ca-dbffe55325f2")
+	)
+	(wire
+		(pts (xy 363.22 334.01) (xy 368.3 334.01))
+		(stroke (width 0) (type solid))
+		(uuid "8732f5aa-37c9-4522-9055-8fffe8f181c8")
+	)
+	(wire
+		(pts (xy 393.7 328.93) (xy 398.78 328.93))
+		(stroke (width 0) (type solid))
+		(uuid "382eefd7-ff17-442d-8107-a32949a6fc7d")
+	)
+	(wire
+		(pts (xy 393.7 326.39) (xy 406.4 326.39))
+		(stroke (width 0) (type solid))
+		(uuid "333d17fa-5ced-4d8c-b6f0-c5568a855066")
+	)
+	(wire
+		(pts (xy 393.7 334.01) (xy 406.4 334.01))
+		(stroke (width 0) (type solid))
+		(uuid "8be31afa-6d46-4b1f-9e6b-3d53d0f124db")
+	)
+	(wire
+		(pts (xy 393.7 331.47) (xy 411.48 331.47))
+		(stroke (width 0) (type solid))
+		(uuid "bc85aa71-a57a-4176-a867-02a6ed6b67b3")
+	)
+	(wire
+		(pts (xy 381 351.79) (xy 381 361.95))
+		(stroke (width 0) (type solid))
+		(uuid "c1ce40e7-1161-4bd6-9837-03d23f9a199a")
+	)
+	(wire
+		(pts (xy 381 369.57) (xy 381 379.73))
+		(stroke (width 0) (type solid))
+		(uuid "622b2de0-a44e-4e3a-b5a4-7c78d9df8f6c")
+	)
+	(wire
+		(pts (xy 363.22 326.39) (xy 363.22 334.01))
+		(stroke (width 0) (type solid))
+		(uuid "9b7ee6c7-f3ca-4262-9573-d0752573b4c1")
+	)
+	(wire
+		(pts (xy 363.22 334.01) (xy 363.22 339.09))
+		(stroke (width 0) (type solid))
+		(uuid "5d52158a-8626-4ae0-9a41-5910a766812e")
+	)
+	(junction (at 363.22 328.93) (diameter 0) (color 0 0 0 0)
+		(uuid "e71b2f2f-592f-485a-bc6b-df6c5c835229")
+	)
+	(junction (at 363.22 331.47) (diameter 0) (color 0 0 0 0)
+		(uuid "c660ae33-a1dd-46de-83d8-373e3beed2c5")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 363.22 339.09 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "fe16874e-71ec-4eba-8e80-355eead9d154")
+		(property "Reference" "#PWR260"
+			(at 363.22 345.44 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Value" "GND"
+			(at 363.22 344.17 0)
+			(effects (font (size 1.27 1.27)))
+		)
+		(property "Footprint" ""
+			(at 363.22 339.09 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "Datasheet" "~"
+			(at 363.22 339.09 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(instances
+			(project "multimeter"
+				(path "/8b3109e3-73f5-4d45-8569-357377cfa925/ebd01349-06ac-4c68-bb59-f502616e0f22"
+					(reference "#PWR260") (unit 1)
+				)
+			)
+		)
 	)
 	(sheet_instances
 		(path "/"

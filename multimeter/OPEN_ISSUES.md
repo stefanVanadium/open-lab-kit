@@ -1,6 +1,6 @@
 # Multimeter — open issues and handoff
 
-Status: **2026-12-14**, branch `multimeter/schematic`, commit `364600d` + uncommitted `mcu` sheet.
+Status: **2026-12-14**, branch `multimeter/schematic`, local commits incl. `mcu` + `interface` sheets.
 This file lists what is done, what is broken or missing, the options, and the
 order to continue. It is meant to be handed to another engineer; every number
 has a source or is marked as an estimate.
@@ -13,8 +13,8 @@ has a source or is marked as an estimate.
   (uncommitted, local only).
 - `main` is `d2d4978`; the branch includes the `origin/main` merge. No
   `multimeter/` conflicts.
-- Schematic: 5 sheets under `multimeter.kicad_sch`, **171 parts / 246 nets**
-  (`kicad-cli` netlist: 167 named + 79 `unconnected-*`).
+- Schematic: 5 sheets under `multimeter.kicad_sch`, **378 parts / 399 nets**
+  (`kicad-cli` netlist: 291 named + 108 `unconnected-*`).
   - `power` — done: `TPS54331` 12→5 V, `AMS1117` 3V3, `LP5907` 3V3_A,
     `B1212S-2WR2` floating ±12 V, `B0505S-1WR3` isolated 5 V, and the
     **48 V → 12 V input** (`F3`, `C90`, `PS3` `SKM10C-12`, `C91..C95`).
@@ -24,12 +24,16 @@ has a source or is marked as an estimate.
     `ISO7741` (SPI + control) + 2× `74HC595`, `AD8436` true-RMS block (`U7`).
   - `mcu` — **done `2026-12-14`**: `STM32H7B0VBT6` (`U17`), HSE, decoupling,
     SWD `J5`, isolated USB-C (`J6`, `U18` USBLC6, `U19` CH343P, `U20`
-    ISO7741), `2×25` front header `J7`, `M24C64` calibration EEPROM `U21`,
-    SPI/control/UART/FDCAN labels wired to `U13`/`U14`/`U20`.
-  - `interface` — **empty**.
-- ERC: **0 errors / 5 warnings**. Warnings: 3 single-label that the `interface`
-  sheet will join (`+48V_BUS`, `FDCAN_RX`, `FDCAN_TX`) + 2 `VSS not connected
-  to ground` (`U5`, `U6`, pre-existing).
+    ISO7741), `2×25` front header `J7`, `M24C64` calibration EEPROM `U21`
+    (`0x50`) + module ID EEPROM `U48` (`0x51`), `TERM_EN`/`ESTOP#_ISO`/
+    `TRIG_A_ISO` on PA0/PA1/PA7, SPI/control/UART/FDCAN labels wired to
+    `U13`/`U14`/`U20`/`interface`.
+  - `interface` — **done `2026-12-14`** (shared bus block adapted to v0.3):
+    6 face sites, PRESENT-gated face switches, standby 5V/3V3, hot-swap + ideal
+    diode → `+48V_BUS`/`GND_BUS`, E-stop + `BRICK_RC` (`PS3.6`), isolated CAN-FD
+    (`ISO1042` + choke/TVS/termination), isolated `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO`.
+- ERC: **0 errors / 2 warnings** — only the 2 pre-existing `VSS not connected to
+  ground` (`U5`, `U6`).
 - Symbol/footprint additions from `bench_psu`: `STM32H7B0VBT6` and
   `PZ254V-12-50P` symbols (library + sheet cache) and the `LQFP-100` /
   `HDR-TH_50P-P2.54` footprints; MCU pin types fixed
@@ -87,19 +91,25 @@ Reference circuit (from `bench_psu/power_in.kicad_sch`, page 3 of the PDF):
 
 ### 2.3 Interface v0.3 and the shared bus block
 
-- `main` changed the contact system to **v0.3**: power on **Anderson
-  Powerpole PP15/45** (2×2 block, 25 A PCB contacts, coupler with wire
-  contacts), pogo pins for signals only. `bench_psu/bus.kicad_sch` is still
-  written for v0.2 (XT60PW + CFE `BP38111`) and must be updated before it is
-  copied.
-- The `interface` sheet is empty. It must provide:
-  - **6 sites** for a 2-unit module: L, R, T1, T2, B1, B2. `MILESTONE.md`
-    still says “4 coupling faces”; that is wrong for 2 units.
-  - face switches gated by `PRESENT`, hot-swap/eFuse, reverse protection,
-    isolated DC-DC, isolated CAN-FD, `ESTOP#`/`TRIG` buffers, switchable
-    termination, ID EEPROM, 48→12 input.
-- Blocked by: CAN message set / power-class protocol, v0.3 face PCB and
-  coupler mechanics, `GND_BUS` first-make decision.
+**Resolved `2026-12-14` (sheet drawn).** `interface.kicad_sch` is the shared
+bus block from `bench_psu/bus.kicad_sch` adapted to the multimeter:
+- 6 sites L, R, T1, T2, B1, B2 (`J8..J19`); per §4.1 the **internal cables**
+  stay `XT60PW` (power) + `JST PH` 8-pin (signals); the **face PCB** carries
+  the v0.3 Powerpole PP15/45 2×2 block + 8 pogo pads.
+- PRESENT-gated back-to-back face switches (`VOM1271T` + `TLV3202`), bus
+  standby supply (`MP9486` 48→5 V + `LP5907` 3.3 V: `+5V_SB`/`+3V3_SB`),
+  module tap (`F4` 15 A, TVS, `LM5069` hot-swap, `LM5050` ideal diode) →
+  global `+48V_BUS`/`GND_BUS` feeding `PS3`.
+- E-stop conditioning + `BRICK_RC`: `PS3.6` RC is pulled low by `Q45` to turn
+  `SKM10C-12` off; `R378` pull-up moved to `+48V_BUS` (RC ON needs > 5.5 V).
+- Isolated CAN-FD: `ISO1042DWR` + choke + TVS + switchable split termination
+  (`TMUX1219` + `TERM_EN` from `U17` PA0); `FDCAN_RX/TX` from PA11/PA12.
+- Isolated signals: `ISO7741F` → `TERM_EN`, `ESTOP#_ISO` (PA1), `TRIG_A_ISO`
+  (PA7). Module ID EEPROM `U48` `M24C64` (`0x51`) sits on `mcu` (as in
+  `bench_psu`) beside calibration `U21` (`0x50`), shared `I2C1`.
+- Still open: v0.3 face PCB/coupler mechanics (`GND_BUS` first-make, latch),
+  CAN message set / power-class protocol, termination test, standby load in
+  the 48 V budget.
 
 ### 2.4 CAT II isolation barrier (safety, needs review)
 
@@ -187,9 +197,11 @@ Reference circuit (from `bench_psu/power_in.kicad_sch`, page 3 of the PDF):
      `interface`.
    - USB-C is self-powered from `+5V_ISO`; `USB_VBUS` only feeds `CH343P`
      detection + `USBLC6` (`PWR_FLAG` added, no VBUS load).
-3. **48 V hot-swap / face switches** — not drawn; the converter itself is on
-   `power` (done), the hot-swap and face switches come from `interface`
-   (§2.3).
+3. **48 V hot-swap / face switches — done on `interface` (`2026-12-14`).**
+   Still open: the v0.3 **face PCB** (Powerpole 2×2 + 8 pogo pads, coupler with
+   wire contacts/spring pins, `GND_BUS` first-make, latch), the CAN message
+   set / power-class protocol, and the idle overhead of the bus standby
+   supply (`MP9486` + `LP5907`) not yet measured/added to the 48 V load sum.
 4. **Ohms current source** (2-wire and 4-wire), **diode**, **continuity
    latch**, **capacitance** — not drawn. `U6.S5..S8` are free.
 5. **AC+DC** — the `AD8436` input is AC-coupled (`CAC`); only AC-RMS is

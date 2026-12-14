@@ -27,18 +27,19 @@ Commits, oldest first:
 | `721807c` | SCH: 48 V → 12 V input (`SKM10C-12`, 10 W) |
 | `364600d` | DOCS: H7B0 + DM-TFT40; SCH: control-line isolation |
 | (local commit) | SCH: `mcu` sheet (`U17` H7B0, isolated USB-C, `J7` 2×25, `U21` M24C64) + datasheet verification |
+| (local commit) | SCH: `interface` sheet (shared bus block v0.3) + integration (`BRICK_RC`, `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO`, ID EEPROM `U48`) |
 
 ## Sheet state
 
-5 sheets under `multimeter.kicad_sch`; **171 parts, 246 nets** in the `kicad-cli` netlist (167 named + 79 `unconnected-*`).
+5 sheets under `multimeter.kicad_sch`; **378 parts, 399 nets** in the `kicad-cli` netlist (291 named + 108 `unconnected-*`).
 
 | Sheet | Contents | State |
 |---|---|---|
-| `interface` | 6 coupling sites (2-unit), CAN-FD, hot-swap | empty, waits for the CAN protocol |
+| `interface` | shared bus block adapted to v0.3: 6 face sites (`XT60PW` + `JST PH` internal cables), PRESENT-gated face switches, bus standby 5V/3V3, hot-swap + ideal diode → `+48V_BUS`/`GND_BUS`, E-stop + `BRICK_RC` (drives `PS3.6`), isolated CAN-FD (`ISO1042` + choke/TVS/termination), isolated `ESTOP#`/`TRIG`/`TERM_EN` | done (copied from `bench_psu/bus.kicad_sch`, refs renumbered) |
 | `power` | 48 V → 12 V (`SKM10C-12`), 12 V → 5 V buck (`TPS54331`), LDOs (`AMS1117`, `LP5907`), floating ±12 V (`B1212S`), isolated 5 V (`B0505S`) | done, label-based, 5 titled groups |
 | `protection` | CAT II input, 10 MΩ divider, `K1` range, `K2` RMS select, `K3` 4 mA/400 mA, function mux `U6`, gain `U4`/`U5`, buffer `OUT_BUF`, relay drivers | done, verified |
 | `measure` | `AD7175-2` + `ADR4525B` on the floating side, floating 12 → 5 V buck, `ISO7741` (SPI) + `ISO7741` (control) + 2× `74HC595`, internal clock, **`AD8436` true-RMS block** | done |
-| `mcu` | `STM32H7B0VBT6` (`U17` A/B/C), HSE, VCAP/decoupling, reset/boot, SWD `J5`, isolated USB-C (`J6` Type-C, `U18` USBLC6, `U19` CH343P, `U20` ISO7741), front-panel `2×25` `J7`, EEPROM `U21` `M24C64`, SPI/control to `U13`/`U14` | done |
+| `mcu` | `STM32H7B0VBT6` (`U17` A/B/C), HSE, VCAP/decoupling, reset/boot, SWD `J5`, isolated USB-C (`J6` Type-C, `U18` USBLC6, `U19` CH343P, `U20` ISO7741), front-panel `2×25` `J7`, EEPROM `U21` `M24C64` cal `0x50` + `U48` ID `0x51`, SPI/control to `U13`/`U14`, `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO` | done |
 
 Rails (renamed to KiCad power-lib names so the builder uses compact symbols): `+5VA`, `GNDA`,
 `+12VA`, `-12VA` (floating core), `+2V5` (reference), `+5V`, `+3V3`, `+3V3_A`, `GND` (earth side),
@@ -92,9 +93,17 @@ Full table in `multimeter.md` → "Protection verification". Summary:
   - **USBLC6-2SC6 / TYPE-C-31-M-12**: pin tables match the symbols; CC1/CC2 5.1 k Rd.
   - **DM-TFT40-389**: 45-pin FPC, VCI/IOVCC 3.3 V, 16/18/24-bit RGB, RGB565
     (`VIPF=0101, MDT=0`) DB mapping and 18.6 V / 40 mA backlight documented in `code.md`.
-- ERC (`mcu` done, `2026-12-14`): **0 errors, 5 warnings**. Warnings: 3 single-label
-  (`+48V_BUS`, `FDCAN_RX`, `FDCAN_TX` — wait for `interface`) + 2 pre-existing
-  `VSS`-on-`GNDA` (`U5`, `U6`).
+- `interface` integration (`2026-12-14`): interface copied from `bench_psu/bus.kicad_sch`
+  (v0.2 → v0.3: Powerpole+pogo on face PCB, `XT60PW`+`JST PH` remain the internal
+  cables), all refs renumbered to free ranges, footprint/symbol prefixes
+  `bench_psu:` → `multimeter:`, imported symbols' pin types `unspecified` → `passive`.
+  Global nets: `+48V_BUS` = tap output (`F3.1`, `Q42` ideal-diode, `U64.6`, `R378.2`),
+  `GND_BUS` = bus ground (73+ nodes, isolated from `GND` by `PS3`); `BUS_48V` local
+  internal bus (32 nodes); `FDCAN_RX/TX` = `U17.70/71` ↔ `U65.5/3` (ISO1042);
+  `TERM_EN`/`ESTOP#_ISO`/`TRIG_A_ISO` = `U17.22/23/31` ↔ `U68` (`ISO7741F`);
+  `BRICK_RC` = `PS3.6` + `Q45.3` + `R378.1` (pull-up to `+48V_BUS`).
+- ERC (`interface` done, `2026-12-14`): **0 errors, 2 warnings** — only the 2
+  pre-existing `VSS`-on-`GNDA` (`U5`, `U6`).
 - `mcu` sheet checks (`2026-12-14`): netlist confirms `SPI_SCLK`=U13.3+U17.89,
   `SPI_DIN`=U13.4+U17.91, `SPI_DOUT`=U13.6+U17.90, `SPI_CS`=U13.5+U17.51;
   `CTRL_SER/SRCLK/RCLK`=U14.3/4/5+U17.34/35/36; `MCU_UART_TX/RX`=U17.86/87+U20.3/6;
@@ -139,16 +148,15 @@ Full table in `multimeter.md` → "Protection verification". Summary:
 
 ## Open items — exact next steps
 
-1. **`mcu` sheet follow-ups** (`2026-12-14`): verify `CH343P` `V3` LDO can supply
-   `ISO7741` `VCC2` + `VIO` (else add `LP5907` from `+5V_ISO` to `+3V3_ISO`);
-   check the proposed `J7` pinout against the `DM-TFT40-389` FPC datasheet before
-   the front-panel PCB; connect `FDCAN_RX/TX` and `+48V_BUS` from `interface`.
+1. **Face PCB / coupler** (`interface` follow-up): draw the v0.3 face PCB (Powerpole
+   PP15/45 2×2 block + 8 hard-gold pogo pads), coupler (wire contacts + spring pins),
+   decide `GND_BUS` first-make and latch; CAN message set / power-class protocol;
+   test switchable termination in row/tower.
 2. **AC path**: decide AC+DC (switch across `CAC`, needs a relay pole or a small signal relay);
    document/verify crest factor vs range; simulate the gain stage + `AD8436` response before PCB.
 3. **Parts data**: LCSC codes for the remaining parts; `MOV-14D471K` land pattern (14 mm disc,
    7.5 mm pitch — KiCad ships 12 mm only); footprints for the 4 mm jacks; `2N7002`/`BAV99` MPN.
-4. **`interface` sheet**: **6 sites** for a 2-unit module, face switches, `CAN-FD`, hot-swap,
-   E-stop; it must drive `+48V_BUS`/`GND_BUS` for the 48→12 converter already on `power`.
+4. **CAN-FD protocol / power-class negotiation** (firmware; `interface` hardware is drawn).
 5. **Visual QA on the control block** — done `2026-12-14`: power-symbol values horizontal,
    `C96..C98` clear of the bodies; render checked.
 6. **PCB**: outline 160 × 100 and mounting holes derived from the housing model, connector

@@ -12160,7 +12160,6 @@
 	
 	
 	
-	(no_connect (at 406.4 102.87) (uuid "4a72f372-920f-4c64-9c5d-84baf82f0d02"))
 	
 	
 	
@@ -13343,6 +13342,17 @@
 		(pts (xy 379.73 119.38) (xy 379.73 129.54))
 		(stroke (width 0) (type solid))
 		(uuid "b07ce71c-9c61-41b9-84e5-c6950b042b3a")
+	)
+	(wire
+		(pts (xy 401.32 102.87) (xy 406.4 102.87))
+		(stroke (width 0) (type solid))
+		(uuid "1bf03aea-4085-4a1b-a405-69f31cfa370d")
+	)
+	(global_label "BRICK_RC"
+		(shape bidirectional)
+		(at 401.32 102.87 180)
+		(effects (font (size 1.524 1.524)) (justify right))
+		(uuid "e03e4f1c-18b6-4f26-beac-09fcf12615e7")
 	)
 	(sheet_instances
 		(path "/"
