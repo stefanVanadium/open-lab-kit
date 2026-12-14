@@ -39,7 +39,7 @@ def box_y(x0: float, x1: float, z0: float, z1: float):
 
 
 def build():
-    body = h.shell(2, front_window=DISPLAY)
+    body = h.shell(2, front_window=DISPLAY, slot_z=(4.0, 7.0))  # slots below the 4 mm jack row (jacks at y=14)
     for x, z in KNOBS:
         body -= cyl_y(x, z, 14.0)
     for i in range(KEYS):
