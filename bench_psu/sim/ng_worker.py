@@ -26,10 +26,12 @@ tb.TESTS['X1_noload_step'] = dict(vset=[(0, 0), (2, 0), (12, 30), (25, 30), (25.
 tb.TESTS['X2_300ohm_step'] = dict(vset=[(0, 0), (2, 0), (12, 30), (25, 30), (25.001, 33)], iset=[(0, 10)], rl=[(0, 300)], tend=60)
 # no-load small step: +0.2 V at 30 V (used for the minimum-load bleeder study)
 tb.TESTS['X3_noload_small_step'] = dict(vset=[(0, 0), (2, 0), (12, 30), (30, 30), (30.001, 30.2)], iset=[(0, 10)], rl=[(0, 6000)], tend=100)
+# T1 with a VSET ramp first (3 V/ms), then the same 1 -> 10 A step at 14 ms: the operating point at 30 V with the Cff network does not converge for many parameter draws (T1 itself starts there), a ramp start always does
+tb.TESTS['X4_cv_load_step_ramped'] = dict(vset=[(0, 0), (2, 0), (12, 30)], iset=[(0, 10)], rl=[(0, 30), (14, 30), (14.001, 3), (17, 3), (17.001, 30)], tend=20)
 # (signal, event time ms, window end ms, final value) for the settling-to-1% metric
 SETTLE = {'T1': ('vout', 4.001, 7.0, 30.0), 'T2': ('iout', 4.001, 7.0, 5.0), 'T3': ('iout', 4.001, 7.0, 5.0),
           'T4': ('iout', 4.001, 12.0, 10.0), 'T5': ('vout', 2.001, 8.0, 30.0), 'T6': ('vout', 12.0, 16.0, 30.0),
-          'X1': ('vout', 25.001, 60.0, 33.0), 'X2': ('vout', 25.001, 60.0, 33.0), 'X3': ('vout', 30.001, 100.0, 30.2), 'T7': ('vout', 30.001, 100.0, 30.2)}
+          'X1': ('vout', 25.001, 60.0, 33.0), 'X2': ('vout', 25.001, 60.0, 33.0), 'X3': ('vout', 30.001, 100.0, 30.2), 'X4': ('vout', 14.001, 17.0, 30.0), 'T7': ('vout', 30.001, 100.0, 30.2)}
 
 def settle_ms(t_ms, x, t0, t1, fin):
     w = (t_ms >= t0) & (t_ms <= t1)
@@ -43,6 +45,8 @@ for key in job['tests']:
     name = [n for n in tb.TESTS if n.startswith(key + '_')][0]
     tb.COMMON = base_common; retried = False
     R = tb.run(name, tb.TESTS[name])
+    for s in job.get('expect', []):   # fail loudly if a substitution did not reach the netlist that was just simulated
+        assert s in open(f"{job['outdir']}/{name}.cir").read(), f'substitution not in the generated netlist: {s}'
     if 'source stepping failed' in R['log']:
         v0 = min(tb.TESTS[name]['vset'][0][1], 60.0) * 1.0135 + 2.63
         tb.COMMON = base_common + RETRY.format(vp=v0); retried = True
@@ -52,7 +56,7 @@ for key in job['tests']:
     win = lambda a, b: (tt >= a) & (tt < b)
     sig, t0, t1, fin = SETTLE[key]
     m = dict(vout_min_after=float(R['vout'][win(4, 7)].min()) if key in ('T1', 'T2', 'T3') else float(R['vout'][win(t0, T['tend'])].min()),
-             vout_max_after=float(R['vout'][win(t0 if key in ('T5', 'T6', 'X1', 'X2', 'X3', 'T7') else 4, T['tend'])].max()),
+             vout_max_after=float(R['vout'][win(t0 if key in ('T5', 'T6', 'X1', 'X2', 'X3', 'X4', 'T7') else 4, T['tend'])].max()),
              iout_peak=float(R['iout'][tt > 1].max()),
              settle_1pct_ms=settle_ms(tt, R[sig], t0, t1, fin), settle_signal=sig)
     thr = {'T2': 5.5, 'T3': 5.5, 'T4': 11.0}.get(key)

@@ -25,6 +25,9 @@ The hand-tuned design it replaces (CV 4.7 nF / 47 k / 22 pF, CC 4.7 nF / 2.2 k /
 | T5 start-up, VSET step 0 to 30 V: Vout max | - | 37.4 V | 30.0 V |
 | T6 start-up, VSET ramp 3 V/ms: Vout max | - | 30.3 V | 30.0 V |
 | T7 no load, VSET +0.2 V at 30 V: overshoot | - | 75 % (rings, settles in 5.7 ms) | 0.4 % |
+| Monte Carlo, final design (1000 small-signal runs, 120 ngspice runs) | - | - | 99.6 % of runs PM >= 45 deg and GM >= 6 dB at no load, 0.1 A, 1 A, 10 A; worst PM 43.2 deg (CV, no load), worst GM 7.0 dB (CV, 10 A); T1 28.9 .. 31.1 V, T7 overshoot <= 1.7 % in all 120 runs ([control_analysis.md](control_analysis.md) section 11) |
+
+The Monte Carlo row is the final design only; the earlier Monte Carlo (control_analysis.md section 6) was on the PI-only candidates.
 
 T1 settling is measured to 1 % of 30 V from the load step; T5 and T6 are measured from the VSET step / end of the ramp. "-" = no data for that design.
 
@@ -42,7 +45,9 @@ KiCad 10 ships libngspice; no XSPICE code models are used, so no ngspice binary 
     OUT=/tmp/hand CCV1=4.7n RCV2=47k CCVP=22p CCC1=4.7n RCC2=2.2k CCCP=22p CFF=0 IBLEED=0 python3 psu_tb_aw.py
     OUT=/tmp/sim python3 plot.py --before <first-design-npz-dir> --before2 /tmp/hand T1_cv_load_step T2_cc_load_step T3_cv_cc_handover T4_short_at_60V T6_startup_ramp_3V_per_ms T7_noload_step_0p2V
 
-Parameters (environment variables): CCV1 RCV2 CCVP, CCC1 RCC2 CCCP (integrator C, zero R, parallel C; "1f" = not fitted), CFF (0 = ideal Vout/24 sense source), IBLEED (A, 0 = none), COUT, RSCV, RS, RPU, CATRK. Delete the generated .cir/.dat/.npz and results_*.json files before committing (use OUT to keep them out of the folder). `verify_ng.py` runs several parameter sets side by side, `mc.py` the Monte Carlo, `control_lib.py` and the other scripts are the small-signal side (see control_analysis.md).
+SIM-3 (digital CV / CC controller against the analog loops, ngspice co-simulation with a firmware model): [SIM3_digital_vs_analog.md](SIM3_digital_vs_analog.md), plots `SIM3_T1.png` .. `SIM3_T7.png`, scripts `sim3_*.py`.
+
+Parameters (environment variables): CCV1 RCV2 CCVP, CCC1 RCC2 CCCP (integrator C, zero R, parallel C; "1f" = not fitted), CFF (0 = ideal Vout/24 sense source), IBLEED (A, 0 = none), COUT, RSCV, RS, RPU, CATRK. Delete the generated .cir/.dat/.npz and results_*.json files before committing (use OUT to keep them out of the folder). `verify_ng.py` runs several parameter sets side by side, `mc.py` the Monte Carlo of the PI-only candidates, `mc_final.py` the Monte Carlo of the final design (`mc_final.json`, `mc_final_hist.png`), `control_lib.py` and the other scripts are the small-signal side (see control_analysis.md).
 
 ## Limits
 

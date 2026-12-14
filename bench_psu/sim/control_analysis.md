@@ -172,6 +172,8 @@ ngspice, 40 runs per set:
 
 The failed runs are ngspice not finding the initial operating point for that parameter draw (Vout 0 or 120 V in the trace), not a loop result; they are counted as failures in the first column. Among the converged runs, 13 of 34 runs of the current values fall outside 27 .. 33 V (down to 24.9 V); the new sets stay inside in every converged run. The "converged" shares are over 34, 35 and 34 runs; 5 or 6 draws per set lost the operating point, so "all runs" is a lower bound. (Correction, 2026-12-10: the first version of this table was produced while ng_worker.py silently ignored the Kp, Vto, GBW and input-R substitutions; this is the rerun with them applied. Only the ngspice table changed.)
 
+> **Note (2026-12-10):** this Monte Carlo ran on the PI-only candidates (now / A / R), before Cff and the bleeder existed. The Monte Carlo of the final design is section 11.
+
 ## 7. Recommendation
 
 Set R: **CV C1 1.5 nF, R2 91 k, Cp 10 pF; CC C1 270 pF, R2 3.3 k, Cp not fitted.** E12 / E24 values, 1.5 nF and 270 pF can be C0G in 0603.
@@ -281,3 +283,73 @@ What this says:
 * **Noise gain.** Cff raises the gain from Vout to the amplifier from 1/25 to about 1 above the pole (+28 dB, 17 kHz for 1 nF): any ripple or noise on Vout (LM5177 switching ripple, FET noise, load transients) reaches the diff amp and the op-amp input 25x bigger (100 mV of ripple becomes about 100 mV, not 4 mV at the sense node) before the 100 R / 1 nF filter (1.6 MHz) and the loop gain; the diff amp and op-amp inputs need that headroom and bandwidth. The re-tuned controller has R2/R1 = 0.36 instead of 9.1, so the net HF gain from Vout to the CV amplifier output is the same as set R (-8.6 dB against -8.4 dB); the extra noise sits at the sense node, not at the gate drive.
 * Not modelled: diff-amp bandwidth and CMRR, divider resistor tolerance, the real LM5177 ripple. The `.ac` model fit with Cff (1 A only) is 2 .. 3 dB in gain and 3 .. 4 deg in PM; the optimiser results for Cff >= 220 pF rest on the model and were confirmed by transients only (T1, T3, X3), not by an `.ac` run at the winner values.
 * A 20 mA run with the divider network needed a `.nodeset` for the operating point (a first pass without it returned nonsense for 12 of the 24 runs; the table is the rerun).
+
+## 11. Monte Carlo on the final design (2026-12-10)
+
+**Correction.** Section 6 ran on the PI-only candidates (now / A / R, no Cff, no bleeder), with X7R 10 % for the 220 / 270 pF capacitors and a gm range picked by me. It does **not** describe the final design. This section does: `mc_final.py`, results in `mc_final.json`, histograms in `mc_final_hist.png`.
+
+Design simulated = `psu_tb_aw.py` defaults: CV 220 pF / 3.6 k, CC 270 pF / 3.3 k, input R 10 k, Cff 1 nF across 240 k (lead network of the testbench), 20 mA bleeder, 200 uF output, anti-windup 1 k / 330 R.
+
+### Substitutions reach the netlist (checked, not assumed)
+
+`ng_worker.py` got an `expect` list: after each run it reads the netlist that was just simulated and fails if any expected string is missing. `python mc_final.py selftest` (run 2026-12-10): a perturbed draw changes 20 lines against the default `psu_tb_aw.COMMON` (e.g. `Cff vsx vdiv 1.0417e-09`, `Rcv2 cvrc cvout 3564.4`, `Resr co outn 0.065446`, `Bbleed vpre outn I = 0.020117`, `C1 int 0 1.3886e-05`, `.model IPP VDMOS(Vto=2.9589 Kp=16.935 ... Cgs=5.6034e-09 ...)`, `Xcv ... OPAMP vos=7.7722e-07`); a negative control (an expectation that was not applied) makes the worker exit 1 with `AssertionError: substitution not in the generated netlist`. Output: `SELFTEST OK`. Every one of the 120 ngspice runs below carries its own 19 expectations.
+
+### Tolerances (all uniform inside the limits, harsher than Gaussian with the same limits)
+
+| parameter | spread | source |
+|---|---|---|
+| R1 (10 k), R2, RS (1 k / 330 R), Rpu (2.2 k) | +-1 % | JLC attributes 2026-12-10: C22980 3.6 k, C22978 3.3 k, C23138 330 R, C17414 10 k all +-1 % (R44 2.2 k assumed 1 %) |
+| 240 k and 10 k of the sense divider | +-0.1 % | BOM (R51 R54, R53 R56) |
+| CV / CC integration capacitors 220 / 270 pF, Cff 1 nF | +-5 % (C0G) | JLC 2026-12-10: C106210 and C107046 NP0 +-5 %, C513661 1 nF 1206 NP0 +-5 %. (Section 6 used X7R 10 %: wrong for these parts) |
+| Cout 200 uF | +-20 % | NXA100V100M datasheet, capacitance tolerance +-20 % at 120 Hz |
+| Cout ESR 0.1 R | +-50 % | task specification |
+| bleeder 20 mA | +-30 % | task specification |
+| OPA2192 GBW 10 MHz | +-30 % | **assumption**: datasheet gives 10 MHz typical only, no min / max |
+| OPA2192 Vos | +-50 uV, independent per amplifier | datasheet 6.7: +-25 uV max at 25 C, +-50 uV max 0 .. 85 C (VCM = (V+) - 3 V). Effect on Vout: 24 x 50 uV = 1.2 mV, no visible effect on the dynamics |
+| IPP075N15N3 gm (x Kp^0.5) | x0.5 .. x1.5 | datasheet p. 2: gfs min / typ = 65 / 130 S (at 100 A); the upper side is **assumed** symmetric. The VDMOS table already gives about half the datasheet typical gm at 5 A per FET (15.5 S at 10 A total against 130 S x sqrt(5/100) = 29 S), so the draw is conservative on the low side |
+| IPP075N15N3 Vto | model 3.2 V, shift +-1 V | datasheet p. 2: VGS(th) 2 / 3 / 4 V |
+| IPP075N15N3 Ciss (Cgs and Cgdmax) | x0.8 .. x1.33 | datasheet p. 3 has typ only (5470 pF); upper end from Qg max / typ = 93 / 70, lower end assumed |
+
+Not varied: LM5177 behavioural tracking model, 1 uF film capacitor, ballast and shunt resistors, temperature, the Cff series 10 k (R52 / R55). The testbench's Cff network is the lumped form (zero 663 Hz, pole 16.6 kHz); the schematic network (240 k || (10 k + Cff), diff amp 10 k feedback) has zero 637 Hz and pole 15.9 kHz, which is the same network with Cff x 25/24, inside the +-5 % Cff draw.
+
+### Small signal (control_lib, 1000 runs, same draws for every operating point)
+
+Operating points at 30 V: no load (I_load 0), 0.1 A, 1 A and full load 10 A; FET current = I_load + bleeder + 3 mA (10 k), gm from the VDMOS table x draw. Criteria **GM >= 6 dB and PM >= 45 deg**. Nominal values (all draws at 1): CV no load PM 68.2 / GM 45.6 dB, CV 10 A PM 87.5 / GM 14.1 dB, CC no load 75.7 / 50.2, CC 10 A 66.8 / 18.3.
+
+| loop, load | pass [%] | PM min / 5th pct / median [deg] | GM min / 5th pct / median [dB] | crossover range |
+|---|---|---|---|---|
+| CV no load | **99.7** | **43.2** / 52.2 / 67.3 | 34.6 / 39.8 / 46.9 | 0.59 .. 2.6 kHz |
+| CV 0.1 A | 100 | 77.5 / 82.6 / 97.2 | 23.5 / 27.3 / 33.9 | 2.2 .. 18 kHz |
+| CV 1 A | 100 | 81.9 / 88.4 / 96.1 | 12.3 / 15.6 / 21.4 | 12.6 .. 99 kHz |
+| CV 10 A | **99.9** | **43.7** / 65.5 / 86.0 | **7.0** / 9.7 / 14.7 | 35 .. 250 kHz |
+| CC no load | 100 | 70.4 / 71.7 / 75.9 | 43.4 / 46.0 / 50.4 | 1.6 .. 6.4 kHz |
+| CC 0.1 A | 100 | 66.0 / 66.3 / 67.2 | 32.2 / 33.7 / 37.5 | 7.3 .. 17 kHz |
+| CC 1 A | 100 | 66.5 / 67.9 / 69.9 | 20.7 / 21.9 / 25.2 | 24 .. 53 kHz |
+| CC 10 A | 100 | 57.6 / 60.9 / 66.1 | 14.8 / 15.8 / 18.4 | 57 .. 99 kHz |
+
+**All eight cases pass together in 99.6 % of the runs (996 of 1000)**, both for the two required points (no load, full load) and for all four. The 4 failures are all CV phase margin below 45 deg: 3 at no load, 1 at full load; none fails GM. Worst PM: **43.2 deg**, CV no load, run 844: Cout +19 %, bleeder -25 % (15 mA), gm x0.50, Ciss x1.32, Cff -4.8 %, GBW -15 % (the light-load corner of the plant: low gm, big Cout, little lead). Worst GM: **7.0 dB**, CV at 10 A, run 735: gm x1.44, ESR +44 %, Cff -4.5 %, GBW -16 % (the high-gm corner where the Cff lead puts the crossover at 250 kHz). Full parameter vectors are in `mc_final.json` (`worst`).
+
+![histograms](mc_final_hist.png)
+
+### ngspice transients, 120 runs (first 120 draws of the same population)
+
+T1 (CV load step 1 -> 10 A at 30 V) is run as test X4 (same step, at 14 ms, after a 3 V/ms VSET ramp): the first MC attempt on plain T1 lost 51 of 88 runs to "operating point failed" (initial `.op` at 30 V with the Cff network), with garbage traces (Vout 1 .. 121 V) in some. A ramp start converged in 120 of 120 runs (no retry flag, no NaN). Nominal plain T1: 29.26 .. 30.62 V; nominal X4: same shape. T7 unchanged (no-load VSET +0.2 V at 30 V). Pass criteria (mine, no spec existed): T1 Vout stays inside 27 .. 33 V; T7 overshoot <= 10 %.
+
+| test | result over 120 runs | pass |
+|---|---|---|
+| T1 (X4) Vout min / max | 28.93 .. 31.09 V (median 29.23 .. 30.65 V); worst run 21 (28.93 / 30.78 V) | 100 % |
+| T1 (X4) settling to 1 % | worst 0.024 ms | |
+| T1 (X4) Iout peak | worst 10.15 A | |
+| T7 overshoot | median 0.47 %, worst 1.74 % (run 40), best 0.03 % | 100 % |
+
+The ngspice and small-signal sets use the same draws, but the two CV failures of the small-signal set (runs 844 and 735) are outside the first 120, so the ngspice subset cannot show them. A 0.2 V step at no load is also too small to expose a 43 deg margin as ringing (a 45 deg loop overshoots about 20 .. 25 %: 0.04 V). Treat the ngspice table as "no gross misbehaviour in the tolerance box", not as a margin measurement.
+
+### Model validation at the final values (`ac_final_check.py`)
+
+`ac_check.py` cannot inject into the Cff network (its anchor string is gone from the final netlist), so a separate script injects in the buffer source. Only three operating points converge (ngspice `.op` fails at 1 A / 3 A CV and at CC 2 A, and at no load, as in section 2): CV at 5 A (RL 6 ohm): ngspice crossover 87.1 kHz / PM 96.5 / GM 14.2 dB, model 86.8 kHz / 90.5 / 15.4 (gain error 0.8 dB); CC 1 A: 40.0 kHz / 71.2 / 24.9 against 39.6 / 70.7 / 25.2 (1.6 dB); CC 4 A: 67.2 kHz / 71.1 / 20.7 against 66.3 / 69.1 / 20.4 (3.7 dB). **The no-load CV margin, where the only PM failures are, has no `.ac` validation**; only the transient X3 / T7 checks (overshoot 0 .. 3 % nominal) cover it.
+
+### What this does and does not say
+
+* 99.6 % pass at the stated criteria; the marginal corner is CV phase margin at light load, 43 .. 45 deg in the worst 0.4 %, still GM 34 dB there. The minimum at full load is CV GM 7.0 dB, 1 dB above the criterion, set by the Cff lead.
+* Spreads marked "assumption" (GBW, upper gm side, Ciss) were not available in the datasheets; a different choice moves the percentage. Uniform draws are harsher than real lots; temperature and ageing of the electrolytics are not in.
+* Rerun if any value in the loop changes (`NGLIB=<libngspice.so> python mc_final.py run 1000 120 mc_final.json mc_final_hist.png`, about 4 minutes).
