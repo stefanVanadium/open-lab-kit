@@ -24,9 +24,13 @@ setup as `bench_psu/sim/`. Sources of values: `power.kicad_sch`,
 * **ADG1408**: behavioural `Ron = 5 Ohm` (4-6 Ohm typ at +/-12 V); leakage is
   injected as a current source for the sensitivity test. Charge injection,
   switch capacitance and switching time are not modelled.
-* **AD8436** AC path, AD7175-2, ADR4525, LDOs, `B1212S`/`B0505S` and the
-  interface block are **not** simulated yet. The AD8436 testbench waits for
-  the user's model (as agreed).
+* **AD8436 input network**: [SIM-3 coupling and bandwidth review](AC_RMS.md)
+  checks the external AC/DC transfer and bypass options. The converter's
+  transfer and accuracy still require an authorized model or hardware data.
+* **Power tree**: [SIM-4 load-step sensitivity and standby budget](POWER_TREE.md)
+  checks illustrative response corners and flags the PS1 supply discrepancy.
+  These tests do not represent regulator control loops.
+* AD7175-2, ADR4525, B0505S, and interface hot-swap are outside these tests.
 
 Run (from this folder; raw `.cir/.dat` go to `$OUT`, plots + `results_*.json`
 stay here):
