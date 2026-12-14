@@ -5,7 +5,7 @@
 ![Status](https://img.shields.io/badge/status-schematic%20%2B%20simulation%20done-yellowgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` max) with a tracking switching pre-regulator, low-ripple linear post-regulator, and an auxiliary `140 W` USB-C PD 3.1 EPR port — a standalone 2-unit module (110 × 90 × 230 mm per unit) of the Open Lab Kit (`+48 V` SELV bus, CAN-FD, `ESTOP#`; no mains parts in the module; see [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md)).
+A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` max) with a tracking switching pre-regulator and low-ripple linear post-regulator — a standalone 2-unit module (110 × 90 × 230 mm per unit) of the Open Lab Kit (`+48 V` SELV bus, CAN-FD, `ESTOP#`; no mains parts in the module; see [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md)).
 
 <p align="center">
   <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
@@ -18,22 +18,25 @@ The design files below still describe the earlier frame version; they are update
 
 - **0–60 V / 0–10 A (350 W power-limited)**: covers `5 V` logic up to `48 V` industrial / `14S` battery packs inside the SELV touch-safe limit
 - **Tracking pre-reg + linear post-reg**: `LM5177` 4-switch buck-boost tracks `V_OUT + 2 V` ahead of dual `IPP075N15N3G` linear pass FETs for `<1 mVrms` ripple and crisp CC/CV response
-- **Built-in 140 W USB-C PD 3.1 port** (planned, not in the v1 Mainboard schematic): `TPS26750` + `BQ25756` EPR/PPS source on the front panel
+- **Future 140 W USB-C PD 3.1 port**: `TPS26750` + `BQ25756` EPR/PPS source on the front panel
 - **24-bit readback + 16-bit control**: `DAC80502` + `ADS1220` + `INA240A1` + `REF5025`, calibrated in `M24C64` EEPROM from day one
 - **4-wire remote sense** (`+S / -S`) compensating lead drop up to `10 A`
 - **Bus-powered, no mains inside**: `+48 V` SELV from the bus through an isolated `403 W` brick (Cosel `CHS4004848`), so the outputs float; `12 V` aux from an isolated Mean Well `SKM10C-12`
-- **Shared family UI**: `4.0"` `480×480` IPS TFT (`ST7701S`, RGB), dual `EC11` rotary encoders, tactile keys, and isolated USB-C SCPI
-- **Plug-and-play PC / laptop / server telemetry**: SCPI + CSV/JSON through the `base` module (CAN-FD on the coupling faces, Ethernet to the PC), or isolated USB-C directly, driverless on Linux, macOS and Windows (CDC-ACM)
+- **Shared family UI**: `4.0"` `480×480` IPS TFT (`ST7701S`, RGB), dual `EC11` rotary encoders, and tactile keys
+- **Plug-and-play PC / laptop / server telemetry**: SCPI + CSV/JSON through the `base` module (CAN-FD on the coupling faces, Ethernet to the PC). Direct isolated USB-C SCPI is a future expansion
+
+## Roadmap and output leads
+
+The accessible v1 remains a single-channel design; performance features such as µA readback, sequencing, active sinking, wireless control and a second channel are future proposals. The planned 5-way binding posts and accessible/performance cable kits, including separate alligator and breadboard-pin leads, are described in [the roadmap and cable notes](bench_psu.md#roadmap-accessible-v1-and-performance). PCB, firmware and accessory qualification are still pending.
 
 ## How it works
 
 ```
-Bus +48 V SELV (face)   ─┬─ CHS4004848 isolated brick (floating 48 V) ─┬─ LM5177 (buck-boost) ─ linear FETs ─ + / - / +S / -S
-                                │                                             └─ TPS26750 + BQ25756 ── USB-C PD 140W
-                                └─ SKM10C-12 isolated (12V) ─── Fan + STM32H7B0 + 4.0" TFT + ISO7741 USB
+Bus +48 V SELV (face) ─┬─ CHS4004848 (floating 48 V) ─ LM5177 ─ linear FETs ─ OUT / SENSE
+                       └─ SKM10C-12 (isolated 12 V) ─ fan and low-voltage supplies
 ```
 
-`STM32H7B0VBT6` commands the 16-bit `DAC80502` for `V_SET` / `I_SET`, sets `LM5177` tracking voltage (`V_OUT + 2 V`), reads true 4-wire output voltage/current via `ADS1220`, and logs/calibrates over an `ISO7741` + `B0505S` isolated USB-C SCPI link.
+`STM32H7B0VBT6` commands the 16-bit `DAC80502` for `V_SET` / `I_SET`, sets `LM5177` tracking voltage (`V_OUT + 2 V`), reads true 4-wire output voltage/current via `ADS1220`, and communicates with the base over CAN-FD.
 
 Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and bring-up/calibration tests are in **[bench_psu.md](bench_psu.md)**.
 
@@ -65,12 +68,12 @@ Simulation, not measurement: the numbers are checked again on the first board (B
 | | |
 |---|---|
 | Main output | `0.00–60.00 V`, `0.000–10.000 A`, `350 W` continuous max |
-| Auxiliary output | USB-C PD 3.1 EPR (`5–28 V`, up to `5 A` / `140 W`, PPS) |
+| Future auxiliary output | USB-C PD 3.1 EPR (`5–28 V`, up to `5 A` / `140 W`, PPS) |
 | Topology | `LM5177` tracking pre-reg + `OPA2192` CV/CC PI loops / `2× IPP075N15N3G` low-side linear stage |
 | Display & UI | `4.0"` `480×480` IPS TFT (`DM-TFT40-389`, `ST7701S`), `2× EC11` encoders, `6` tactile keys |
-| Calibration | `M24C64` I2C EEPROM (`CRC32`), SCPI calibration over isolated USB-C |
+| Calibration | `M24C64` I2C EEPROM (`CRC32`) |
 | Power input | `+48 V` SELV from the bus, `400 W` max, through the isolated `CHS4004848` brick |
-| Host / PC link | SCPI over the `base` module (CAN-FD on the faces, Ethernet to the PC) or isolated USB-C (`CH343P` + `ISO7741`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) |
+| Host / PC link | SCPI over the `base` module (CAN-FD on the faces, Ethernet to the PC) (SCPI + CSV/JSON). Direct isolated USB-C is a future expansion |
 | Est. prototype cost | `~$701` (`~€641` / `~3,421 RON`) landed in RO; `~$876` (`~€801`) w/ `25%` re-spin buffer; the shared power module is not included — see [bench_psu.md](bench_psu.md#cost-estimate-2026-11-28-open-lab-frame-module-full-landed-romania-budget) |
 
 ## Repo layout

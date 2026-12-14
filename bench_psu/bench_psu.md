@@ -52,7 +52,7 @@ STM32H7B0VBT6 (HSE 25 MHz) ─ SPI1 DAC/ADC, I2C1 cal + ID EEPROM, FDCAN1 ↔ IS
 
 ## Enclosure & Mechanical
 - **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the bottom row of the 19" desktop mainframe (optional 1-slot standalone sleeve with external `48 V` brick). Bottom-to-top frame fan-tray airflow (supplemental local fan TBD in `ARCH:`).
-- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `4.0"` `480×480` IPS TFT (`DM-TFT40-389`, `ST7701S`, RGB) top-left, dual `EC11` encoders (`V` and `I`, yellow accent rings) + `6` tactile keys (`ON/OFF`, `LOCK`, `PRESET 1–3`, `MENU`) (USB-C PD port deferred to v2); bottom row aligned with all frame modules: `4× 4 mm` banana sockets (`+OUT`, `-OUT`, `+SENSE`, `-SENSE` on `19.05 mm` pitch) wired directly to Mainboard copper lugs.
+- **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `4.0"` `480×480` IPS TFT (`DM-TFT40-389`, `ST7701S`, RGB) top-left, dual `EC11` encoders (`V` and `I`, yellow accent rings) + `6` tactile keys (`ON/OFF`, `LOCK`, `PRESET 1–3`, `MENU`) (USB-C PD port deferred to v2); bottom row aligned with all frame modules: `4× 4 mm` 5-way binding posts (`+OUT`, `-OUT`, `+SENSE`, `-SENSE` on `19.05 mm` pitch; part and panel fit pending) wired directly to Mainboard copper lugs.
 - **Mainboard PCB (`100 × 160 mm` Eurocard, 4-layer, 2 oz outer copper):** the module-bus interface block (6 XT60PW + 6 PH sites, face switches, hot-swap, standby, `ISO1042` / `ISO7741F` barrier) replaces the DIN 41612 rear edge; center holds the `~400 W` isolated `48 V → 48 V` brick (Cosel `CHS4004848`), `LM5177`, and `2× IPP075N15N3G` on an extruded heatsink oriented for bottom-to-top airflow.
 
 
@@ -260,20 +260,36 @@ To be redone for BOM v2 after placement (`PCB:` sprint). Rule unchanged: JLC pla
 - **AI integration (`MCP` / automated test):** exposes typed **Model Context Protocol (MCP)** tools (`psu_set_output`, `psu_set_limits`, `psu_read_telemetry`, `psu_run_ramp`, `psu_pd_status`) either directly on the host PC (via USB/Wi-Fi bridge) or centrally through `lab_hub`. An AI agent can bring up a DUT safely (current-limited ramp, anomaly detection, automatic shutdown on over-current, markdown lab report generation). **Hardware safety boundary:** AI commands can never bypass the hardware `OVP`/`OCP`/`OTP` latches or exceed front-panel hard ceiling limits; enabling output above `24 V` or `> 50 W` requires local arming (`Remote Arm` button).
 
 
-## Overkill Variant (Pro / High-Budget Spec)
-For advanced hobbyists, university R&D labs, or grant-funded showcase builds that want laboratory-grade performance beyond the `~$701` v1 budget:
+## Roadmap: accessible v1 and performance
+
+The accessible v1 is the current single-channel design: `0–60 V / 10 A`, `350 W` maximum, 16-bit control and an ADS1220 24-bit ADC, with a passive bleeder and CAN-FD connection to the base. PCB, panel, firmware, calibration and measured specifications remain to be completed; ADC resolution alone does not establish accuracy or a usable µA range. USB-C PD, Wi-Fi and direct isolated USB are deferred, not v1 Mainboard features.
+
+Performance ideas below are proposals, not validated specifications or committed v1 features. They include a calibrated µA current range, list/sequence mode with BNC trigger, active down-programmer and battery simulator, Ethernet/LXI, per-unit calibration report, V/I capture with pretrigger, Wi-Fi with MCP tools, isolated USB-C, touch UI and a rear OUT/SENSE set. Each needs its own hardware, firmware and verification as applicable.
+
+The earlier high-budget concept is retained as a starting point for trade-offs, with targets and cost unverified:
 
 | Aspect | v1 (Buildable / Budget) | Overkill Variant (Pro Spec) |
 |---|---|---|
-| **Channels & Isolation** | Single `0–60 V / 10 A` (`350 W`) + `140 W` USB-C PD | **Dual independent galvanically isolated** `0–60 V / 10 A` channels (series `120 V` / parallel `20 A` tracking) + `0–6 V / 5 A` ultra-low-noise logic rail + `240 W` USB-C PD 3.1 EPR |
+| **Channels & Isolation** | Single `0–60 V / 10 A` (`350 W`); PD deferred | **Dual independent galvanically isolated** `0–60 V / 10 A` channels (series `120 V` / parallel `20 A` tracking) + `0–6 V / 5 A` ultra-low-noise logic rail + `240 W` USB-C PD 3.1 EPR |
 | **Noise & Ripple** | `< 1 mVrms` (`LM5177` + `2× IPP075N15N3G`) | **`< 100 µVrms`** (`< 1 mVpp`), dual-tracking synchronous pre-regulator (`LTC3895`) + active ripple canceller + `4× IXTK90N25L2` linear-rated MOSFETs |
 | **Set / Readback Accuracy** | `DAC80502` (16-bit) + `ADS1220` + `REF5025` | **`DAC11001A`** (20-bit) + **`ADS1263`** (32-bit) + **`LTZ1000` / `ADR1399`** ovenized reference + **`0.01%` Vishay Foil** (`VHP100`) shunts (`< 5 ppm/°C`) |
 | **Dynamic Response & Sinking** | Passive bleed only | **2-quadrant active sink** (`50 W` down-programmer) for fast falling edges (`< 50 µs` recovery) and battery-simulator mode (`0–5 Ω` programmable series resistance) |
-| **Enclosure & UI** | `3U` aluminium front panel in the frame + `3.5"` non-touch TFT | CNC-milled anodized aluminum enclosure, `4.3"` high-contrast IPS + hardware LXI Gigabit Ethernet + PoE/Wi-Fi 6 + rear sense/trigger BNCs |
+| **Enclosure & UI** | `4.0"` non-touch TFT and physical controls planned | CNC-milled anodized aluminum enclosure, `4.3"` high-contrast IPS + hardware LXI Gigabit Ethernet + PoE/Wi-Fi 6 + rear sense/trigger BNCs |
 | **Est. Landed Prototype Cost** | `~$701` | **`~$1,600–$2,100`** *(rough estimate, not price-checked; parts/LCSC TBD)* |
 
 
+## Output cable kits (proposed)
+
+Use 4 mm **5-way binding posts** for OUT and SENSE; the exact posts and panel fit remain to be selected and verified. Keep the high-current output pair and Kelvin sense pair electrically and mechanically distinct.
+
+- **Accessible:** red/black 14 AWG silicone banana-to-alligator pair, stackable banana-to-banana pair, separate banana-to-0.64 mm **male** breadboard pin pair and 22 AWG sense pair. OEM assemblies and the reported ~$8–12/set estimate require samples and quotes. Label the breadboard pair `MAX 1 A` only after verifying the complete assembly; use a lower limit when any cable, contact or breadboard requires it.
+- **Performance:** Hirschmann MMS 2040 banana-to-alligator kit (16 A leads, removable 20 A clips), Stäubli banana-to-banana pair, a separate verified male 0.64 mm breadboard-pin pair, a sense pair and M4 spade adapters. The Hirschmann MAL4-0.64 is a **female** socket for existing male headers, not a male breadboard pin. Reported ~$45–65/set is indicative and needs a quote for the final contents.
+
+Clip and contact ratings apply to the complete connection, including grip and temperature rise; the lowest rated component sets the limit. Breadboard ratings may be much lower than cable ratings (for example, the [BB830 datasheet](https://www.busboard.com/documents/datasheets/BPS-DAT-%28BB830%29-Datasheet.pdf) specifies 36 V and 2 A). Verify shrouded plug/post mating, pin fit, current rating, strain relief and loaded temperature rise on samples; do not assume an OEM rating. Candidate [MMS 2040](https://www.tme.eu/gb/details/mms2040/test-leads-sets-with-accessories/hirschmann-t-m/972342001/) and [male-pin lead](https://www.elexp.com/products/05als22banana-to-test-pin-36) need fit and, for the latter, current-rating confirmation.
+
+
 ## Design notes
+- **Upgrade without respin (interface contract):** retain the `2×25` front-panel header, M4 output lugs and bus faces. The DNP `J17` on the floating side is the planned interface for Wi-Fi or an isolated USB expansion; each module must preserve the isolation boundary and be validated. A second OUT set can wire to the same M4 lugs: it is the same channel, limited to **10 A total**, with the single remote-sense pair connected at the load of interest. Touch, USB-C PD and a second independent channel belong on a replacement panel or separate modules; their electrical, power and mechanical interfaces still need design and verification.
 - **Module bus interface (`2026-12-11`, sheet `bus`, `../MODULE_INTERFACE.md` v0.2 sections 3.2, 4.1–4.4, 4.6).** Block written to be copied into other modules (comment at the top of the sheet lists inputs and outputs). All values below are computed in `bus.py` and repeated in the sheet notes with their sources.
   - **Face switch (6×):** `VOM1271T` photovoltaic driver (Voc 8.4 V typ, Isc 15 µA typ / 6 µA min at 10 mA, integrated fast turn-off; Vishay DS 83469 rev 1.9) drives 3 back-to-back `BSC035N10NS5` pairs (C2832245, 7941 in stock, $1.75 on 2026-12-11; 3.5 mΩ max at VGS 10 V, 4.7 mΩ max at 6 V, Infineon DS rev 2.1; the 6 V value is used because the gate sees ~8.4 V): 3.13 mΩ max per switch, 2.8 W cold / about 4.5 W hot at 30 A (factor 1.6 at 100 °C assumed), 0.75 W per FET, 38 K rise at RthJA 50 K/W. Same SuperSO8 footprint and pinout as the `BSC070N10NS5` it replaces (6.7 W hot at 30 A). Turn-on 35 ms typ / 87 ms worst (522 nC / Isc). Turn-off time is not in the DS: measure.
   - **PRESENT delay:** 1 MΩ × 10 µF, comparator threshold 1.65 V: 6.0 s nominal, 5.1 s worst case (assumed tolerances), requirement ≥ 3 s (CFE BP38111 drawing). Opening on PRESENT release is immediate (second comparator). Power-up with the coupler already fitted closes at once.
@@ -295,7 +311,7 @@ For advanced hobbyists, university R&D labs, or grant-funded showcase builds tha
   - *Binding posts / knob / keys:* candidates Hirschmann PKI 10 A and Pomona `73095-0` (ratings from distributor listings, not DS); knob DAIER `KN-2515` (Ø25, 6 mm bore, D-flat not confirmed); 12×12 tactiles on LCSC (C14206, C14248) are at `0` stock. Not chosen.
   - *Masses:* EC11 3.5 g (distributor, not DS); SKM10C, NXA, Noctua: not in their datasheets → weigh samples.
   - `CHS4004848`: DigiKey (`-B`) not in stock, 6 weeks; Mouser 88 weeks (search snippet). `SKM10C-12`: `0` on LCSC.
-- **Front-panel high current:** `10 A` output wires/busbars bolt directly to M4 ring lugs on the Mainboard and pass straight to the front banana jacks; never route >`500 mA` through the `2×25` header.
+- **Front-panel high current:** `10 A` output wires/busbars bolt directly to M4 ring lugs on the Mainboard and pass straight to the front 5-way binding posts; never route >`500 mA` through the `2×25` header.
 - **EasyEDA footprint verification:** verify thermal pads and pin-1 orientation on `LM5177DCPR`, `DAC80502DRXR`, `CH343P` and `BSC070N10NS5` against the datasheets before placement.
 - **Test pads:** `V_48V_BUS`, `V_PRE`, `V_OUT`, `V_12V_AUX`, `V_5V`, `V_3V3_D`, `V_3V3_A`, `V_REF_2V5`, `DAC_VSET`, `DAC_ISET`, `ATRK`, `I2C1`, `SPI1`, `SWD`.
 - **LM5177 values (`2026-12-10`, SNVSBU4D §9.2):** `fsw = 200 kHz` (`RT = 150 kΩ`), `Rcs = 2 × 5 mΩ` (peak limit `15.4 A` min / `23.4 A` max; `MTP2918E-100M-H` Isat `30 A`, from `2026-12-11`; was `SER2915H-103KL` `21.5 A` at 20 % drop), `RSLOPE = 154 kΩ`, `RCFG = 1.15 kΩ` (R2D setting #2 of the electrical table, window `1.1155–1.1845 kΩ`; it is row 3 of Table 8-1, which prints the value rounded as `1.3 kΩ`, outside that window: no spread spectrum, hiccup on, PSM 10 %, average current limit off), `MODE = VCC` (forced PWM), `BIAS = 12 V aux`, FB `121 k / 1.96 k` (`62.7 V` ceiling), UVLO `301 k / 10 k` (on at `~40 V`), compensation `32.4 kΩ + 22 nF // 120 pF` from §9.2.2.12 (eq. 3 / 46–48, `ACS = 10`, `gmEA = 600 µS`) for this power stage: `Rcs = 2.5 mΩ`, `Co ≈ 300 µF`, `Dmax = 0.23` (48 → 62.7 V), `Rout = 6.2 Ω`, boost pole `171 Hz`, RHP zero `58 kHz`, target `fbw = 5 kHz` (`< fRHP/3`, `< fsw/20`); zero `225 Hz`, HF pole `41 kHz`. The TI example values (`1.91 kΩ / 47 nF`) were for a `16 V`, `130 µF` stage.
