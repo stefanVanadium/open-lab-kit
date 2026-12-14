@@ -19,7 +19,7 @@ Updated `2026-12-10`. The kit is a set of standalone modules that couple to each
 | 0 | Interface + housing | – | – | v0.2 spec, CAD with checks; contact samples requested | CFE BP38111 reply, two-module test |
 | 1 | [`bench_psu`](bench_psu/) | 2 | 350 W (300 W out) | schematic + simulation done | interface v1 for its face/bus sheet |
 | 2 | [`base`](base/) (power + hub) | 3 | feeds 1 kW | planned | interface v1; needed by every module, so it is designed right after bench_psu |
-| 3 | [`multimeter`](multimeter/) | 1–2 | 20 W | requirements + BOM; schematic starting (Cosmin) | Safety Wave 0 (CAT II) |
+| 3 | [`multimeter`](multimeter/) | 2 | 10 W | schematic: power/protection/measure (incl. `AD8436`, 48→12); interface/mcu empty (`multimeter/OPEN_ISSUES.md`) | Safety Wave 0 (CAT II) |
 | 4 | [`electronic_load`](electronic_load/) | 2 | 25 W (sinks 150 W from the DUT) | requirements + BOM | heatsink size decides width |
 | 5 | [`oscilloscope`](oscilloscope/) | 2 | 30 W | requirements + BOM | Ethernet for captures |
 | 6 | [`signal_generator`](signal_generator/) | 2 | 30 W | requirements + BOM | shared trigger/reference decision |

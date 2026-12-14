@@ -30,7 +30,7 @@ Draw is the maximum from the 48 V bus, from each module's current design (*rough
 | 4 | `electronic_load` | 25 W | 2 | the 150 W it sinks comes from the device under test, not the bus |
 | 5 | `oscilloscope` | 30 W | 2 | may merge with `signal_generator` (ROADMAP phase 2) |
 | 6 | `signal_generator` | 30 W | 1 | |
-| 7 | `multimeter` | 20 W | 1 | |
+| 7 | `multimeter` | 10 W | 2 | 2-unit per 4.0" display; `SKM10C-12` 10 W, load sum 3.6 W (`multimeter/OPEN_ISSUES.md`) |
 | 8 | `component_tester` | 30 W | 1 | |
 | 9 | `lab_hub` | 25 W | 1 | merged into `base` in v0.2; slot kept in the budget for a later display/AI module |
 | 10 | `smu` | 40 W | 2 | pro module; 34.2 W calculated in smu/smu.md (N4), power class 40 W |
