@@ -48,6 +48,18 @@
     (condition "A.NetClass == 'PRE_SW' && A.Net != B.Net && A.Parent != B.Parent")
     (constraint clearance (min 0.60mm)))
 
+# Exceptions to the SELV 0.6 mm rules (decided 2026-12-14, block A routing):
+# - HS_SNS and +48V_F are the two ends of the hot-swap sense resistor R60 (mV apart in every state).
+# - LM5069 (U15, 0.5 mm pitch) and LM5050 (U16): their own pins sit 0.2-0.4 mm apart by package design, so a track leaving
+#   a pin inside the IC courtyard only needs the default 0.2 mm to that IC's other pads. Isolation rules below still apply.
+(rule "SELV_except_R60_sense_pair"
+    (condition "(A.NetName == '/bus/HS_SNS' && B.NetName == '/bus/+48V_F') || (A.NetName == '/bus/+48V_F' && B.NetName == '/bus/HS_SNS')")
+    (constraint clearance (min 0.20mm)))
+
+(rule "SELV_fine_pitch_escape_U15_U16"
+    (condition "A.Type == 'Track' && (A.intersectsCourtyard('U15') || A.intersectsBackCourtyard('U15') || A.intersectsCourtyard('U16') || A.intersectsBackCourtyard('U16')) && B.Type == 'Pad' && (B.memberOfFootprint('U15') || B.memberOfFootprint('U16'))")
+    (constraint clearance (min 0.20mm)))
+
 # --- 3. PE & Galvanic Isolation (GND_BP <-> floating secondary >= 2.5 mm) ---
 (rule "PE_isolation_clearance"
     (condition "A.NetClass == 'PE' && A.Net != B.Net")
