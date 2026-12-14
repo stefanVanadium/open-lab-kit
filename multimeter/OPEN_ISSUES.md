@@ -9,23 +9,25 @@ has a source or is marked as an estimate.
 
 ## 1. Snapshot
 
-- Branch `multimeter/schematic`, commit `bf8bf69` (local, not pushed).
-- `main` is `d2d4978`, **5 commits ahead** of the branch base `392fc9f`.
-  None of those commits touches `multimeter/`; `git merge-tree` reports **no
-  conflicts**. The branch has not been merged with `main` yet.
-- Schematic: 5 sheets under `multimeter.kicad_sch`, **122 parts / 122 nets**.
+- Branch `multimeter/schematic`; the **48 V → 12 V block was added on
+  `2026-12-14`**.
+- `main` is `d2d4978`; the branch includes the `origin/main` merge. No
+  `multimeter/` conflicts.
+- Schematic: 5 sheets under `multimeter.kicad_sch`, **130 parts / 127 nets**.
   - `power` — done: `TPS54331` 12→5 V, `AMS1117` 3V3, `LP5907` 3V3_A,
-    `B1212S-2WR2` floating ±12 V, `B0505S-1WR3` isolated 5 V.
+    `B1212S-2WR2` floating ±12 V, `B0505S-1WR3` isolated 5 V, and the
+    **48 V → 12 V input** (`F3`, `C90`, `PS3` `SKM10C-12`, `C91..C95`).
   - `protection` — done: CAT II input, 10 MΩ divider, `K1` range, `K2` RMS
     select, `K3` 4 mA/400 mA, `U6` mux, `U4`/`U5` gain + buffer, relay drivers.
   - `measure` — done: `AD7175-2`, `ADR4525B`, floating 12→5 V buck, one
     `ISO7741`, `AD8436` true-RMS block (`U7`).
   - `interface` — **empty**.
   - `mcu` — **empty**.
-- ERC: **9 errors / 15 warnings**. The 9 errors are the expected
+- ERC: **9 errors / 16 warnings**. The 9 errors are the expected
   `input not driven` on 6 mux address lines + 3 SPI inputs that the `mcu`
-  sheet must drive. The warnings are 13 single-label (control lines/SPI) plus
-  2 `VSS not connected to ground` (`U5`, `U6`).
+  sheet must drive. The warnings are 13 single-label (control lines/SPI),
+  2 `VSS not connected to ground` (`U5`, `U6`), and 1 for the `+48V_BUS`
+  global label that the `interface` sheet will join.
 - Netlist export prints `Warning: schematic has annotation errors` — this is
   **pre-existing** at `HEAD`; all references are unique and ERC is unaffected.
   Not investigated further.
@@ -69,30 +71,25 @@ kicad-cli sch export pdf -o /tmp/mm.pdf multimeter.kicad_sch
 
 ### 2.2 48 V → 12 V converter and module power class
 
-- The `power` sheet starts at `+12V`; **nothing drives it**. The 48→12 input
-  is missing and belongs in `interface`/`power`.
-- Current docs: `THM 20-4812WI` (20 W, 18–75 V, 5 kVAC reinforced, ~$79).
-- `bench_psu` uses **`SKM10C-12`** (10 W, 36–75 V, 12 V/833 mA, 89%,
-  1.5 kVDC, 1 A slow fuse `0452001.MRL`). Exact circuit in
-  `bench_psu/power_in.kicad_sch` (page 3 of the PDF):
-  - `PS2.1` = `+48V_AUXF` after `F2` 1 A slow, `C39` 2.2 µF 100 V;
-  - `PS2.2` = `GND_BP`;
-  - `PS2.3` = `+12V_AUX`, `C41` 22 µF + `C42` 100 nF + `C43` 10 µF +
-    `C44` 10 nF;
-  - `PS2.4` = `AUX_TRIM` (`C40` 100 nF);
-  - `PS2.5` = `AGND`;
-  - `PS2.6` = `AUX_RC`, forced off by `Q44` (`AO3400A`).
-- Load sum for the multimeter (details in §3): **2.63 W on 12 V**,
-  **3.6 W at 48 V** with 20% margin; **5.7 W** if `B1212S` runs at its 2 W
-  maximum. `SKM10C-12` (10 W) has ~2.8× margin; 20 W is ~5× oversized.
-- Isolation: the 48→12 is on the **non-floating Earth/MCU side**, so
-  1.5 kVDC is enough. The “reinforced 5 kVAC” wording in `multimeter.md` is
-  over-specified. The real CAT II barrier is `B1212S` (1.5 kVDC) +
-  `ISO7741` (5 kVrms) + the 5 mm slot — see §4.1.
-- **Recommendation:** use `SKM10C-12` (or `URB4812YMD-10WR3`, in stock) and
-  reduce the module class to **10 W**. The class is in
-  `MODULE_INTERFACE.md`/`ROADMAP.md`, which are shared files: change them in
-  a **separate PR**, not in the multimeter PR.
+**Resolved `2026-12-14`: `SKM10C-12` (10 W) is drawn on `power`.**
+- `PS3` `SKM10C-12` at `(420.37, 100.33)`, `F3` 1 A slow, `C90` 2.2 µF/100 V,
+  `C91` 100 nF on TRIM, `C92` 22 µF + `C93` 100 nF + `C94` 10 µF + `C95` 10 nF.
+- Input labels `+48V_BUS`/`GND_BUS` are global and wait for the `interface`
+  sheet; `RC` is left open (ON), so the bus hot-swap/E-stop removes input.
+- The converter is on the **non-floating Earth/MCU side**, so 1.5 kVDC is
+  enough; the “reinforced 5 kVAC” wording was removed from `multimeter.md`.
+- Load sum (§3): **2.63 W on 12 V**, **3.6 W at 48 V** with 20% margin;
+  **5.7 W** if `B1212S` runs at its 2 W maximum. 10 W has ~2.8× margin.
+- Still open: `MODULE_INTERFACE.md`/`ROADMAP.md` say **20 W**. That is a
+  shared-file change and needs its own PR; do not edit it in the multimeter
+  PR. `SKM10C-12` was 0 on LCSC on `2026-12-10`; `URB4812YMD-10WR3`
+  (`C53454428`) is the in-stock alternative.
+
+Reference circuit (from `bench_psu/power_in.kicad_sch`, page 3 of the PDF):
+`PS2.1` = `+48V_AUXF` after `F2` 1 A slow, `C39` 2.2 µF/100 V;
+`PS2.2` = `GND_BP`; `PS2.3` = `+12V_AUX`, `C41` 22 µF + `C42` 100 nF +
+`C43` 10 µF + `C44` 10 nF; `PS2.4` = `AUX_TRIM` (`C40` 100 nF);
+`PS2.5` = `AGND`; `PS2.6` = `AUX_RC`, forced off by `Q44` (`AO3400A`).
 
 ### 2.3 Interface v0.3 and the shared bus block
 
@@ -158,6 +155,9 @@ kicad-cli sch export pdf -o /tmp/mm.pdf multimeter.kicad_sch
 - +20% margin: **3.2 W**; at 48 V (89%): **3.6 W**.
 - If `B1212S` runs at its 2 W maximum: 1.77 + 2.5 = 4.27 W → **5.7 W** at 48 V.
 - `SKM10C-12` (10 W) fits both; a 5 W part would be marginal.
+- **Implemented on the power sheet (`2026-12-14`):** `F3`, `C90`, `PS3`,
+  `C91..C95`. The diagram is at `multimeter/power.kicad_sch`, group
+  “48 V input to 12 V (SKM10C-12)”.
 - **The 20 W class in `MODULE_INTERFACE.md` is not the load; it is the sum of
   the converter ratings (3 A @5 V + 2 W + 1 W).** Reduce it to 10 W in the
   shared files after review.
@@ -172,7 +172,9 @@ kicad-cli sch export pdf -o /tmp/mm.pdf multimeter.kicad_sch
    `ISO7741`. Not drawn. `74HC595` symbol exists in `lib/multimeter.kicad_sym`.
 2. **`mcu` sheet** — empty. Needs MCU, USB-C, display header, EEPROM, control
    lines; blocked by §2.1.
-3. **48 V input / hot-swap** — missing; belongs to `interface` (§2.2/2.3).
+3. **48 V hot-swap / face switches** — not drawn; the converter itself is on
+   `power` (done), the hot-swap and face switches come from `interface`
+   (§2.3).
 4. **Ohms current source** (2-wire and 4-wire), **diode**, **continuity
    latch**, **capacitance** — not drawn. `U6.S5..S8` are free.
 5. **AC+DC** — the `AD8436` input is AC-coupled (`CAC`); only AC-RMS is
@@ -215,6 +217,8 @@ Still to check: `AD7175` TSSOP-24, `ISO7741` SOIC-16, `TQ2`, `B1212S`/`B0505S`,
   `DF1..DF3` (BAV99 half), `F1`, `F2`, `J1..J4`, `MOV1` (footprint), `Q1..Q3`
   (`2N7002`), `R4MA`, `R20`, `R300`, `RF2..RF5`.
 - **3 parts** are `LCSC Part = TBD`: `C72` 4.7 µF, `C73` 3.3 µF, `R70` 10 MΩ.
+- The 8 new 48 V parts (`F3`, `C90..C95`, `PS3`) have LCSC codes; total is
+  now **130 parts / 127 nets**.
 - `MOV-14D471K` needs a 14 mm disc, 7.5 mm pitch land pattern; KiCad has
   12 mm only.
 - The 4 mm jacks and HRC fuse clips need footprints.
@@ -263,12 +267,15 @@ from the 3.5" display. Fix in the next docs pass:
 1. **Merge `origin/main` into `multimeter/schematic`** (clean), then update
    the module docs to interface **v0.3** and the new `MODULE_GUIDE.md`
    checklist.
-2. **Decide §2.1 (display/MCU)** and §2.2 (48→12 + 10 W). Without these the
-   `mcu` and `interface` sheets cannot be finished.
+2. **Decide §2.1 (display/MCU)**; §2.2 is resolved and the 48→12 block is
+   drawn. Without §2.1 the `mcu` sheet cannot be finished.
 3. **Resolve §2.4 (CAT II barrier)** with a safety review before any PCB.
 4. **Docs pass** (§6): remove frame-era text, fix sites/display/Wi-Fi/power.
 5. **Draw `interface`** from the updated shared bus block (v0.3 Powerpole,
-   6 sites, hot-swap, CAN, E-stop, 48→12 input).
+   6 sites, hot-swap, CAN, E-stop); it must drive `+48V_BUS`/`GND_BUS` for
+   the converter already on `power`.
+6. **Update the shared power class** 20 W → 10 W in
+   `MODULE_INTERFACE.md`/`ROADMAP.md` in a **separate PR**.
 6. **Control-line isolation** (`74HC595` + spare `ISO7741`).
 7. **Ohms/diode/continuity/capacitance** blocks (`U6.S5..S8`).
 8. **`mcu` sheet** once the display/MCU is decided.

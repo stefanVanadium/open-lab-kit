@@ -15,6 +15,15 @@ Current schematic, buck section of the power sheet (`PH`, `BOOT`, `VSENSE`, `COM
   <img src="media/schematic_power_buck.png" alt="Multimeter power sheet, buck section: TPS54331 with boot capacitor, catch diode, inductor and feedback divider" width="900">
 </p>
 
+48 V input block added `2026-12-14`: Mean Well `SKM10C-12` (10 W, 36–75 V in,
+12 V/833 mA, 1.5 kVDC), 1 A slow fuse, 2.2 µF/100 V input, 22 µF + 100 nF +
+10 µF + 10 nF output. The load sum is 3.6 W at 48 V, so 10 W leaves about
+2.8× margin; see `multimeter.md` → power budget.
+
+<p align="center">
+  <img src="media/schematic_48v.png" alt="48 V to 12 V input block: 1 A slow fuse, SKM10C-12, input and output capacitors, TRIM" width="820">
+</p>
+
 True-RMS block added on the `measure` sheet (`AD8436`, datasheet Fig. 40): the gain-stage
 buffer output is AC-coupled into the RMS converter, and `K2` selects either the direct buffer
 (DC) or the RMS output (AC) at the ADC.
@@ -59,7 +68,7 @@ Full architecture, BOM with live JLCPCB stock/prices, cost estimate, and calibra
 | ADC / Ref / RMS | `AD7175-2` (`24-bit`), `ADR4525B` (`2 ppm/°C`), `AD8436` True-RMS |
 | Safety & Isolation | `CAT II 300 V`, dual `500 V` HRC fuses, `ISO7741` floating core |
 | Display & UI | `4.0"` `480 × 480` IPS (controller and header TBD), `2× EC11`, `8` keys |
-| Calibration & power | `M24C64` EEPROM; `+48 V` bus → reinforced isolated TRACO `THM 20-4812WI` (`20 W`) |
+| Calibration & power | `M24C64` EEPROM; `+48 V` bus → isolated Mean Well `SKM10C-12` (`10 W`, `1.5 kVDC`) |
 | Host / PC link | SCPI over the `base` module (CAN-FD on the faces, Ethernet to the PC) or isolated USB-C (`CH343P` + `ISO7741`, `5 kVrms`), driverless CDC-ACM (SCPI + CSV/JSON) |
 | Est. prototype cost | `~$615` (`~€562` / `~3,001 RON`) landed in RO; `~$769` (`~€703`) w/ `25%` re-spin buffer; the shared power module is not included — see [multimeter.md](multimeter.md#cost-estimate-2026-11-28-open-lab-frame-module-full-landed-romania-budget) |
 

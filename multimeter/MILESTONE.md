@@ -23,16 +23,17 @@ Commits, oldest first:
 | `4eb1713` | compact power sheet, label-based buck, blue section notes |
 | `059c1b3` | protection completed + verification table |
 | `2d64f4a` | current-range gain taps ×25 and ×63 |
-| (this commit) | SCH: AD8436 true-RMS block, K2 RMS select, docs |
+| `bf8bf69` | SCH: AD8436 true-RMS block, K2 RMS select, docs |
+| (this commit) | SCH: 48 V → 12 V input (`SKM10C-12`, 10 W) |
 
 ## Sheet state
 
-5 sheets under `multimeter.kicad_sch`; **122 parts, 122 nets**.
+5 sheets under `multimeter.kicad_sch`; **130 parts, 127 nets**.
 
 | Sheet | Contents | State |
 |---|---|---|
-| `interface` | 4 coupling faces, CAN-FD, hot-swap | empty, waits for the CAN protocol **and the 48 V → 12 V input** |
-| `power` | 12 V → 5 V buck (`TPS54331`), LDOs (`AMS1117`, `LP5907`), floating ±12 V (`B1212S`), isolated 5 V (`B0505S`) | done, label-based, 4 titled groups |
+| `interface` | 6 coupling sites (2-unit), CAN-FD, hot-swap | empty, waits for the CAN protocol |
+| `power` | 48 V → 12 V (`SKM10C-12`), 12 V → 5 V buck (`TPS54331`), LDOs (`AMS1117`, `LP5907`), floating ±12 V (`B1212S`), isolated 5 V (`B0505S`) | done, label-based, 5 titled groups |
 | `protection` | CAT II input, 10 MΩ divider, `K1` range, `K2` RMS select, `K3` 4 mA/400 mA, function mux `U6`, gain `U4`/`U5`, buffer `OUT_BUF`, relay drivers | done, verified |
 | `measure` | `AD7175-2` + `ADR4525B` on the floating side, floating 12 → 5 V buck, one `ISO7741`, internal clock, **`AD8436` true-RMS block** | done |
 | `mcu` | STM32, USB-C, front panel header | empty, blocked by the display controller choice |
@@ -51,15 +52,19 @@ Full table in `multimeter.md` → "Protection verification". Summary:
 - `K2` rewired: `3/8` = `ADC_AIN0`, `2/9` = `OUT_BUF`, `4/7` = `RMS_OUT`; the old `AMP_IN`/`AC_N`
   nets are gone, `FUNC_OUT` now drives the gain stage directly.
 - Netlist diff against `2d64f4a`: only the intended nets changed (no other rail or signal moved).
+- 48 V input (`2026-12-14`): `+48V_BUS` = `F3.1` (global, waits for `interface`); `/power/+48V_F` =
+  `C90.1` + `F3.2` + `PS3.1`; `GND_BUS` = `C90.2` + `PS3.2`; `/power/TRIM` = `C91.1` + `PS3.4`;
+  `+12V` now includes `PS3.3` + `C92..C95`. No accidental merge.
 - Divider `10 MΩ / 84.5 kΩ` → `298.36 V` FS, `10 MΩ / 1.43 MΩ` → `19.98 V` FS, as documented.
 - Gain taps `1 / 10.09 / 101 / 25 / 62.9` cover V, mV and all current ranges; the 0.6–1 % errors are calibrated.
 - `TQ2-5V` pinout taken from the datasheet figure (p.10, bottom view): coil `1`/`10`,
   `3`=COM/`2`=NC/`4`=NO and `8`=COM/`9`=NC/`7`=NO. Both poles paralleled.
 - `ADG1408`: `A0`=1, `A1`=16, `A2`=15, `EN`=2 (active high), `D`=8, `S1..S8`=4,5,6,7,12,11,10,9.
 - `OPA2188` unit 1 (`1,2,3,4,8`) and unit 2 (`5,6,7`) both placed.
-- ERC: **9 errors, 15 warnings**. All 9 are `input not driven` on lines the `mcu` sheet will drive
-  (6 mux address lines, 3 SPI inputs); 2 warnings `ground_pin_not_ground` for `GNDA`, 13 single-label warnings.
-- 20 of 122 parts still have no LCSC code or footprint (jacks, HRC fuses, `MOV` footprint,
+- ERC: **9 errors, 16 warnings**. All 9 are `input not driven` on lines the `mcu` sheet will drive
+  (6 mux address lines, 3 SPI inputs); 2 warnings `ground_pin_not_ground` for `GNDA`, 13 single-label
+  warnings, plus 1 for the `+48V_BUS` global label that `interface` will join.
+- 20 of 130 parts still have no LCSC code or footprint (jacks, HRC fuses, `MOV` footprint,
   `2N7002`, `BAV99` half, 0.1 % resistors); 3 more are marked `LCSC Part = TBD`
   (4.7 µF, 3.3 µF, 10 MΩ).
 
@@ -75,7 +80,12 @@ Full table in `multimeter.md` → "Protection verification". Summary:
 
 ## Decisions taken
 
-- Interface **MODULE_INTERFACE v0.2**, 2-unit module, 4.0" 480 × 480 display (controller TBD).
+- Interface **MODULE_INTERFACE v0.3**, 2-unit module, 4.0" 480 × 480 display
+  (`STM32H7B0VBT6` + `DM-TFT40-389` as in `bench_psu`; the multimeter `mcu` sheet is still empty).
+- **48 V → 12 V: `SKM10C-12` (10 W, 1.5 kVDC),** drawn on `power` (`2026-12-14`). The load sum is
+  3.6 W at 48 V (5.7 W worst case), so 10 W has ~2.8× margin; 20 W was the sum of converter
+  ratings, not the load. The shared `MODULE_INTERFACE.md`/`ROADMAP.md` 20 W → 10 W change needs its
+  own PR.
 - Schematics drawn **label-based** (user preference), functional groups with blue titles and a
   one-line description per group.
 - `EN` on the buck is a wire (straight, `C2` moved horizontal); the rest of the buck is labels.
@@ -94,13 +104,13 @@ Full table in `multimeter.md` → "Protection verification". Summary:
    outputs drive the 9 lines (cascade or one shared). BOM impact: one more `74HC595`.
 2. **AC path**: decide AC+DC (switch across `CAC`, needs a relay pole or a small signal relay);
    document/verify crest factor vs range; simulate the gain stage + `AD8436` response before PCB.
-3. **`mcu` sheet**: blocked by the display controller (`ST7796S` SPI cannot drive 480 × 480;
-   an RGB panel needs a different front-panel header). Decide the controller, then draw STM32 +
-   USB-C + header + the second `ISO7741` for the control lines.
+3. **`mcu` sheet**: blocked by the display/MCU choice; `main` uses `STM32H7B0VBT6` +
+   `DM-TFT40-389`. Decide whether the multimeter adopts the same pair, then draw MCU +
+   USB-C + 2×25 header + the second `ISO7741` for the control lines.
 4. **Parts data**: LCSC codes for the remaining parts; `MOV-14D471K` land pattern (14 mm disc,
    7.5 mm pitch — KiCad ships 12 mm only); footprints for the 4 mm jacks; `2N7002`/`BAV99` MPN.
-5. **`interface` sheet**: 4 face sites, face switches, `CAN-FD`, hot-swap, E-stop — **and the
-   48 V → 12 V isolated input** (the `power` sheet starts at `+12V`; nothing drives it yet).
+5. **`interface` sheet**: **6 sites** for a 2-unit module, face switches, `CAN-FD`, hot-swap,
+   E-stop; it must drive `+48V_BUS`/`GND_BUS` for the 48→12 converter already on `power`.
 6. **PCB**: outline 160 × 100 and mounting holes derived from the housing model, connector
    positions from the enclosure (not the other way round), then placement, then routing.
 7. **Enclosure open items**: board mounting bosses, separate front panel (aluminium + panel PCB),
