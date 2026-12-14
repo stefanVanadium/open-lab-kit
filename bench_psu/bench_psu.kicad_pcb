@@ -109348,6 +109348,15 @@
 		(net "/bus/+48V_L")
 		(uuid "eced5001-ef1d-46fe-a5b5-11ad8b6da0a2")
 	)
+	(segment
+		(start 114.1 72.095)
+		(end 117.1 72.095)
+		(width 0.5)
+		(locked yes)
+		(layer "F.Cu")
+		(net "/bus/+48V_SB")
+		(uuid "bbb992b0-f1d3-4a22-aa0a-0eb69b14602d")
+	)
 	(via
 		(at 132.795 88.625)
 		(size 0.85)
