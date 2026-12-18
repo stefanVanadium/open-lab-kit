@@ -55,3 +55,12 @@ Parameters (environment variables): CCV1 RCV2 CCVP, CCC1 RCC2 CCCP (integrator C
 * T7 starts from a VSET ramp: the operating point at 30 V and no load does not converge in ngspice. Other operating points that fail are retried automatically with higher iteration limits.
 * The T4 peak (94 A hand-tuned, 116 A optimised) is the discharge of the output capacitance into the short; it moved by 20 % with solver options, so read only the time above 11 A (the loop). With the optimised loop the filtered shunt signal reaches 2.52 V in T4, below the 2.755 V overcurrent threshold the hand-tuned design crossed (4.97 V), so in this simulation the CC loop catches the short before the OCP comparator would.
 * The CV phase margin at light load is the weak spot of the plant (double integrator at no load); the lead (Cff) and the bleeder are what fix it, and the margin there rests on the VDMOS model's light-load gm (checked against a weak-inversion estimate in control_analysis.md). The earlier note about more than 220 uF of output capacitance was not re-checked with the new values. Measured results at bring-up replace these numbers.
+
+## SIM-4: routed board (2026-12-18)
+
+`psu_tb_aw.py` and `control_lib.py` keep the SIM-2 values and ideal sense amplifiers. The two SIM-4 scripts add the real OPA2192 (output impedance, input capacitance), the copper resistance from the DC solver and estimated trace inductance and stray capacitance, and compare the SIM-2 values with the ones now in the schematic:
+
+* `sim4_parasitics.py`: numpy small-signal model, margins and poles for both sets (`python3 sim4_parasitics.py`).
+* `sim4_ng.py`: ngspice `.ac` and transients for both sets. Environment: `NGLIB` (libngspice.so), `OUT`, `ONLY`, `JOBS`.
+
+Values now in the schematic: R121/R124 33 k, C147/C148 15 pF, CV 220 pF / 2.2 k, CC 560 pF / 2.2 k, R126/R130 330 R.

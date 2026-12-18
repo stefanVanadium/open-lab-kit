@@ -74,7 +74,7 @@ Stock risk means fewer than five times the two-board demand: `REF5025AIDR` (C113
 | 10uF | C_0805_2012Metric | C15850 | 8 | C1, C3, C5, C7, C9, C11, C21, C114 | 6957790 | 0.0220 |
 | TLV3202 | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL | C129325 | 6 | U1, U3, U5, U7, U9, U11 | 967 | 0.8203 |
 | 100nF | C_0603_1608Metric | C14663 | 49 | C2, C4, C6, C8, C10, C12, C13, C16, C26, C27, C30, C31, C32, C40, C42, C45, C85, C86, C87, C93, C94, C95, C101, C102, C105, C106, C108, C109, C110, C112, C116, C117, C118, C119, C120, C121, C126, C127, C128, C129, C130, C131, C132, C134, C138, C140, C141, C144, C145 | 30057774 | 0.0043 |
-| 100R | R_0603_1608Metric | C22775 | 10 | R3, R12, R21, R30, R39, R48, R126, R127, R130, R170 | 12630377 | 0.0016 |
+| 100R | R_0603_1608Metric | C22775 | 8 | R3, R12, R21, R30, R39, R48, R127, R170 | 12630377 | 0.0016 |
 | VOM1271T | SOP-4_L4.9-W4.6-P2.54-LS7.0-BL | C146286 | 6 | U2, U4, U6, U8, U10, U12 | 5180 | 1.3769 |
 | 10R | R_0603_1608Metric | C22859 | 41 | R4, R5, R6, R7, R8, R9, R13, R14, R15, R16, R17, R18, R22, R23, R24, R25, R26, R27, R31, R32, R33, R34, R35, R36, R40, R41, R42, R43, R44, R45, R49, R50, R51, R52, R53, R54, R65, R66, R82, R83, R115 | 4488634 | 0.0013 |
 | BSC070N10NS5 | PG-TDSON-8_L5.0-W6.0-P1.27-LS6.2-BL-EP | C534364 | 5 | Q37, Q38, Q39, Q55, Q56 | 25959 | 0.4623 |
@@ -162,17 +162,16 @@ Stock risk means fewer than five times the two-board demand: `REF5025AIDR` (C113
 | OPA2192 sense | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL | C110074 | 1 | U29 | 7655 | 1.0823 |
 | 240k 0.1% | R_1206_3216Metric | C2989468 | 2 | R120, R123 | 3111 | 0.0393 |
 | 1nF 100V | C_1206_3216Metric | C513661 | 2 | C96, C97 | 6032 | 0.0508 |
-| 10k | R_0805_2012Metric | C17414 | 2 | R121, R124 | 37167502 | 0.0031 |
+| 33k | R_0805_2012Metric | C17633 | 2 | R121, R124 | 491019 | 0.0028 |
 | 49.9k 0.1% | R_0603_1608Metric | C705780 | 1 | R128 | 216035 | 0.0245 |
 | 1.02k 0.1% | R_0603_1608Metric | C50670244 | 1 | R129 | 2650 | 0.0115 |
 | OPA2192 CV/CC | SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL | C110074 | 1 | U30 | 7655 | 1.0823 |
 | 220pF | C_0603_1608Metric | C106210 | 1 | C103 | 341915 | 0.0066 |
-| 3.6k | R_0603_1608Metric | C22980 | 1 | R132 | 412386 | 0.0018 |
 | BAT54S | SOT-23 | C83935 | 2 | D24, D26 | 43661 | 0.0178 |
 | BAT54 | D_SOD-323 | C3040452 | 1 | D25 | 39076 | 0.0127 |
-| 270pF | C_0603_1608Metric | C107046 | 1 | C104 | 121828 | 0.0062 |
-| 3.3k | R_0603_1608Metric | C22978 | 1 | R135 | 3606174 | 0.0019 |
-| 330R | R_0603_1608Metric | C23138 | 1 | R136 | 2473475 | 0.0014 |
+| 560pF | C_0603_1608Metric | C107054 | 1 | C104 | 220115 | 0.0063 |
+| 2.2k | R_0603_1608Metric | C4190 | 2 | R132, R135 | 5142601 | 0.0015 |
+| 330R | R_0603_1608Metric | C23138 | 3 | R126, R130, R136 | 2473475 | 0.0014 |
 | BZT52C12 | D_SOD-123 | C43491 | 1 | D27 | 167226 | 0.0204 |
 | 270k | R_0603_1608Metric | C22965 | 1 | R137 | 276849 | 0.0015 |
 | 1N4148WS | D_SOD-323 | C2128 | 5 | D28, D29, D30, D31, D32 | 4805648 | 0.0097 |
@@ -196,6 +195,7 @@ Stock risk means fewer than five times the two-board demand: `REF5025AIDR` (C113
 | FAN 12V | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | C158012 | 1 | J16 | 289506 | 0.0370 |
 | SS14 | D_SMA | C2480 | 1 | D33 | 2753538 | 0.0189 |
 | FUET-8530-05 (buzzer, 2.7 kHz, 3-7 V, passive) | BUZ-SMD_4P-L8.5-W8.5_FUET-8530-05 | C2690509 | 1 | BZ1 | 1911 | 0.2510 |
+| 15pF | C_0402_1005Metric | C1548 | 2 | C147, C148 | 952974 | 0.0017 |
 | 1nF | C_0402_1005Metric | C1523 | 1 | C65 | 3434733 | 0.0017 |
 | 2.2uF | C_0603_1608Metric | C23630 | 2 | C135, C136 | 2646290 | 0.0081 |
 | 12pF | C_0603_1608Metric | C38523 | 2 | C142, C143 | 606007 | 0.0126 |
@@ -310,13 +310,15 @@ Clip and contact ratings apply to the complete connection, including grip and te
 - **Kelvin sense everywhere:** route dedicated Kelvin pairs from the two parallel `10 mΩ` output shunts to the `OPA2192` current amplifier (`SH_K`), and from the `2 × 5 mΩ` `LM5177` sense resistors to `CSA` / `CSB`.
 - **Ground partitioning:** split high-current switching PGND (`CHS4004848` → `LM5177` → pass stage) from quiet analog AGND (`DAC80502`, `ADS1220`, `REF5025`, `OPA2192`), joined at a single star point at the output negative terminal / shunt cold side.
 - **Mainboard layout on 6 layers (`2026-12-18`).** Four layers left 700+ connections open between the 10 A pours, so the board went to six: `F` / `In1` AGND + GND_BP / `In2` signal + power / `In3` V_PRE + OUT_N + signal / `In4` PGND + GND_D + GND_BP / `B`.
-  - **Copper losses** (DC solver on the routed copper, `20 °C`, 10 A output, 11 A input, 15 A bus): V_PRE `18.5 mV`, OUT_N `26.9 mV`, PGND `27.9 mV`, SH_P `16.4 mV`, PASS_B `18.5 mV`, +48V_BUS `20.0 mV` at `15 A`, each XT60 site to its face switch `≤ 3.6 mV` at `15 A`. The most loaded spot is the `OUT_N` leg of `Q52`, where all `10 A` cross the pad: watch it with the thermal camera at bring-up.
+  - **Copper losses** (DC solver on the routed copper, `20 °C`, 10 A output, 11 A input, 15 A bus): V_PRE `18.5 mV`, OUT_N `26.8 mV`, PGND `19.4 mV`, SH_P `16.5 mV`, PASS_B `18.5 mV`, +48V_BUS `19.9 mV` at `15 A`, each XT60 site to its face switch `≤ 3.6 mV` at `15 A`. The most loaded spot is the `OUT_N` leg of `Q52`, where all `10 A` cross the pad: watch it with the thermal camera at bring-up.
   - **Clearances:** `0.5 mm` for bare 60 V copper (pads, pours), `0.2–0.3 mm` for tracks and vias under solder mask, `2.5 mm` between the bus domain and the floating domain (measured minimum `2.56 mm`, inner layers).
   - **`Q52` / `Q53` legs** (drain `OUT_N`, source `PASS_S`) connect solid to the pours, without thermal spokes: preheat the board before soldering them.
   - **Under the heatsink** (`60 × 60 mm`, `~4.5 mm` above the front side) only low parts are allowed: `C58`, `C82`, `C83`, `C84`, `C90` (`14.3 mm` tall) sit on the back for this reason.
   - **XT60 direction:** the mating faces of `J1`, `J3`, `J5`, `J7`, `J9`, `J11` sit at the board edge (`x = 160 mm`), power pins at `x = 143.65 mm`. Pin 1 (chamfered side of the plug) is `GND_BP`, pin 2 is `+48V`. Check the polarity with a multimeter before the first power-up.
   - **Vias in pads** need the filled and capped via option at the fab. Most vias have a `0.125–0.15 mm` annular ring: ask the fab to confirm it for `2 oz` outer copper. The dielectric thicknesses in the board file are assumptions, to be replaced with the fab's 6-layer 2 oz / 1 oz stackup.
   - **`LM5177` supply and current sense:** `C146` (`1 µF`) sits `2.6 mm` from the gate-supply pin 31 and returns to `PGND`; the `22 µF` capacitors stay as bulk. `PRE_CSA` / `PRE_CSB` run as a pair from the shunts (`34 mm` / `29 mm`), with the filter capacitor `C65` at the pins. Check the switching current waveform and `VCC` ripple at bring-up.
+  - **Shunt Kelvin tap:** `R127` takes the high side of `R118` / `R119` through its own via to the back pour, isolated from the front pour by a rule area. The tap is `~0.1 mΩ` off the shunt pads (DC solver), about `2 %` of the `5 mΩ` shunt, so the current reading needs a calibration; the first routing was `0.31 mΩ` off (`6 %`).
+  - **Teardrops and silkscreen:** teardrops on pads and vias. 89 references have no free space on the silkscreen and are only on the `Fab` layers (for example `C147`, `R121`, `J4`, `J6`, `J14`, `U23`).
 - **Expansion header and buzzer (`2026-12-14`, `mcu` sheet).** `J17` (2×5, 2.54 mm, **DNP**, `C492422`) exposes `+3V3_D`, `+5V`, `GND_D`, `USART3` (`EXP_TX` = PC10, `EXP_RX` = PC11), `I2C1`, `EXP_EN` (PC12) and `EXP_DET` (PD2, 10 kΩ pull-up on the mainboard, the plug-in board pulls it low). All pins checked against ST open pin data for `STM32H7B0VBTx` (`2026-12-14`). Buzzer `BZ1` `FUET-8530-05` (C2690509, passive magnetic, 8.5 × 8.5 × 3 mm, 2.7 kHz, 3-7 V, 80 mA; 2091 in stock, $0.252 at 1+, `2026-12-14`), low side through an `AO3400A` (`C20917`) from `+5V`, `BAT54WS` flyback, 100 Ω gate resistor + 100 kΩ pull-down, PWM on PA1 (`TIM2_CH2`, its own timer so the tone does not share a period with the fan or backlight PWM). **Not verified:** the LCSC datasheet PDF could not be fetched (JS challenge), so the footprint is the EasyEDA one (pads 1/2 used, 3/4 left open) and the pad polarity and land pattern need checking against the PDF before ordering.
 - **Open sourcing items (`2026-12-11`, research, not decided):**
   - *Inductor second source* for `SER2915H-103KL` (Coilcraft DS 644: 10 µH, DCR 2.05 mΩ max, Isat 21.5 A at 20 % drop, Irms 20 A at ΔT 20 °C, height 15.36 mm; LCSC C19276042, 50 pcs, $10.00). **Pick: COILMX `MTP2918E-100M-H`** (C20069087, 303 pcs, $2.81, `2026-12-11`): DCR 2.86 mΩ max, Isat 30 A (~20 % drop), Irms 28 A (ΔT 40 °C), 27.9 × 19.8 × 17.78 mm max; its recommended land pattern is the same as Coilcraft's SER2900 one (6.35 / 5.08 / 5.28 / 11.56 / 5.59 / 5.33 / 2.41 mm, both datasheets), so it fits the same footprint. It is 2.4 mm taller (SER2918H size): check the enclosure fit. Electrically it matches `SER2918H-103KL`, not 2915H: DCR +0.8 mΩ (~+0.03 W at 5.8 A). Also checked: Fangcheng `FC-SE2915-100M` (C7466127, 247 pcs, $1.81): DCR 1.86 mΩ max, Isat 23.4 A at 30 % drop, Irms 32 A at ΔT 40 °C, same electrical as SER2915H, but its land pattern is different (pads 6.0 wide, 10.43 apart): it needs its own footprint. Datasheets in `datasheets/`.
@@ -342,6 +344,7 @@ Clip and contact ratings apply to the complete connection, including grip and te
 
 - **Transient simulation (SIM-1, `2026-12-10`).** ngspice testbench of the linear stage with a behavioural LM5177 tracking model ([sim/](sim/README.md), with plots). The first run showed integrator windup: a 1 A to 10 A step at 30 V dipped to 19.8 V and overshot to 41.8 V, and CV to CC handover let 9.8 A through with ISET at 5 A. Fix now in the schematic: each OPA2192 output drives the diode-OR through a series resistor (1k CV, 330R CC) with the feedback taken after it and a BAT54S clamp to AGND/+5V; CV is clamped at most 0.3 V above CC (BAT54); faster PI (CV 4.7nF + 47k, CC 4.7nF + 2.2k, 22pF); gate pull-up 2.2k; 100 uF added across V_PRE to OUT_N. Results with 200 uF output capacitance: CV step 27.4-32.6 V, CC step peak 5.56 A, CV to CC handover peak 9.9 A for ~0.2 ms, short at 60 V: 94 A peak, above 11 A for 37 us (OCP threshold crossed at 9.6 us, 9 mJ per FET up to that point). Checked against the IPP075N15N3 SOA (datasheet fig. 3, Tc 25 C) per FET: 0-10 us peak 46 A at 53 V (10 us limit is several hundred A), 10-100 us 18 A at 58 V, 0.1-1 ms 2.1 A at 50 V, 1-8 ms 3.1 A at 38 V; estimated Tj rise from Zth(t) under 40 K. At least 3x margin at Tc 25 C; it stays inside after derating to Tc 80 C, the 1-10 ms region with the least margin), firmware ramp of VSET (3 V/ms) gives no overshoot. A VSET step from 0 still overshoots ~4 V, so the firmware must ramp. Loop PM drops to 44 deg at 330 uF external load: spec max external capacitance 220 uF and verify with the Bode test.
 - **Loop design, by the book (SIM-2, `2026-12-10`, [sim/control_analysis.md](sim/control_analysis.md)).** Small-signal model validated against ngspice .ac (crossover within 2%, PM within 0.3 deg), PM/GM over a grid of FET gm, load and output capacitance, Nyquist and pole map, ITAE optimisation of the PI values under PM >= 50 deg / GM >= 10 dB, Monte Carlo (300 small-signal runs, 40 ngspice runs). Finding: the FET transconductance falls to ~0.02 S at no load, where the CV plant becomes an integrator and a PI alone leaves 6-9 deg of phase margin (76% overshoot on a 0.2 V step), whatever its values. Fix, now in the schematic: 1 nF Cff phase lead (in series with 10k, so the diff amp HF gain stays ~1: zero 640 Hz, pole 16 kHz) across both 240k sense resistors, CV PI 220pF/3.6k, CC PI 270pF/3.3k, and a ~20 mA bleeder (2x BSP135 depletion FET + 82R) so the pass FETs never run below ~20 mA. Result: CV PM ~67 deg at no load, no-load step overshoot 0%, T1 29.3-30.6 V (was 27.4-32.6 V). The first Monte Carlo (40 ngspice runs) was on the PI-only candidates; the Monte Carlo of the final Cff design (1000 small-signal + 120 ngspice runs, BOM tolerances) gives 99.6% of runs with PM >= 45 deg and GM >= 6 dB at no load, 0.1 A, 1 A and 10 A (worst PM 43.2 deg at no load, worst GM 7.0 dB at 10 A), see sim/control_analysis.md section 11. Costs: GM sits at ~10-13 dB, the CV-to-CC handover peak is 9.2-9.6 A for ~0.2 ms, Cff raises the gain of output ripple into the sense amp (~28 dB above 17 kHz), the bleeder burns 1.2 W at 60 V and offsets the current reading (firmware calibrates it out). The FET model is generic, so the loop is measured at no load and 0.1 A at bring-up.
+- **Loop values from the routed board (SIM-4, `2026-12-18`, `sim/sim4_parasitics.py` and `sim/sim4_ng.py`).** These values replace the SIM-2 ones above. With the sense amplifiers modelled as real op-amps (output impedance, input capacitance) and the copper of the board, the SIM-2 values were marginal: CV gain margin `1.6 dB` at 10 A with `0.1 Ω` capacitor ESR, unstable in the small-signal model at `0.3 Ω`, and only `10°` of local phase margin in the voltage sense amplifier. Now: Cff series resistors `R121` / `R124` `33 kΩ`, `15 pF` across the feedback of the voltage sense amplifier and its mirror (`C147`, `C148`), CV `220 pF / 2.2 kΩ`, CC `560 pF / 2.2 kΩ`, output isolation `R126` / `R130` `330 Ω`. Model results for ESR `0.05–0.3 Ω`: CV PM `≥ 55°`, GM `≥ 8 dB`; CC PM `≥ 75°`, GM `≥ 12 dB`. The load-step, handover and short-circuit transients stay close to the old ones. Trace inductance, stray capacitance and the ESR of `C89` / `C90` are estimates, and the ngspice `.ac` runs at 10 A did not converge, so measure both loops at bring-up.
 - **Diff-amp vs FB ratio.** OUT_N sense gain is 10k/619k (1/61.9) and the LM5177 FB divider is 1/62.73, so the tracking headroom drifts from ~2.0 V at low Vout to ~2.8 V at 60 V. Benign (more FET dissipation at the top end, ~8 W at 10 A); left as is.
 
 ## Status (`2026-12-18`)
@@ -363,7 +366,7 @@ Next:
 - [ ] Stefan: review the `bus` sheet; decide MCU pin trade-off (LCD_RST# tied to NRST, no free GPIO) and the display (see Design notes, Display)
 - [x] Mainboard PCB placed and routed on 6 layers (`2026-12-18`): DRC 0 errors, 0 unconnected, netlist identical to the schematic
 - [x] Layout review fixes (`2026-12-18`): XT60 connectors turned to face the board edge, `LM5177` decoupling and current-sense pair, CAN pair rerouted, tracks straightened, vias moved off pad edges
-- [ ] Teardrops, silkscreen cleanup, simulation of the routed power stage
+- [x] Teardrops, silkscreen cleanup, loop simulation with the copper of the routed board and new loop values (`2026-12-18`)
 - [ ] Stefan: review the routed Mainboard in KiCad
 - [ ] Front Panel PCB
 - [ ] Re-estimate the cost tables for BOM v2
@@ -392,7 +395,7 @@ Next:
 1. Rails: `+12V_AUX`, `+5V` (`4.96 V`), `+3V3_D`, `+3V3_A`, `-5V`, `VREF_2V5` (`2.5000 V ± 1 mV`).
 2. `LM5177` with the output switch off: `V_PRE ≈ 2 V`; force `ATRK` through the full range into a dummy load, check `V_PRE` from `3 V` to `62.7 V`.
 3. Tracking: at `V_OUT` = 5, 30, 58 V and `0.1 / 5 / 10 A`, `V_PRE - V_OUT = 2.0 V ± 0.3 V`.
-4. Loop: CV/CC step response on the `oscilloscope` (`< 20 mV` overshoot target); CV phase margin is `≥ 52°` and CC `~90°` on paper (see Design notes); a load step of `1 → 10 A` must settle without ringing.
+4. Loop: CV/CC step response on the `oscilloscope` (`< 20 mV` overshoot target); the model gives CV phase margin `≥ 55°` and CC `≥ 75°` (SIM-4, see Design notes); a load step of `1 → 10 A` must settle without ringing.
 5. EEPROM calibration with a `5.5-digit` multimeter: `DAC_VSET` (0.5, 5, 30, 58 V), `ADC V`, `DAC_ISET` (0.1, 1, 5, 10 A on `electronic_load`), `ADC I`; struct + CRC32 to `M24C64`.
 
 ### During PCB layout (checked before Gerbers)
