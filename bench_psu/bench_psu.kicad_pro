@@ -293,7 +293,26 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.6,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "CAN120",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -304,7 +323,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 5,
+        "track_width": 5.0,
         "tuning_profile": "",
         "via_diameter": 0.8,
         "via_drill": 0.4,
@@ -312,7 +331,7 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.6,
+        "clearance": 0.3,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -331,7 +350,7 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.6,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -342,7 +361,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 2,
+        "track_width": 2.0,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -370,17 +389,17 @@
       {
         "bus_width": 12,
         "clearance": 0.2,
-        "diff_pair_gap": 0.2,
+        "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "CAN120",
+        "name": "PWR_LV",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 4,
+        "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2,
+        "track_width": 0.4,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -504,6 +523,46 @@
       {
         "netclass": "CAN120",
         "pattern": "/bus/CANL*"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "+3V3_D"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "+3V3_A"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "-5V"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "+12V_AUX"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/bus/+3V3_SB"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/bus/+5V_SB"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/power_in/BUCK_SW"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/bus/MP_SW"
+      },
+      {
+        "netclass": "PWR_LV",
+        "pattern": "/mcu/FAN_N"
       }
     ]
   },

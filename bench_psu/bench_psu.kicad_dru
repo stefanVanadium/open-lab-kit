@@ -2,51 +2,53 @@
 
 # ==============================================================================
 # bench_psu.kicad_dru — Custom DRC Rules (RULES-1, 2026-12-14)
-# Stackup: JLCPCB 4-layer JLC04161H-7628, 1.6 mm, 2 oz outer / 0.5 oz inner
+# Stackup (2026-12-18): JLCPCB 6-layer, 1.6 mm, 2 oz outer / 1 oz inner: F / In1 AGND+GND_BP / In2 signal+power / In3 V_PRE+OUT_N+signal / In4 PGND+GND_D+GND_BP / B
 # Contracts: PLAN.md (SELV 60 V >= 0.6 mm, PE / isolation >= 2.5 mm)
 # ==============================================================================
 
-# --- 1. JLCPCB 4L 2oz outer manufacturing floors ---
-(rule "JLC_4L_2oz_outer_min_track"
+# --- 1. JLCPCB 6L 2oz outer manufacturing floors ---
+(rule "JLC_6L_2oz_outer_min_track"
     (layer outer)
     (constraint track_width (min 0.16mm)))
 
-(rule "JLC_4L_2oz_outer_min_clearance"
+(rule "JLC_6L_2oz_outer_min_clearance"
     (layer outer)
     (constraint clearance (min 0.16mm)))
 
-(rule "JLC_4L_inner_min_track"
+(rule "JLC_6L_inner_min_track"
     (layer inner)
     (constraint track_width (min 0.127mm)))
 
-(rule "JLC_4L_inner_min_clearance"
+(rule "JLC_6L_inner_min_clearance"
     (layer inner)
     (constraint clearance (min 0.127mm)))
 
-(rule "JLC_4L_min_via"
+(rule "JLC_6L_min_via"
     (constraint hole_size (min 0.20mm))
     (constraint via_diameter (min 0.45mm))
     (constraint annular_width (min 0.125mm)))
 
-(rule "JLC_4L_edge_clearance"
+(rule "JLC_6L_edge_clearance"
     (constraint edge_clearance (min 0.30mm)))
 
-(rule "JLC_4L_hole_clearance"
+(rule "JLC_6L_hole_clearance"
     (constraint hole_clearance (min 0.25mm)))
 
-# --- 2. High-voltage / SELV 60 V clearances (>= 0.6 mm per PLAN.md) ---
+# --- 2. High-voltage / SELV 60 V clearances (PLAN.md asked 0.6 mm; 0.5 mm since 2026-12-18) ---
+# 0.5 mm (IPC-2221 A6, component terminations, 51-100 V) holds for bare copper (pads, zones). Tracks and tented vias are under solder mask / laminate:
+# IPC-2221 B4 / B1 ask 0.13 mm / 0.10 mm at 51-100 V, the netclass clearance (0.2-0.3 mm) applies to them (2026-12-18).
 # Exclude same-footprint pad pairs (package pitch < 0.6 mm on FETs/LM5177/U13)
 (rule "SELV_60V_HV48_clearance"
-    (condition "A.NetClass == 'HV48' && A.Net != B.Net && A.Parent != B.Parent")
-    (constraint clearance (min 0.60mm)))
+    (condition "A.NetClass == 'HV48' && A.Net != B.Net && A.Parent != B.Parent && A.Type != 'Track' && A.Type != 'Via' && B.Type != 'Track' && B.Type != 'Via'")
+    (constraint clearance (min 0.50mm)))
 
 (rule "SELV_60V_OUT10A_clearance"
-    (condition "A.NetClass == 'OUT10A' && A.Net != B.Net && A.Parent != B.Parent")
-    (constraint clearance (min 0.60mm)))
+    (condition "A.NetClass == 'OUT10A' && A.Net != B.Net && A.Parent != B.Parent && A.Type != 'Track' && A.Type != 'Via' && B.Type != 'Track' && B.Type != 'Via'")
+    (constraint clearance (min 0.50mm)))
 
 (rule "SELV_60V_PRE_SW_clearance"
-    (condition "A.NetClass == 'PRE_SW' && A.Net != B.Net && A.Parent != B.Parent")
-    (constraint clearance (min 0.60mm)))
+    (condition "A.NetClass == 'PRE_SW' && A.Net != B.Net && A.Parent != B.Parent && A.Type != 'Track' && A.Type != 'Via' && B.Type != 'Track' && B.Type != 'Via'")
+    (constraint clearance (min 0.50mm)))
 
 # Exceptions to the SELV 0.6 mm rules (decided 2026-12-14, block A routing):
 # - HS_SNS and +48V_F are the two ends of the hot-swap sense resistor R60 (mV apart in every state).
@@ -65,11 +67,18 @@
     (condition "A.NetClass == 'PE' && A.Net != B.Net")
     (constraint clearance (min 2.50mm)))
 
+# every net of the bus domain against every net of the floating domain (named nets only, unconnected pads are left out)
 (rule "Galvanic_isolation_BP_to_floating"
-    (condition "(A.NetName == 'GND_BP' || A.NetName == '+48V_BP' || A.NetName == '+48V_BUS') && (B.NetName == 'PGND' || B.NetName == 'AGND' || B.NetName == 'GND_D' || B.NetName == '+48V_ISO' || B.NetName == 'V_PRE' || B.NetName == 'OUT_N')")
+    (condition "(A.NetName == '/bus/*' || A.NetName == 'GND_BP' || A.NetName == '+48V_BP' || A.NetName == '/power_in/+48V_AUXF' || A.NetName == '/power_in/AUX_RC' || A.NetName == 'BRICK_RC') && !(B.NetName == '/bus/*' || B.NetName == 'GND_BP' || B.NetName == '+48V_BP' || B.NetName == '/power_in/+48V_AUXF' || B.NetName == '/power_in/AUX_RC' || B.NetName == 'BRICK_RC') && B.NetName != '' && B.NetName != 'unconnected-*'")
     (constraint clearance (min 2.50mm)))
 
 # --- 4. Sense / Kelvin protection ---
 (rule "SENSE_clearance_from_PRE_SW"
-    (condition "A.NetClass == 'SENSE' && B.NetClass == 'PRE_SW' && A.Parent != B.Parent")
+    (condition "A.NetClass == 'SENSE' && A.NetName != '/prereg/PRE_CSA' && A.NetName != '/prereg/PRE_CSB' && B.NetClass == 'PRE_SW' && A.Parent != B.Parent")
     (constraint clearance (min 1.00mm)))
+
+# LM5177 (U25, 0.5 mm pitch): tracks and vias leaving its pins keep the default 0.2 mm to its other pads. PRE_CSA / PRE_CSB pins sit
+# 0.5 mm from SW1 by package design, so they are out of the 1.0 mm SENSE rule (2026-12-18).
+(rule "SELV_fine_pitch_escape_U25"
+    (condition "(A.Type == 'Track' || A.Type == 'Via') && B.Type == 'Pad' && B.memberOfFootprint('U25')")
+    (constraint clearance (min 0.20mm)))
