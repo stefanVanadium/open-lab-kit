@@ -1,9 +1,16 @@
-PASS  board vs front: min clearance 7.2 mm (SKM10C-12 / panel jack 13), need >= 3
-PASS  board vs shell: min clearance 11.5 mm (XT60PW 4 / B0_boss), need >= 3
-PASS  front vs board: min clearance 5.5 mm (panel jack 10 / mainboard), need >= 3
-PASS  shell vs board: min clearance 4.0 mm (B0_boss / mainboard), need >= 3
+PASS  board vs front: min clearance 3.8 mm (C34 / panel jack 10), need >= 3
+PASS  board vs shell: min clearance 3.0 mm (heatsink / R_boss), need >= 3
 PASS  shell vs front: min clearance 95.6 mm (B0_boss / panel jack 10), need >= 3
-PASS  board items vs inner walls: min margin 21.5 mm (mainboard)
+PASS  board items vs inner walls: min margin 8.5 mm (mainboard)
 PASS  front items vs inner walls: min margin 1.5 mm (panel glass 0)
-PASS  tallest part top z = 62.1 mm, ceiling inner face at 86.5, margin 24.4 mm
-PASS  heatsink to fan keep-out gap 88.5 mm
+PASS  tallest part top z = 65.6 mm, ceiling inner face at 86.5, margin 20.9 mm
+PASS  heatsink to the nearest tall part on the board: 0.84 mm (L4 / heatsink), need >= 0.7 (hole slop + placement)
+PASS  gap FET tab to heatsink 0.43-0.70 mm for a 1.0 mm soft gap pad (30-57 % compression)
+PASS  room for the XT60 plugs and wire bend: 45.5 mm, need >= 40
+PASS  XT60 mating faces at the board edge
+PASS  heatsink and fan overlap 51 of 60 mm in width
+PASS  heatsink fins inside the height of the fan
+PASS  heatsink to fan keep-out gap 78.8 mm
+INFO  no duct: 0.45 m/s average in the empty box even at free-air flow, below the 1.02 m/s of the 0.90 K/W rating -> a duct from heatsink to fan is REQUIRED
+PASS  with a duct the heatsink needs 4.0 m3/h, 14 % of the fan free-air flow (limit 35 %, the real operating point is not known)
+PASS  straight duct 54 x 18 mm from heatsink to fan is free 

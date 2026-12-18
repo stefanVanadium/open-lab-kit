@@ -2,7 +2,7 @@
 Run: DISPLAY=:1 /path/to/venv/python fit.py   (needs build123d for housing.py, pyvista for renders)
 Sizes marked ASSUMPTION are not from a datasheet: replace them when the real part is chosen.
 """
-import sys, itertools, math
+import json, sys, math
 from pathlib import Path
 import numpy as np
 HERE = Path(__file__).resolve().parent
@@ -19,20 +19,22 @@ def box(name, group, x, y, z, dx, dy, dz, note=""):
     return dict(name=name, group=group, lo=np.array([x, y, z], float), hi=np.array([x + dx, y + dy, z + dz], float), note=note)
 
 items = []
-# ---- Mainboard (outline 160 x 100 read from bench_psu.kicad_pcb Edge.Cuts, 1.6 mm) ----
-BX, BY, BZ = 30.0, 24.0, 25.5         # board lower corner in module coords: above the bottom site bosses (top z 22.5) + 3 mm, on standoffs
-bt = 1.6
+# ---- Mainboard: real parts from board_parts.json. The board is turned 180 deg: XT60 to the left wall, heatsink in
+# front of the fan, output lugs and panel header to the front right. KiCad (x, y) -> module (BX + 160 - x, BY + y).
+BX, BY, BZ = 48.0, 23.0, 38.0         # BZ: the 14.5 mm capacitors on the back clear the panel jacks (z 20)
+bt, SPACER, HS_H, HS_BASE = 1.6, 5.0, 21.0, 2.8   # heatsink spacers 5.0 mm, Wakefield SKV606021-AL 60 x 60 x 21, base 2.8
+B = json.loads((HERE / "board_parts.json").read_text())
 items.append(box("mainboard", "board", BX, BY, BZ, 160, 100, bt, "bench_psu.kicad_pcb outline"))
-def on_board(name, x, y, dx, dy, dz, note):
-    items.append(box(name, "board", BX + x, BY + y, BZ + bt, dx, dy, dz, note))
-on_board("brick CHS400", 8, 8, 58.9, 37.3, 12.7, "CHS4004848 baseplate option: 58.9 x 37.3 x 12.7, 90 g max (DS p.19); standard 58.4 x 36.8 x 9.5, 60 g")
-for i in range(3):
-    on_board(f"electrolytic {i+1}", 74 + 14 * i, 10, 10, 10, 20, "NXA100V100M10*20 (LCSC C371307): D10 x L20; 100 uF 100 V does not exist in 10 x 16 (DS p.3)")
-on_board("inductor L4", 74, 20.2, 27.9, 19.8, 17.78, "MTP2918E-100M-H (C20069087): 27.9 x 19.8 x 17.78 max (COILMX DS); position is a placeholder until PCB placement")
-on_board("SKM10C-12", 118, 6, 25.4, 25.4, 10.2, "25.4 x 25.4 x 10.2 (Mean Well DS); mass not in DS")
-on_board("heatsink", 80, 40, 70, 50, 35, "ASSUMPTION: 70 x 50 x 35 extruded Al for 2 x IPP075 + LM5177, fins along Y to the fan")
-for i in range(6):
-    on_board(f"XT60PW {i+1}", 6 + 25 * (i % 3), 52 + 22 * (i // 3), 8.4, 18.2, 15.5, "Amass XT60PW-M spec: 18.2 x 8.4 x 15.5")
+def on_board(name, b, z0, dz, side, note):
+    z = BZ + bt + z0 if side == "F" else BZ - z0 - dz
+    items.append(box(name, "board", BX + 160 - b[2], BY + b[1], z, b[2] - b[0], b[3] - b[1], dz, note))
+for p in B["parts"]:
+    on_board(p["ref"], p["box"], 0, p["h"], p["side"], p["src"])
+hx = [p[0] for p in B["heatsink_holes"]]; hy = [p[1] for p in B["heatsink_holes"]]
+cx, cy = (min(hx) + max(hx)) / 2, (min(hy) + max(hy)) / 2
+on_board("heatsink", (cx - 30, cy - 30, cx + 30, cy + 30), SPACER, HS_H, "F", "Wakefield SKV606021-AL")
+XT = [i for i in items if i["name"] in ("J1", "J3", "J5", "J7", "J9", "J11")]
+PLUG = 40.0                           # ASSUMPTION: XT60 plug body outside the board edge + 12 AWG bend
 # ---- 6 face stacks and bosses, fan, USB-C from housing.py ----
 for n, kind, lo, hi in h.keepouts(2):
     items.append(dict(name=n, group="shell", lo=np.array(lo, float), hi=np.array(hi, float), note=kind))
@@ -66,6 +68,7 @@ for it in items:
         pass
 # clearance of each board part and board to every non-board item, and front items to board parts
 worst = {}
+near = []
 for a in items:
     for b in items:
         if a is b or id(a) > id(b):
@@ -80,6 +83,8 @@ for a in items:
                 continue
             if overlap(a, b):
                 rep(False, f"parts overlap on the board: {a['name']} / {b['name']}")
+            elif "heatsink" in (a["name"], b["name"]) and not {a["name"], b["name"]} & {"Q52", "Q53"} and (a["hi"][2] > BZ + bt and b["hi"][2] > BZ + bt):
+                near.append((dist(a, b), a["name"], b["name"]))
             continue
         d = dist(a, b)
         key = (ga, gb)
@@ -104,16 +109,35 @@ for g in ("board", "front"):
 # board parts vs each other: report the tallest envelope
 top = max(it["hi"][2] for it in items if it["group"] == "board")
 rep(top <= H - h.WALL - C, f"tallest part top z = {top:.1f} mm, ceiling inner face at {H - h.WALL:.1f}, margin {H - h.WALL - top:.1f} mm")
-# airflow: free gap between heatsink rear face and fan keep-out
 hs = next(i for i in items if i["name"] == "heatsink"); fan = next(i for i in items if i["name"] == "fan")
+d, na, nb = min(near)
+rep(d >= 0.7, f"heatsink to the nearest tall part on the board: {d:.2f} mm ({na} / {nb}), need >= 0.7 (hole slop + placement)")
+gap = SPACER - 4.57, SPACER - 4.30    # TO-220 height 4.30-4.57 mm (Infineon PG-TO220-3, dimension A)
+rep(0.40 <= gap[0] and gap[1] <= 0.75, f"gap FET tab to heatsink {gap[0]:.2f}-{gap[1]:.2f} mm for a 1.0 mm soft gap pad ({100 * (1 - gap[1]):.0f}-{100 * (1 - gap[0]):.0f} % compression)")
+left = min(i["lo"][0] for i in XT) - h.WALL
+rep(left >= PLUG, f"room for the XT60 plugs and wire bend: {left:.1f} mm, need >= {PLUG:.0f}")
+rep(abs(max(i["lo"][0] for i in XT) - BX) < 0.2, "XT60 mating faces at the board edge")
+# airflow
+ov = min(hs["hi"][0], fan["hi"][0]) - max(hs["lo"][0], fan["lo"][0])
+rep(ov >= 45, f"heatsink and fan overlap {ov:.0f} of 60 mm in width")
+rep(fan["lo"][2] <= hs["lo"][2] and fan["hi"][2] >= hs["hi"][2], "heatsink fins inside the height of the fan")
 rep(fan["lo"][1] - hs["hi"][1] >= C, f"heatsink to fan keep-out gap {fan['lo'][1] - hs['hi'][1]:.1f} mm")
+QF, V = 29.2 / 3600, 1.016            # NF-A6x25 free-air flow (m3/s); 200 LFM of the heatsink rating (m/s)
+v_open = QF / ((W - 2 * h.WALL) * (H - 2 * h.WALL) * 1e-6)
+need = 60 * (HS_H - HS_BASE) * 1e-6 * V
+lines.append(f"INFO  no duct: {v_open:.2f} m/s average in the empty box even at free-air flow, below the {V:.2f} m/s of the 0.90 K/W rating -> a duct from heatsink to fan is REQUIRED")
+rep(need <= 0.35 * QF, f"with a duct the heatsink needs {need * 3600:.1f} m3/h, {100 * need / QF:.0f} % of the fan free-air flow (limit 35 %, the real operating point is not known)")
+duct = box("duct", "duct", hs["lo"][0], hs["hi"][1], hs["lo"][2] + HS_BASE, 193.0 - hs["lo"][0], fan["lo"][1] - hs["hi"][1], hs["hi"][2] - hs["lo"][2] - HS_BASE)
+hit = [i["name"] for i in items if overlap(duct, i)]
+rep(not hit, f"straight duct {duct['hi'][0] - duct['lo'][0]:.0f} x {duct['hi'][2] - duct['lo'][2]:.0f} mm from heatsink to fan is free {hit or ''}")
+items.append(duct)
 out = HERE / "fit_report.txt"
 out.write_text("\n".join(lines) + "\n")
 print("\n".join(lines)); print("FAILS:", fails)
 
 # ---- renders ----
 import pyvista as pv
-COL = {"board": (0.1, 0.5, 0.25), "shell": (0.85, 0.35, 0.1), "front": (0.2, 0.3, 0.8)}
+COL = {"duct": (0.3, 0.7, 0.95), "board": (0.1, 0.5, 0.25), "shell": (0.85, 0.35, 0.1), "front": (0.2, 0.3, 0.8)}
 def scene(view, path):
     pl = pv.Plotter(off_screen=True, window_size=(1600, 1000))
     pl.set_background("white")
@@ -122,10 +146,10 @@ def scene(view, path):
         b = (it["lo"][0], it["hi"][0], it["lo"][1], it["hi"][1], it["lo"][2], it["hi"][2])
         c = COL[it["group"]]
         if it["name"].startswith("heatsink"): c = (0.6, 0.6, 0.65)
-        if it["name"].startswith("brick"): c = (0.2, 0.2, 0.2)
-        if it["name"].startswith("electro"): c = (0.1, 0.1, 0.6)
+        if it["name"].startswith("PS"): c = (0.2, 0.2, 0.2)
+        if it["name"] in ("L4", "C89"): c = (0.1, 0.1, 0.6)
         if it["note"] == "boss": pl.add_mesh(pv.Box(bounds=b), color=c, opacity=0.12); continue
-        pl.add_mesh(pv.Box(bounds=b), color=c, opacity=0.9 if it["group"] != "shell" else 0.45, show_edges=True)
+        pl.add_mesh(pv.Box(bounds=b), color=c, opacity=0.35 if it["group"] == "duct" else 0.9 if it["group"] != "shell" else 0.45, show_edges=True)
     cx, cy, cz = W / 2, D / 2, H / 2
     if view == "iso": pl.camera_position = [(cx - 330, cy - 420, cz + 300), (cx, cy, cz), (0, 0, 1)]
     elif view == "front": pl.camera_position = [(cx, -500, cz), (cx, cy, cz), (0, 0, 1)]
