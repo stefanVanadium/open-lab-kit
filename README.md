@@ -16,7 +16,7 @@ The goal is a lab starter pack that a university, a high school or a hobbyist ca
 
 - **Module interface** (power, data, mechanics, shared by every module): [MODULE_INTERFACE.md](MODULE_INTERFACE.md)
 - **How to build a module** (checklist, with `bench_psu` as the example): [MODULE_GUIDE.md](MODULE_GUIDE.md)
-- **First module:** [`bench_psu/`](bench_psu/), schematic and simulation done.
+- **First module:** [`bench_psu/`](bench_psu/), schematic, simulation and Mainboard PCB layout done, not built yet.
 
 ## Projects
 

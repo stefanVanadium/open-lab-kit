@@ -53,7 +53,7 @@ STM32H7B0VBT6 (HSE 25 MHz) ─ SPI1 DAC/ADC, I2C1 cal + ID EEPROM, FDCAN1 ↔ IS
 ## Enclosure & Mechanical
 - **Frame form factor (`2026-11-26`, `../FRAME.md`):** `3U` (`128.4 mm` tall) × **`21 HP` (`106.3 mm` wide)** Eurocard plug-in module in the bottom row of the 19" desktop mainframe (optional 1-slot standalone sleeve with external `48 V` brick). Bottom-to-top frame fan-tray airflow (supplemental local fan TBD in `ARCH:`).
 - **Front Panel (`3U × 21 HP`, black anodized Al + 2-layer UI PCB):** `4.0"` `480×480` IPS TFT (`DM-TFT40-389`, `ST7701S`, RGB) top-left, dual `EC11` encoders (`V` and `I`, yellow accent rings) + `6` tactile keys (`ON/OFF`, `LOCK`, `PRESET 1–3`, `MENU`) (USB-C PD port deferred to v2); bottom row aligned with all frame modules: `4× 4 mm` 5-way binding posts (`+OUT`, `-OUT`, `+SENSE`, `-SENSE` on `19.05 mm` pitch; part and panel fit pending) wired directly to Mainboard copper lugs.
-- **Mainboard PCB (`100 × 160 mm` Eurocard, 4-layer, 2 oz outer copper):** the module-bus interface block (6 XT60PW + 6 PH sites, face switches, hot-swap, standby, `ISO1042` / `ISO7741F` barrier) replaces the DIN 41612 rear edge; center holds the `~400 W` isolated `48 V → 48 V` brick (Cosel `CHS4004848`), `LM5177`, and `2× IPP075N15N3G` on an extruded heatsink oriented for bottom-to-top airflow.
+- **Mainboard PCB (`100 × 160 mm` Eurocard, 6-layer, 2 oz outer / 1 oz inner copper, since `2026-12-18`):** the module-bus interface block (6 XT60PW + 6 PH sites, face switches, hot-swap, standby, `ISO1042` / `ISO7741F` barrier) replaces the DIN 41612 rear edge; center holds the `~400 W` isolated `48 V → 48 V` brick (Cosel `CHS4004848`), `LM5177`, and `2× IPP075N15N3G` on an extruded heatsink oriented for bottom-to-top airflow.
 
 
 ## Components (BOM v2, `2026-12-10`)
@@ -220,7 +220,7 @@ To be redone for BOM v2 after placement (`PCB:` sprint). Rule unchanged: JLC pla
 
 | Line item | ~$ | ~RON |
 |---|---:|---:|
-| 5× Mainboard (`168×125 mm`, 4L, `2 oz` copper) + 5× Front Panel (`168×72 mm`, 2L) | 85 | 415 |
+| 5× Mainboard (`168×125 mm`, 4L, `2 oz` copper; **legacy figure, the board is now `100×160 mm`, 6L: get a new quote**) + 5× Front Panel (`168×72 mm`, 2L) | 85 | 415 |
 | Economic PCBA setup + stencil (2 Mainboards; Front Panel hand-soldered) | 10 | 49 |
 | Extended feeder loading (`89` non-base codes × `$3`, legacy estimate) | 267 | 1,303 |
 | JLC components (`$214.64` for 2 boards + `5%` attrition allowance) | 225 | 1,098 |
@@ -303,6 +303,13 @@ Clip and contact ratings apply to the complete connection, including grip and te
 - **`LM5177` `60 V` ceiling check:** `V(VOUT)` recommended max is `60.0 V` (`85 V` abs max, `OVP2` programmable up to `80.5 V`). Verify `V_PRE = 62.0 V` margin at `60.0 V` output during bring-up; clamp linear output max to `58.0–60.0 V` depending on `V_DS` saturation.
 - **Kelvin sense everywhere:** route dedicated Kelvin pairs from the two parallel `10 mΩ` output shunts to the `OPA2192` current amplifier (`SH_K`), and from the `2 × 5 mΩ` `LM5177` sense resistors to `CSA` / `CSB`.
 - **Ground partitioning:** split high-current switching PGND (`CHS4004848` → `LM5177` → pass stage) from quiet analog AGND (`DAC80502`, `ADS1220`, `REF5025`, `OPA2192`), joined at a single star point at the output negative terminal / shunt cold side.
+- **Mainboard layout on 6 layers (`2026-12-18`).** Four layers left 700+ connections open between the 10 A pours, so the board went to six: `F` / `In1` AGND + GND_BP / `In2` signal + power / `In3` V_PRE + OUT_N + signal / `In4` PGND + GND_D + GND_BP / `B`.
+  - **Copper losses** (DC solver on the routed copper, `20 °C`, 10 A output, 11 A input, 15 A bus): V_PRE `16.7 mV`, OUT_N `26.4 mV`, PGND `27.9 mV`, SH_P `16.4 mV`, PASS_B `18.5 mV`, +48V_BUS `20.3 mV` at `15 A`. The most loaded spot is the `OUT_N` leg of `Q52`, where all `10 A` cross the pad: watch it with the thermal camera at bring-up.
+  - **Clearances:** `0.5 mm` for bare 60 V copper (pads, pours), `0.2–0.3 mm` for tracks and vias under solder mask, `2.5 mm` between the bus domain and the floating domain (measured minimum `2.56 mm`, inner layers).
+  - **`Q52` / `Q53` legs** (drain `OUT_N`, source `PASS_S`) connect solid to the pours, without thermal spokes: preheat the board before soldering them.
+  - **Under the heatsink** (`60 × 60 mm`, `~4.5 mm` above the front side) only low parts are allowed: `C58`, `C82`, `C83`, `C84`, `C90` (`14.3 mm` tall) sit on the back for this reason.
+  - **Vias in pads** need the filled and capped via option at the fab. The dielectric thicknesses in the board file are assumptions, to be replaced with the fab's 6-layer 2 oz / 1 oz stackup.
+  - **Known limits:** `PRE_CSA` / `PRE_CSB` are not routed as a tight pair (`66 mm` vs `32 mm`), and the `LM5177` gate-supply pin 31 is `9 mm` from its `22 µF` capacitor. Check the switching current waveform and `VCC` ripple at bring-up; a `1 µF` next to pin 31 is the first candidate for v2.
 - **Expansion header and buzzer (`2026-12-14`, `mcu` sheet).** `J17` (2×5, 2.54 mm, **DNP**, `C492422`) exposes `+3V3_D`, `+5V`, `GND_D`, `USART3` (`EXP_TX` = PC10, `EXP_RX` = PC11), `I2C1`, `EXP_EN` (PC12) and `EXP_DET` (PD2, 10 kΩ pull-up on the mainboard, the plug-in board pulls it low). All pins checked against ST open pin data for `STM32H7B0VBTx` (`2026-12-14`). Buzzer `BZ1` `FUET-8530-05` (C2690509, passive magnetic, 8.5 × 8.5 × 3 mm, 2.7 kHz, 3-7 V, 80 mA; 2091 in stock, $0.252 at 1+, `2026-12-14`), low side through an `AO3400A` (`C20917`) from `+5V`, `BAT54WS` flyback, 100 Ω gate resistor + 100 kΩ pull-down, PWM on PA1 (`TIM2_CH2`, its own timer so the tone does not share a period with the fan or backlight PWM). **Not verified:** the LCSC datasheet PDF could not be fetched (JS challenge), so the footprint is the EasyEDA one (pads 1/2 used, 3/4 left open) and the pad polarity and land pattern need checking against the PDF before ordering.
 - **Open sourcing items (`2026-12-11`, research, not decided):**
   - *Inductor second source* for `SER2915H-103KL` (Coilcraft DS 644: 10 µH, DCR 2.05 mΩ max, Isat 21.5 A at 20 % drop, Irms 20 A at ΔT 20 °C, height 15.36 mm; LCSC C19276042, 50 pcs, $10.00). **Pick: COILMX `MTP2918E-100M-H`** (C20069087, 303 pcs, $2.81, `2026-12-11`): DCR 2.86 mΩ max, Isat 30 A (~20 % drop), Irms 28 A (ΔT 40 °C), 27.9 × 19.8 × 17.78 mm max; its recommended land pattern is the same as Coilcraft's SER2900 one (6.35 / 5.08 / 5.28 / 11.56 / 5.59 / 5.33 / 2.41 mm, both datasheets), so it fits the same footprint. It is 2.4 mm taller (SER2918H size): check the enclosure fit. Electrically it matches `SER2918H-103KL`, not 2915H: DCR +0.8 mΩ (~+0.03 W at 5.8 A). Also checked: Fangcheng `FC-SE2915-100M` (C7466127, 247 pcs, $1.81): DCR 1.86 mΩ max, Isat 23.4 A at 30 % drop, Irms 32 A at ΔT 40 °C, same electrical as SER2915H, but its land pattern is different (pads 6.0 wide, 10.43 apart): it needs its own footprint. Datasheets in `datasheets/`.
@@ -330,7 +337,7 @@ Clip and contact ratings apply to the complete connection, including grip and te
 - **Loop design, by the book (SIM-2, `2026-12-10`, [sim/control_analysis.md](sim/control_analysis.md)).** Small-signal model validated against ngspice .ac (crossover within 2%, PM within 0.3 deg), PM/GM over a grid of FET gm, load and output capacitance, Nyquist and pole map, ITAE optimisation of the PI values under PM >= 50 deg / GM >= 10 dB, Monte Carlo (300 small-signal runs, 40 ngspice runs). Finding: the FET transconductance falls to ~0.02 S at no load, where the CV plant becomes an integrator and a PI alone leaves 6-9 deg of phase margin (76% overshoot on a 0.2 V step), whatever its values. Fix, now in the schematic: 1 nF Cff phase lead (in series with 10k, so the diff amp HF gain stays ~1: zero 640 Hz, pole 16 kHz) across both 240k sense resistors, CV PI 220pF/3.6k, CC PI 270pF/3.3k, and a ~20 mA bleeder (2x BSP135 depletion FET + 82R) so the pass FETs never run below ~20 mA. Result: CV PM ~67 deg at no load, no-load step overshoot 0%, T1 29.3-30.6 V (was 27.4-32.6 V). The first Monte Carlo (40 ngspice runs) was on the PI-only candidates; the Monte Carlo of the final Cff design (1000 small-signal + 120 ngspice runs, BOM tolerances) gives 99.6% of runs with PM >= 45 deg and GM >= 6 dB at no load, 0.1 A, 1 A and 10 A (worst PM 43.2 deg at no load, worst GM 7.0 dB at 10 A), see sim/control_analysis.md section 11. Costs: GM sits at ~10-13 dB, the CV-to-CC handover peak is 9.2-9.6 A for ~0.2 ms, Cff raises the gain of output ripple into the sense amp (~28 dB above 17 kHz), the bleeder burns 1.2 W at 60 V and offsets the current reading (firmware calibrates it out). The FET model is generic, so the loop is measured at no load and 0.1 A at bring-up.
 - **Diff-amp vs FB ratio.** OUT_N sense gain is 10k/619k (1/61.9) and the LM5177 FB divider is 1/62.73, so the tracking headroom drifts from ~2.0 V at low Vout to ~2.8 V at 60 V. Benign (more FET dissipation at the top end, ~8 W at 10 A); left as is.
 
-## Status (`2026-12-10`)
+## Status (`2026-12-18`)
 
 Done:
 - [x] Requirements & v1 architecture defined (`2026-11-19`), Open Lab Frame module (`2026-11-26`)
@@ -347,7 +354,9 @@ Next:
 - [ ] Order samples / confirm stock: `CHS4004848`, `SER2915H-103KL`
 - [x] Module bus interface (`2026-12-11`): `backplane` sheet replaced by `bus` (MODULE_INTERFACE v0.2), see Design notes. Not verified: MP9486 loop values, CMC winding pairing, face-switch turn-off time, hot-swap on the bench
 - [ ] Stefan: review the `bus` sheet; decide MCU pin trade-off (LCD_RST# tied to NRST, no free GPIO) and the display (see Design notes, Display)
-- [ ] PCB placement (`PCB:` sprint), then Front Panel PCB
+- [x] Mainboard PCB placed and routed on 6 layers (`2026-12-18`): DRC 0 errors, 0 unconnected, netlist identical to the schematic
+- [ ] Stefan: review the routed Mainboard in KiCad
+- [ ] Front Panel PCB
 - [ ] Re-estimate the cost tables for BOM v2
 
 ## Schematic
@@ -379,13 +388,13 @@ Next:
 
 ### During PCB layout (checked before Gerbers)
 - Trace and via current per IPC-2152 (10 A output path, 15 A input), dT <= 10 C.
-- Creepage/clearance: mains side lives in the brick; SELV 60 V nets >= 0.6 mm, PE/chassis to SELV >= 2.5 mm.
+- Creepage/clearance: mains side lives in the brick; SELV 60 V nets >= 0.5 mm on bare copper (was 0.6 mm until `2026-12-18`), PE/chassis to SELV >= 2.5 mm.
 - Kelvin sense: SENSE_P/N and the shunt sense pairs routed separately from the current path.
 - AGND/PGND join at one point next to the shunt; DAC/ADC reference return on AGND.
 - Pass FETs and LM5177: copper area + thermal vias, Tj estimate at 60 V / 10 A worst case.
 - USB 90 Ohm differential pair (only controlled-impedance net on the board).
 - Test points: every rail, CV/CC loop injection point (series 10 Ohm in the sense divider), V_PRE, OUT_N, REF.
-- DRC 0, netlist diff against the schematic, JLC stackup in the DRC rules.
+- DRC 0, netlist diff against the schematic, JLC stackup in the DRC rules. (Done `2026-12-18`, except the exact JLC 6-layer stackup.)
 
 ### Bring-up additions (from SIM-1 and pro checklists)
 - Ohmmeter rail-to-GND before power; first power from a current-limited 48 V bench supply (0.5 A).

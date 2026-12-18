@@ -2,7 +2,7 @@
 
 ![KiCad](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)
 ![Power](https://img.shields.io/badge/Output-0--60V%20%2F%2010A%20(350W)-informational)
-![Status](https://img.shields.io/badge/status-schematic%20%2B%20simulation%20done-yellowgreen)
+![Status](https://img.shields.io/badge/status-PCB%20routed%2C%20not%20built-yellowgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` max) with a tracking switching pre-regulator and low-ripple linear post-regulator — a standalone 2-unit module (110 × 90 × 230 mm per unit) of the Open Lab Kit (`+48 V` SELV bus, CAN-FD, `ESTOP#`; no mains parts in the module; see [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md)).
@@ -11,6 +11,12 @@ A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` ma
   <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
 </p>
 <p align="center"><sub>Concept render of the v0.1 standalone desktop shell; a render of the module is pending.</sub></p>
+
+<p align="center">
+  <img src="media/pcb_top.png" alt="Render of the routed Mainboard, front side" width="48%">
+  <img src="media/pcb_bottom.png" alt="Render of the routed Mainboard, back side" width="48%">
+</p>
+<p align="center"><sub>Mainboard, 100 × 160 mm, 6 layers: front (left) and back (right). Routed, not built yet.</sub></p>
 
 The design files below still describe the earlier frame version; they are updated when this module's sprint starts (see [ROADMAP.md](../ROADMAP.md)).
 
@@ -98,7 +104,8 @@ bench_psu.tex         printable writeup
 - [x] Safety Wave 0 requirements + Mainboard schematic (`2026-12-10`)
 - [x] SPICE simulation and loop design of the linear stage (`2026-12-10`)
 - [ ] front panel layout (90 mm module height) & display verification
-- [ ] PCB layout (4-layer Mainboard + 2-layer Front Panel)
+- [x] Mainboard PCB layout, 6 layers (`2026-12-18`), not ordered or tested yet
+- [ ] Front Panel PCB (2 layers)
 - [ ] Firmware & EEPROM calibration
 
 ## License
