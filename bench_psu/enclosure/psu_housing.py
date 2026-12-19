@@ -1,7 +1,7 @@
-"""bench_psu housing v0.2 (MECH-2): 2-unit module, base + lid, front panel, air duct, posts. build123d.
+"""bench_psu housing v0.3 (MECH-2): 2-unit module, base + lid, front panel, air duct, posts. build123d.
 
 Reuses ../../module_housing/housing.py (shell, sites, caps) and screens.py (front-panel layout B).
-Run:  python -B psu_housing.py [--stl DIR]    -> STEP files in out/psu_*_v0.2.step (+ STL meshes in DIR for the renders)
+Run:  python -B psu_housing.py [--stl DIR]    -> STEP files in out/psu_*_v0.3.step (+ STL meshes in DIR for the renders)
 Checks: python -B psu_housing_check.py
 
 Frames. Module coordinates (mm): X width 0..219, Y depth 0 (front) .. 230 (fan), Z height 0..89.
@@ -19,8 +19,8 @@ sys.path.insert(0, str(HERE.parents[1] / "module_housing"))
 
 import housing as h  # noqa: E402
 import screens as sc  # noqa: E402
-from build123d import (Align, Box, Color, Compound, Cone, Cylinder, FontStyle, Location, Plane, Pos, Rot,
-                       Solid, Text, Vector, Wire, extrude, export_step, export_stl)  # noqa: E402
+from build123d import (Align, Axis, Box, Color, Compound, Cone, Cylinder, FontStyle, Location, Plane, Pos, RectangleRounded, Rot,
+                       Text, extrude, export_step, export_stl, fillet, loft)  # noqa: E402
 from build123d import BuildSketch  # noqa: E402
 
 OUT = HERE / "out"
@@ -29,7 +29,7 @@ WALL = h.WALL
 
 # ---------------------------------------------------------------- parameters
 # board placement (fit/fit.py)
-BX, BY, BZ = 48.0, 23.0, 38.0
+BX, BY, BZ = 42.5, 23.0, 38.0         # X: 40 mm left for the XT60 plugs, the whole heatsink clears the R-site boss (x >= 196.5)
 BT = 1.6
 SPACER, HS_H, HS_BASE, HS_W = 5.0, 21.0, 2.8, 60.0     # Wakefield SKV606021-AL, spacers 5.0 (bench_psu.md)
 HS_FIN_T, HS_FINS = 1.0, 22                           # ASSUMPTION: fin thickness and count (datasheet gives neither), fins run along Y
@@ -43,7 +43,7 @@ POCKET_CLEAR = 0.2
 DISPLAY_WIN = 74.0                    # window in a 77 x 80 outline, active area 72 x 72 (screens.py), square
 D_ENC_HOLE, D_POST_HOLE, D_TOGGLE_HOLE = 7.5, 9.6, 6.2     # ASSUMPTION: EC11 M7 bushing, 4 mm binding post, M6 toggle bushing
 KEY_HOLE = (12.4, 8.4)
-TOGGLE_XZ = (196.0, 40.0)             # ASSUMPTION: layout B has no output toggle, bench_psu.md asks for one
+TOGGLE_XZ = (196.0, 52.0)             # ASSUMPTION: layout B has no output toggle, bench_psu.md asks for one; z keeps its body above the board edge
 SLOT = dict(x0=152.0, n=11, w=3.2, pitch=5.5, z0=5.0, z1=27.0)     # intake slots, bottom right of the panel
 DEPTH = {"glass": 3.5, "knob": 15.0, "jack": 28.6, "key": 5.0, "toggle": 20.0}   # behind the wall (fit.py), toggle ASSUMPTION
 LABEL_DEPTH, LABEL_FONT = 0.25, "DejaVu Sans"
@@ -62,15 +62,16 @@ HS_POST_R, HS_SCREW_PILOT, HS_PILOT_DEPTH = 3.4, 2.7, 12.0     # M3 thread-formi
 SUPPORT_KICAD = [(123.0, 22.0), (123.0, 70.0)]                  # x = 120..126 strip, +48V pour, no back-side part there
 SUPPORT_W, SUPPORT_L, SUPPORT_PAD = 5.0, 8.0, 1.0              # printed post 5 x 8 mm (3.0 mm from J10), 1.0 mm silicone pad (ASSUMPTION)
 
-# duct (module coordinates)
-DUCT_WALL = 2.0
-DUCT_X = (139.5, 191.5)               # inner width 52: right edge limited by the R-site boss (x >= 196.5) + 3 mm + wall
+# duct (module coordinates): collar over the heatsink, S-curve between the coupling bosses, short bell to the fan.
+# Held by the 4 fan screws and the collar. The B boss top is z 22.5, the T boss underside z 66.5, the R boss x 196.5.
+DUCT_WALL = 1.8                       # offset in X / Z, so the wall normal to the sloped floor stays >= 1.5
+DUCT_X = (BX + 160 - 69.0 + 0.3, BX + 160 - 9.0 - 0.3)     # inner width at the heatsink (60 mm wide, centred on KiCad x = 39)
 DUCT_Y0 = 124.2                       # heatsink rear face 123.7 + 0.5 mm (foam strip seals)
-DUCT_Y1 = 200.4                       # flange front face: 3.1 mm behind the T/B boss rear faces (197.3)
+DUCT_Y1 = 198.2                       # end of the S-curve, just behind the T/B boss rear faces (197.3)
+DUCT_END = dict(x0=150.0, z0=25.3, z1=63.6, r=18.0)        # inner section at DUCT_Y1 (right side stays at DUCT_X[1])
 FAN_Y0 = D - WALL - 25.0              # 202.5
-EAR_POSTS = [(135.0, 150.0), (135.0, 190.0)]
-DUCT_TOP_V, DUCT_BOT_V = 2.5, 2.5     # vertical offsets of the outer surface: normal wall >= 1.5 mm on the sloped top (52 deg) and bottom (52 deg)
-DUCT_BOT_OUT = 29.5 - DUCT_BOT_V     # outer bottom of the duct body (B boss top is 22.5)
+FLANGE_T = 2.2
+COLLAR_L, COLLAR_CLEAR, COLLAR_WALL = 10.0, 0.25, 1.4      # slides over the last 10 mm of the heatsink
 
 FEET = [(14.0, 14.0), (205.0, 14.0), (14.0, 216.0), (205.0, 216.0)]
 FOOT_D, FOOT_T = 12.0, 0.5            # ASSUMPTION: 0.5 mm adhesive pads, inside the 0.5 mm grid gap per side
@@ -253,10 +254,6 @@ def add_base_features(base):
         gr = ring if gr is None else gr + ring
     gr = gr + X(fx - 28.5, gy0, fz - 0.6, fx + 28.5, gy1, fz + 0.6) + X(fx - 0.6, gy0, fz - 28.5, fx + 0.6, gy1, fz + 28.5)
     base = base + (gr & ycyl(fx, fz, 57.0, gy0 - 0.1, gy1 + 0.1))
-    # posts for the duct ears, standing on the B1 boss
-    for (px, py) in EAR_POSTS:
-        base = base + zcyl(px, py, 8.4, h.BOSS_D - 0.5, DUCT_BOT_OUT)
-        base = base - zcyl(px, py, INSERT_D, DUCT_BOT_OUT - 4.5, DUCT_BOT_OUT + 0.1)
     return base
 
 
@@ -268,43 +265,45 @@ def add_lid_holes(lid):
 
 
 # ---------------------------------------------------------------- duct
-def rect_wire(y, x0, x1, z0, z1):
-    return Wire.make_polygon([Vector(x0, y, z0), Vector(x1, y, z0), Vector(x1, y, z1), Vector(x0, y, z1)], close=True)
-
-
-def loft_sections(secs, grow=0.0):
-    return Solid.make_loft([rect_wire(y, x0 - grow, x1 + grow, z0 - grow, z1 + grow) for (y, x0, x1, z0, z1) in secs], ruled=True)
-
-
 def duct_sections():
-    """Inner sections (y, x0, x1, z0, z1): fin outlet (z 47.4 .. 65.6), the roof drops first (T boss underside 66.5 from y = 126.7),
-    the floor drops after the board edge (y = 123) down to z 29.5 (B boss top 22.5), then straight to the flange."""
-    hz0, hz1 = heatsink_box()[0][2] + HS_BASE, heatsink_box()[1][2]
-    x0, x1 = DUCT_X
-    top = lambda y: hz1 - (hz1 - 59.5) * min(1.0, (y - DUCT_Y0) / (129.0 - DUCT_Y0))
-    bot = lambda y: hz0 - (hz0 - 29.5) * min(1.0, max(0.0, (y - 126.0) / (140.0 - 126.0)))
-    return [(y, x0, x1, bot(y), top(y)) for y in (DUCT_Y0, 126.0, 129.0, 140.0, DUCT_Y1)]
+    """Inner sections (y, x0, x1, z0, z1, corner radius) from the fin outlet to DUCT_Y1, smooth S-curve."""
+    z_fin = heatsink_box()[0][2] + HS_BASE
+    e = DUCT_END
+    out = []
+    for i in range(9):
+        t = i / 8
+        s = t ** 3 * (t * (6 * t - 15) + 10)
+        out.append((DUCT_Y0 + (DUCT_Y1 - DUCT_Y0) * t, DUCT_X[0] + (e["x0"] - DUCT_X[0]) * s, DUCT_X[1],
+                    z_fin + (e["z0"] - z_fin) * s, e["z1"], 2.0 + (e["r"] - 2.0) * s))
+    return out
 
 
-def make_duct(with_ears=True):
-    inner = duct_sections()
-    ow = DUCT_WALL
-    outer = Solid.make_loft([rect_wire(y, x0 - ow, x1 + ow, z0 - DUCT_BOT_V, z1 + DUCT_TOP_V) for (y, x0, x1, z0, z1) in inner], ruled=True)
-    cut = loft_sections([(inner[0][0] - 0.6,) + inner[0][1:]] + inner + [(DUCT_Y1 + 0.3,) + inner[-1][1:]])
-    body = outer - cut
+def duct_face(sec, grow=0.0):
+    y, x0, x1, z0, z1, r = sec
+    w, t = x1 - x0 + 2 * grow, z1 - z0 + 2 * grow
+    return Plane(origin=((x0 + x1) / 2, y, (z0 + z1) / 2), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * RectangleRounded(w, t, min(r + grow, min(w, t) / 2 - 0.02))
+
+
+def make_duct():
     fx, fz = fan_centre()
-    flange = X(fx - 30, DUCT_Y1 - 0.1, fz - 30, fx + 30, FAN_Y0, fz + 30)
-    flange = flange - ycyl(fx, fz, 56.0, DUCT_Y1 - 0.2, FAN_Y0 + 0.1)
+    secs = duct_sections()
+    bell = (FAN_Y0 - 0.3, fx - 28, fx + 28, fz - 28, fz + 28, 28.0)
+
+    def solid(grow):
+        return loft([duct_face(s, grow) for s in secs]) + loft([duct_face(secs[-1], grow), duct_face(bell, grow)])
+
+    flange = X(fx - 30, FAN_Y0 - FLANGE_T, fz - 30, fx + 30, FAN_Y0, fz + 30)
+    flange = fillet(flange.edges().filter_by(Axis.Y), 4.0)
+    duct = solid(DUCT_WALL) + flange - solid(0.0) - ycyl(fx, fz, 56.0, FAN_Y0 - 0.5, FAN_Y0 + 0.1)
+    (hx0, _, hz0), (hx1, hy1, hz1) = heatsink_box()
+    c, w = COLLAR_CLEAR, COLLAR_WALL
+    collar = X(hx0 - c - w, hy1 - COLLAR_L, hz0 + HS_BASE, hx1 + c + w, DUCT_Y0 + 1.2, hz1 + c + w)
+    collar = collar - X(hx0 - c, hy1 - COLLAR_L - 1, hz0 - 1, hx1 + c, DUCT_Y0, hz1 + c)
+    collar = collar - X(DUCT_X[0], hy1, secs[0][3], DUCT_X[1], hy1 + 5, secs[0][4])
+    duct = duct + collar
     for a in (-25, 25):
         for b in (-25, 25):
-            flange = flange - ycyl(fx + a, fz + b, 3.4, DUCT_Y1 - 0.2, FAN_Y0 + 0.1)
-    duct = body + flange
-    if not with_ears:
-        return duct
-    for (px, py) in EAR_POSTS:
-        ear = X(px - 6, py - 5, DUCT_BOT_OUT, DUCT_X[0] - DUCT_WALL + 0.5, py + 5, DUCT_BOT_OUT + 3.0)
-        ear = ear - zcyl(px, py, 3.4, DUCT_BOT_OUT - 0.5, DUCT_BOT_OUT + 3.5)
-        duct = duct + ear
+            duct = duct - ycyl(fx + a, fz + b, 3.4, FAN_Y0 - 8, FAN_Y0 + 0.1)
     return duct
 
 
@@ -436,16 +435,16 @@ def export_all(stl_dir=None, step=True):
     caps = Compound(children=[colored(s, f"caps:{n}") for n, s in b["caps"]], label="caps")
     if step:
         for n, s in named.items():
-            export_step(s, str(OUT / f"psu_{n}_v0.2.step"))
-        export_step(caps, str(OUT / "psu_caps_v0.2.step"))
+            export_step(s, str(OUT / f"psu_{n}_v0.3.step"))
+        export_step(caps, str(OUT / "psu_caps_v0.3.step"))
     # not printed, for the assembly
     pp = panel_parts_solids()
     panel = Compound(children=[s.moved(Location()) for v in pp.values() for s in v] + [b["heatsink"], b["fan"]], label="bought_parts")
     board = Compound(children=[Pos(*lo) * Box(*(hi[i] - lo[i] for i in range(3)), align=MIN3)
                                for n, lo, hi in board_parts() if n != "heatsink"], label="board_envelope")
-    asm = Compound(children=list(named.values()) + [caps, panel, colored(board, "board")], label="bench_psu_housing_v0.2")
+    asm = Compound(children=list(named.values()) + [caps, panel, colored(board, "board")], label="bench_psu_housing_v0.3")
     if step:
-        export_step(asm, str(OUT / "psu_assembly_v0.2.step"))
+        export_step(asm, str(OUT / "psu_assembly_v0.3.step"))
     if stl_dir:
         d = Path(stl_dir)
         d.mkdir(parents=True, exist_ok=True)

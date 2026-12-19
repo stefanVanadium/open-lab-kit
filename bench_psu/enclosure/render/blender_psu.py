@@ -17,9 +17,9 @@ GLB, STL_DIR, UI_PNG, OUT_DIR = argv[:4]
 opt = argv[4:]
 SAMPLES = int(opt[opt.index("--samples") + 1]) if "--samples" in opt else 128
 RES = tuple(int(v) for v in opt[opt.index("--res") + 1].split("x")) if "--res" in opt else (2400, 1500)
-ONLY = opt[opt.index("--only") + 1].split(",") if "--only" in opt else ["hero", "front", "rear", "open", "exploded"]
+ONLY = opt[opt.index("--only") + 1].split(",") if "--only" in opt else ["hero", "front", "rear", "open", "exploded", "xray"]
 MM = 0.001
-BX, BY, BZ, BT = 48.0, 23.0, 38.0, 1.6
+BX, BY, BZ, BT = 42.5, 23.0, 38.0, 1.6
 W, D, H = 219.0, 230.0, 89.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -191,7 +191,7 @@ parts["pads"] = stl("support_pads", M["pad"])
 parts["heatsink"] = stl("heatsink", M["alu"], sm=False, bev=0.15)
 parts["fan_frame"] = stl("fan", M["fan"], sm=False)
 for k in ("base", "lid", "duct", "plate"):
-    smooth(parts[k], 30)
+    smooth(parts[k], 50 if k == "duct" else 30)
 for o_ in caps.values():
     smooth(o_, 30)
 
@@ -205,7 +205,7 @@ panel_parts = [parts["glassbox"], keys, posts_r, posts_b]
 # knobs (knurled, procedural), brass post tips, toggle
 KNOBS = [(94.0, 74.0), (116.0, 74.0)]
 JACKS = [(93.0 + 16 * i, 14.0, i in (0, 2)) for i in range(4)]
-TOGGLE = (196.0, 40.0)
+TOGGLE = (196.0, 52.0)
 
 
 def knurled_knob(x, z):
@@ -546,3 +546,12 @@ if "exploded" in ONLY:
     EMP["capB"].location = (0, 0, -0.030)
     look((0.62, -0.70, 0.46), (0.108, 0.105, 0.080), 62)
     shoot("exploded")
+if "xray" in ONLY:                      # last: it replaces the shell material
+    reset()
+    cy.transparent_max_bounces = 64
+    scene.view_settings.exposure = -0.7
+    ghost = mat("ghost", (0.45, 0.60, 0.75), rough=0.4, spec=0.3, alpha=0.035)
+    for o in [parts["base"], parts["lid"]] + list(caps.values()):
+        assign(o, ghost)
+    look((1.15, 0.115, 0.0445), (0.1095, 0.115, 0.0445), 125)
+    shoot("xray")

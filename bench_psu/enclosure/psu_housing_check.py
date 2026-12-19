@@ -1,4 +1,4 @@
-"""bench_psu housing v0.2 checks -> psu_housing_check.txt (also printed). Real results only: a FAIL stays a FAIL.
+"""bench_psu housing v0.3 checks -> psu_housing_check.txt (also printed). Real results only: a FAIL stays a FAIL.
 Run: python -B psu_housing_check.py      (about 5 to 15 min: booleans of the printed parts against every board part)
 Clearance rule: every printed part is >= CLEAR (3.0 mm) from every board part, heatsink, fan, panel part and face stack,
 except the contacts listed in EXEMPT (each with its reason and the smallest value allowed there).
@@ -17,6 +17,7 @@ from build123d import Box, Pos  # noqa: E402
 
 h = p.h
 CLEAR = 3.0
+DUCT_CLEAR = 1.0      # duct to the shell and bosses: plastic to plastic, both printed, nothing hot or live
 lines, fails = [], 0
 T0 = time.time()
 
@@ -86,7 +87,7 @@ for s in h.module_sites(2):
     worst = max(worst, abs(vo - vn))
     if abs(vo - vn) > 400:
         info(f"site {s.name}: boss material {vo:.0f} mm3 in the original shell, {vn:.0f} in base + lid")
-rep(worst <= 400, f"site bosses and pockets unchanged by the split (worst difference {worst:.0f} mm3: lid clearance notch, ear post stub)")
+rep(worst <= 400, f"site bosses and pockets unchanged by the split (worst difference {worst:.0f} mm3: lid clearance notch)")
 
 # ---------------------------------------------------------------- 2. interference between printed parts
 names = list(parts)
@@ -120,7 +121,7 @@ info(f"{len(items)} board / panel / rear items + {len(stacks)} face stacks, {len
 EXEMPT = {
     ("base", "mainboard"): (0.0, "4 heatsink standoffs touch the board underside (post tops at z = 38)"),
     ("pads", "mainboard"): (0.0, "1.0 mm silicone pad under the board on the two support posts"),
-    ("duct", "heatsink"): (0.4, "0.5 mm seal gap, foam strip (ASSUMPTION)"),
+    ("duct", "heatsink"): (0.2, "collar slides over the heatsink, 0.25 mm per side"),
     ("duct", "fan"): (0.0, "flange against the fan intake face"),
     ("base", "fan"): (0.0, "fan against the rear wall"),
     ("base", "usb"): (0.0, "USB-C keep-out against the rear wall"),
@@ -176,14 +177,15 @@ for (sn, g, lo, hi) in stacks:
     sol = bsolid(lo, hi)
     for pn in ("duct", "pads", "plate"):
         lp, hp = bb(parts[pn])
-        if bbgap(lp, hp, lo, hi) < CLEAR:
+        need_st = DUCT_CLEAR if pn == "duct" else CLEAR      # the stack box already includes 5 mm for wiring
+        if bbgap(lp, hp, lo, hi) < need_st:
             dd = parts[pn].distance_to(sol)
-            if dd < CLEAR:
+            if dd < need_st:
                 st_bad.append((sn, pn, round(dd, 2)))
     for (n, gg, ilo, ihi) in items:
         if gg == "board" and bbgap(ilo, ihi, lo, hi) < CLEAR and n != "mainboard":
             st_bad.append((sn, n, round(bbgap(ilo, ihi, lo, hi), 2)))
-rep(not st_bad, "face stacks (22 mm behind each site) are >= 3 mm from the board, heatsink, duct, pads: " + (str(st_bad) if st_bad else "ok"))
+rep(not st_bad, "face stacks (22 mm behind each site) are >= 3 mm from the board, heatsink, pads and >= 1 mm from the duct: " + (str(st_bad) if st_bad else "ok"))
 
 # contact only at the standoff tops
 v_contact = vol(B["base"] & bsolid((p.BX - 1, p.BY - 1, p.BZ - 0.05), (p.BX + 161, p.BY + 101, p.BZ)))
@@ -208,34 +210,33 @@ dmin = min((d for (d, g) in rows.values() if g != "front"), default=99)
 info(f"smallest clearance printed part to board / heatsink / fan: {dmin:.2f} mm; every pair not listed is >= {CLEAR:.0f} mm")
 rep(not bad_clear, f"all clearances >= {CLEAR:.0f} mm except the exempt contacts (FAIL lines above list the ones that are not)")
 
-# duct against the real boss geometry (ears and their posts are intended contacts)
-duct_main = p.make_duct(with_ears=False)
-base_no_post = B["base"] - p.X(120, 120, 21.5, 145, 200, 30)
-d_boss = duct_main.distance_to(base_no_post)
-rep(d_boss >= CLEAR, f"duct body to base (T, B, R bosses, walls, fan wall; ear posts excluded): {d_boss:.2f} mm, need >= {CLEAR:.0f}")
-d_lid = duct_main.distance_to(B["lid"])
-rep(d_lid >= CLEAR, f"duct body to lid and T bosses: {d_lid:.2f} mm, need >= {CLEAR:.0f}")
-d_hs = duct_main.distance_to(bsolid(*p.heatsink_box()))
-rep(d_hs >= 0.4, f"duct to heatsink rear face: {d_hs:.2f} mm (seal gap, ASSUMPTION foam strip)")
+# board parts against the parts behind the front panel
+bf = [(round(bbgap(lo, hi, l2, h2), 2), n, n2) for (n, g, lo, hi) in items if g == "board" for (n2, g2, l2, h2) in items if g2 == "front"]
+rep(min(bf)[0] >= CLEAR, f"board parts to panel parts: {min(bf)[0]:.2f} mm ({min(bf)[1]} / {min(bf)[2]}), need >= {CLEAR:.0f}")
+
+# duct against the shell and the heatsink
+d_boss = B["duct"].distance_to(B["base"])
+rep(d_boss >= DUCT_CLEAR, f"duct to base (B, R bosses, walls): {d_boss:.2f} mm, need >= {DUCT_CLEAR:.0f}")
+d_lid = B["duct"].distance_to(B["lid"])
+rep(d_lid >= DUCT_CLEAR, f"duct to lid and T bosses: {d_lid:.2f} mm, need >= {DUCT_CLEAR:.0f}")
 
 # ---------------------------------------------------------------- 4. duct free area and air path
 x0, x1 = p.DUCT_X
 secs = p.duct_sections()
-areas = [(x1 - x0) * (s[4] - s[3]) for s in secs]
+areas = [p.duct_face(s).area for s in secs]
 fan_area = math.pi * 28.0 ** 2
-fin_h = secs[0][4] - secs[0][3]
-channels = (p.HS_W - p.HS_FINS * p.HS_FIN_T) * fin_h
+channels = (p.HS_W - p.HS_FINS * p.HS_FIN_T) * (p.HS_H - p.HS_BASE)
 slot_area = p.SLOT["n"] * p.SLOT["w"] * (p.SLOT["z1"] - p.SLOT["z0"])
-info(f"duct inner section: inlet {areas[0]:.0f} mm2 (52.0 x {fin_h:.1f}), body {areas[1]:.0f} mm2 (52.0 x 30.0), fan opening {fan_area:.0f} mm2 (dia 56)")
+info(f"duct inner section: inlet {areas[0]:.0f} mm2, end of the S-curve {areas[-1]:.0f} mm2, fan opening {fan_area:.0f} mm2 (dia 56)")
 info(f"fin channels (ASSUMPTION {p.HS_FINS} fins of {p.HS_FIN_T} mm): {channels:.0f} mm2 free; front slots {slot_area:.0f} mm2 ({p.SLOT['n']} x {p.SLOT['w']} x {p.SLOT['z1'] - p.SLOT['z0']:.0f})")
 rep(min(areas) >= channels, f"duct is not tighter than the fin channels ({min(areas):.0f} mm2 vs {channels:.0f} mm2)")
 rep(slot_area >= 0.9 * channels, f"front slot area {slot_area:.0f} mm2 >= 90 % of the fin channel area {0.9 * channels:.0f} mm2")
 cover = (x1 - x0) / p.HS_W
-info(f"duct covers {100 * cover:.0f} % of the heatsink width (x {x0:.1f} .. {x1:.1f} of {p.heatsink_box()[0][0]:.0f} .. {p.heatsink_box()[1][0]:.0f}); the R-site boss (x >= 196.5 for y 126.7 .. 193.3) limits the right edge; the last {100 * (1 - cover):.0f} % of the fins are not drawn through")
+rep(cover >= 0.95, f"duct covers {100 * cover:.0f} % of the heatsink width (x {x0:.1f} .. {x1:.1f} of {p.heatsink_box()[0][0]:.1f} .. {p.heatsink_box()[1][0]:.1f})")
 need = 60 * (p.HS_H - p.HS_BASE) * 1e-6 * 1.016 * 3600 * cover
-info(f"flow needed for 1.016 m/s over the ducted {100 * cover:.0f} % of the fin cross-section: {need:.1f} m3/h = {100 * need / 29.2:.0f} % of the fan free-air flow (29.2 m3/h), limit 35 % (fit.py)")
+info(f"flow needed for 1.016 m/s over the fin cross-section: {need:.1f} m3/h = {100 * need / 29.2:.0f} % of the fan free-air flow (29.2 m3/h), limit 35 % (fit.py)")
 rep(need <= 0.35 * 29.2, "required flow within 35 % of the fan free-air flow")
-info("flare to the fan: the duct body stays 52 x 30 mm up to y = %.1f, then a %.1f mm thick 60 x 60 flange with the dia 56 window; a smooth flare is blocked by the T / B bosses (rear faces at y = 197.3) and the R boss (x >= 196.5, y <= 193.3), 3 mm clearance kept" % (p.DUCT_Y1, p.FAN_Y0 - p.DUCT_Y1))
+info(f"the bell to the dia 56 fan opening is only {p.FAN_Y0 - p.DUCT_Y1:.1f} mm long: the T / B bosses end at y = 197.3. Air flow is not simulated or measured")
 
 # ---------------------------------------------------------------- 5. walls
 wl = [
@@ -246,11 +247,11 @@ wl = [
     ("web between two key holes", 15.0 - p.KEY_HOLE[0] - 0.4),
     ("shell wall (housing.py)", p.WALL),
     ("lid top wall", p.WALL),
-    ("duct side wall", p.DUCT_WALL),
-    ("duct roof / floor, normal to the 52 deg slope (duct rule 1.5 .. 2.0)", min(p.DUCT_TOP_V, p.DUCT_BOT_V) * math.cos(math.atan(6.1 / 4.8)), 1.5),
+    ("duct side wall", p.DUCT_WALL, 1.5),
+    ("duct floor, normal to the steepest slope", p.DUCT_WALL * math.cos(math.atan(1.875 * (p.duct_sections()[0][3] - p.DUCT_END["z0"]) / (p.DUCT_Y1 - p.DUCT_Y0))), 1.5),
+    ("duct collar", p.COLLAR_WALL, 1.2),
     ("lid insert post around the hole", p.POST_R_LID - p.INSERT_D / 2),
     ("heatsink standoff around the pilot hole", p.HS_POST_R - p.HS_SCREW_PILOT / 2),
-    ("duct ear post around the insert hole", 4.2 - p.INSERT_D / 2),
     ("flange between the dia 56 window and the 60 mm edge", (60 - 56) / 2),
     ("lid ledge", p.LEDGE_W),
 ]

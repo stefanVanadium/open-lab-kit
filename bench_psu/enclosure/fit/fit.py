@@ -21,7 +21,7 @@ def box(name, group, x, y, z, dx, dy, dz, note=""):
 items = []
 # ---- Mainboard: real parts from board_parts.json. The board is turned 180 deg: XT60 to the left wall, heatsink in
 # front of the fan, output lugs and panel header to the front right. KiCad (x, y) -> module (BX + 160 - x, BY + y).
-BX, BY, BZ = 48.0, 23.0, 38.0         # BZ: the 14.5 mm capacitors on the back clear the panel jacks (z 20)
+BX, BY, BZ = 42.5, 23.0, 38.0         # BZ: the 14.5 mm capacitors on the back clear the panel jacks (z 20)
 bt, SPACER, HS_H, HS_BASE = 1.6, 5.0, 21.0, 2.8   # heatsink spacers 5.0 mm, Wakefield SKV606021-AL 60 x 60 x 21, base 2.8
 B = json.loads((HERE / "board_parts.json").read_text())
 items.append(box("mainboard", "board", BX, BY, BZ, 160, 100, bt, "bench_psu.kicad_pcb outline"))
@@ -40,7 +40,8 @@ for n, kind, lo, hi in h.keepouts(2):
     items.append(dict(name=n, group="shell", lo=np.array(lo, float), hi=np.array(hi, float), note=kind))
 # ---- front panel (screens.py layout B, 2 units) ----
 Wp, panel = sc.layout("B", 2)
-DEPTH = {"glass": 3.5, "knob": 15.0, "jack": 28.6, "key": 5.0}   # glass: DM-TFT40-389 3.5 mm (DS); jack: Cliff CL1450 28.6 mm (reseller, worst of 23 / 28.6); knob, key: ASSUMPTION (no MPN yet)
+panel.append(dict(kind="toggle", box=(190.0, 46.0, 202.0, 58.0)))      # TOGGLE_XZ in psu_housing.py
+DEPTH = {"glass": 3.5, "knob": 15.0, "jack": 28.6, "key": 5.0, "toggle": 20.0}   # glass: DM-TFT40-389 3.5 mm (DS); jack: Cliff CL1450 28.6 mm (reseller, worst of 23 / 28.6); knob, key, toggle: ASSUMPTION (no MPN yet)
 for i, it in enumerate(panel):
     if it["kind"] == "active":
         continue

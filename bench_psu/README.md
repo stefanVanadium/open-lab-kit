@@ -10,13 +10,24 @@ A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `300 W` co
 <p align="center">
   <img src="media/housing_hero.png" alt="Render of the bench_psu module" width="680">
 </p>
-<p align="center"><sub>Render of the module (housing v0.2). Not built yet.</sub></p>
+<p align="center"><sub>Render of the module (housing v0.3). Not built yet.</sub></p>
 
 <p align="center">
   <img src="media/housing_open.png" alt="Render with the lid off" width="48%">
   <img src="media/housing_exploded.png" alt="Exploded render" width="48%">
 </p>
 <p align="center"><sub>Lid off (left) and exploded (right). Some parts are simplified boxes and the face-switch FETs are not shown.</sub></p>
+
+<p align="center">
+  <img src="media/housing_xray.png" alt="Side view through a transparent housing: heatsink, curved air duct and fan" width="680">
+</p>
+<p align="center"><sub>Side view through the housing. Air enters through the front slots, passes the heatsink fins and the curved duct (blue), and the fan blows it out at the back. Air flow is not simulated or measured yet.</sub></p>
+
+<p align="center">
+  <img src="media/housing_front.png" alt="Front panel render" width="48%">
+  <img src="media/housing_rear.png" alt="Rear view render" width="48%">
+</p>
+<p align="center"><sub>Front panel (left) and rear (right).</sub></p>
 
 <p align="center">
   <img src="media/pcb_top.png" alt="Render of the routed Mainboard, front side" width="48%">
@@ -95,7 +106,7 @@ bench_psu.md          project documentation (start here)
 bench_psu.kicad_*     KiCad 10 project
 code.md               firmware architecture, calibration & hardware limits
 lib/                  symbols, footprints, 3D models (generated from LCSC parts)
-enclosure/            build123d v0.1 CAD of the v0.1 standalone shell (earlier design)
+enclosure/            build123d CAD of the housing (v0.3), automatic checks, STEP files, render scripts
 datasheets/           datasheets for chosen parts
 sim/                  ngspice testbench, loop analysis and plots
 media/                images for this README
@@ -111,6 +122,7 @@ bench_psu.tex         printable writeup
 - [x] SPICE simulation and loop design of the linear stage (`2026-12-10`)
 - [ ] front panel layout (90 mm module height) & display verification
 - [x] Mainboard PCB layout, 6 layers (`2026-12-18`), not ordered or tested yet
+- [x] Housing CAD v0.3 with curved air duct (`2026-12-19`), not printed or tested yet
 - [ ] Front Panel PCB (2 layers)
 - [ ] Firmware & EEPROM calibration
 

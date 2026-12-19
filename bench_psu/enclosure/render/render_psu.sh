@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# One command for all five housing renders of the bench_psu module.
+# One command for all six housing renders of the bench_psu module.
 #   bash render_psu.sh [BOARD.kicad_pcb] [OUT_DIR]
 # Defaults: ../../bench_psu.kicad_pcb and ../../media. Needs: KiCad flatpak (kicad-cli), the build123d venv, Blender 4.5.
-# Env overrides: KICAD_CLI, PY (python with build123d + pyvista + PIL), BLENDER, SAMPLES (128), RES (2400x1500), ONLY (hero,front,rear,open,exploded).
+# Env overrides: KICAD_CLI, PY (python with build123d + pyvista + PIL), BLENDER, SAMPLES (128), RES (2400x1500), ONLY (hero,front,rear,open,exploded,xray).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENC="$HERE/.."
