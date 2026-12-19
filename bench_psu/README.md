@@ -79,7 +79,7 @@ Simulation, not measurement: the numbers are checked again on the first board (B
 
 | | |
 |---|---|
-| Main output | `0.00–60.00 V`, `0.000–10.000 A`, `350 W` continuous max |
+| Main output | `0.00–60.00 V`, `0.000–10.000 A`, `300 W` continuous |
 | Future auxiliary output | USB-C PD 3.1 EPR (`5–28 V`, up to `5 A` / `140 W`, PPS) |
 | Topology | `LM5177` tracking pre-reg + `OPA2192` CV/CC PI loops / `2× IPP075N15N3G` low-side linear stage |
 | Display & UI | `4.0"` `480×480` IPS TFT (`DM-TFT40-389`, `ST7701S`), `2× EC11` encoders, `6` tactile keys |
