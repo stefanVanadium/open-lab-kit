@@ -9,6 +9,7 @@ OUT = os.environ['OUT']
 OLD = dict(rff='10k', r132='3.6k', c103='220p', r135='3.3k', c104='270p', riso='100', risoc='100', cf=None)
 NEW = dict(rff='33k', r132='2.2k', c103='220p', r135='2.2k', c104='560p', riso='330', risoc='330', cf='15p')
 
+S5 = dict(NEW, rff='47k', r135='1.5k', c104='1n')          # SIM-5 values
 RAMP = [(0, 0), (1, 0), (11, 30)]      # every test starts from a V_SET ramp: most operating points with the real sense amplifier do not converge
 TESTS = {'T7_noload_step_0p2V': tb.TESTS['T7_noload_step_0p2V'],
  'T1_cv_load_step': dict(vset=RAMP, iset=[(0, 10)], rl=[(0, 30), (14, 30), (14.001, 3.2), (18, 3.2), (18.001, 30)], tend=24),
@@ -37,6 +38,7 @@ Rb2 s2 pb2 {0.05+c['src2']}
 Lb2 pb2 pb {l['src']}
 Rsw pb shr {0.014+c['shp']}
 Rkel shr sh {c['kelvin']}""")
+    t = sub(t, 'Rocp isense isf 1k', 'Rocp isense isf 20k\nRocpb isf 0 100k'); t = sub(t, 'Cocp isf 0 10n', 'Cocp isf 0 1n\nRovp vsense ovf 20k\nRovpb ovf 0 100k\nCovp ovf 0 120p')      # CR-2 protection filters
     a = t.index('Bvo vsx'); b = t.index('Cvs vsense')
     inj = 'Vinj vrx vraw dc 0 ac 1' if ac == 'cv' else 'Rinj vrx vraw 1m'
     cf = f"Cf1 vsn vraw {v['cf']}\nCf2 vsp 0 {v['cf']}" if v['cf'] else ''
@@ -130,7 +132,7 @@ wrdata {OUT}/{n}.dat vo v(sh) v(isf) v(vraw) v(outn)
     return r
 if __name__ == '__main__':
     J = []; only = os.environ.get('ONLY', '')
-    for tag, v in (('old', OLD), ('new', NEW)):
+    for tag, v in (('sim4', NEW), ('sim5', S5)):
         for e in (0.1, 0.3):
             for k, vs, i, rl in (('cv', 30, 10, 30), ('cv', 30, 10, 10), ('cv', 30, 10, 6), ('cc', 30, 1, 3), ('cc', 30, 4, 3)): J.append((f'{tag} ESR {e} .ac {k} {rl} ohm {i} A', ac, (f'{tag}{int(e*10)}', v, k, vs, i, rl), dict(esr=e)))
             for n in ('T1_cv_load_step', 'T2_cc_load_step', 'T3_cv_cc_handover', 'T4_short_at_60V', 'T7_noload_step_0p2V'): J.append((f'{tag} ESR {e} {n}', tran, (f'{tag}{int(e*10)}', v, n), dict(esr=e)))

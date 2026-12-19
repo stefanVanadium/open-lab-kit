@@ -1,0 +1,40 @@
+sim4 ESR 0.1 .ac cv 30 ohm 10 A          operating point did not converge
+sim4 ESR 0.1 .ac cv 10 ohm 10 A          operating point did not converge
+sim4 ESR 0.1 .ac cv 6 ohm 10 A           {"fc_kHz": 28.48, "pm": 76.8, "gm": 15.9, "iout": 5.04}
+sim4 ESR 0.1 .ac cc 3 ohm 1 A            {"fc_kHz": 40.07, "pm": 80.3, "gm": 10.4, "iout": 0.98}
+sim4 ESR 0.1 .ac cc 3 ohm 4 A            {"fc_kHz": 70.18, "pm": 70.8, "gm": 7.0, "iout": 3.94}
+sim4 ESR 0.1 T1_cv_load_step             {"ripple_before_mV": 0.02, "vout": [28.28, 31.91], "iout_max": 9.92, "isense_f_max": 2.01, "ripple_end_mV": 0.0, "settle_ms": 0.01}
+sim4 ESR 0.1 T2_cc_load_step             {"ripple_before_mV": 0.0, "vout": [7.35, 14.71], "iout_max": 5.67, "isense_f_max": 1.1, "ripple_end_mV": 0.05, "settle_ms": 0.009}
+sim4 ESR 0.1 T3_cv_cc_handover           {"ripple_before_mV": 0.02, "vout": [14.73, 30.1], "iout_max": 10.41, "isense_f_max": 1.26, "ripple_end_mV": 15.7, "settle_ms": 0.025}
+sim4 ESR 0.1 T4_short_at_60V             {"ripple_before_mV": 0.04, "vout": [-0.03, 60.19], "iout_max": 34.32, "isense_f_max": 2.1, "ripple_end_mV": 0.0, "settle_ms": 2.873}
+sim4 ESR 0.1 T7_noload_step_0p2V         {"ripple_before_mV": 0.0, "vout": [30.1, 30.3], "iout_max": 0.17, "isense_f_max": 0.13, "ripple_end_mV": 0.0}
+sim4 ESR 0.3 .ac cv 30 ohm 10 A          operating point did not converge
+sim4 ESR 0.3 .ac cv 10 ohm 10 A          operating point did not converge
+sim4 ESR 0.3 .ac cv 6 ohm 10 A           {"fc_kHz": 73.19, "pm": 59.3, "gm": 9.1, "iout": 5.04}
+sim4 ESR 0.3 .ac cc 3 ohm 1 A            {"fc_kHz": 40.5, "pm": 77.6, "gm": 10.3, "iout": 0.98}
+sim4 ESR 0.3 .ac cc 3 ohm 4 A            {"fc_kHz": 69.47, "pm": 65.4, "gm": 7.1, "iout": 3.94}
+sim4 ESR 0.3 T1_cv_load_step             {"ripple_before_mV": 0.02, "vout": [27.77, 32.15], "iout_max": 10.12, "isense_f_max": 2.0, "ripple_end_mV": 0.0, "settle_ms": 0.004}
+sim4 ESR 0.3 T2_cc_load_step             {"ripple_before_mV": 0.0, "vout": [7.35, 14.71], "iout_max": 6.38, "isense_f_max": 1.1, "ripple_end_mV": 0.14, "settle_ms": 0.011}
+sim4 ESR 0.3 T3_cv_cc_handover           {"ripple_before_mV": 0.02, "vout": [14.74, 30.2], "iout_max": 10.83, "isense_f_max": 1.25, "ripple_end_mV": 20.01, "settle_ms": 0.027}
+sim4 ESR 0.3 T4_short_at_60V             {"ripple_before_mV": 0.04, "vout": [0.03, 60.19], "iout_max": 33.98, "isense_f_max": 2.1, "ripple_end_mV": 0.0, "settle_ms": 2.873}
+sim4 ESR 0.3 T7_noload_step_0p2V         {"ripple_before_mV": 0.0, "vout": [30.1, 30.3], "iout_max": 0.13, "isense_f_max": 0.13, "ripple_end_mV": 0.0}
+sim5 ESR 0.1 .ac cv 30 ohm 10 A          operating point did not converge
+sim5 ESR 0.1 .ac cv 10 ohm 10 A          operating point did not converge
+sim5 ESR 0.1 .ac cv 6 ohm 10 A           {"fc_kHz": 21.49, "pm": 73.8, "gm": 18.2, "iout": 5.04}
+sim5 ESR 0.1 .ac cc 3 ohm 1 A            {"fc_kHz": 22.47, "pm": 86.7, "gm": 13.9, "iout": 0.98}
+sim5 ESR 0.1 .ac cc 3 ohm 4 A            {"fc_kHz": 39.13, "pm": 83.7, "gm": 10.5, "iout": 3.94}
+sim5 ESR 0.1 T1_cv_load_step             {"ripple_before_mV": 0.03, "vout": [28.27, 31.89], "iout_max": 10.29, "isense_f_max": 2.02, "ripple_end_mV": 0.0, "settle_ms": 0.014}
+sim5 ESR 0.1 T2_cc_load_step             {"ripple_before_mV": 0.0, "vout": [7.35, 14.71], "iout_max": 5.66, "isense_f_max": 1.12, "ripple_end_mV": 0.05, "settle_ms": 0.01}
+sim5 ESR 0.1 T3_cv_cc_handover           {"ripple_before_mV": 0.03, "vout": [14.73, 30.1], "iout_max": 10.94, "isense_f_max": 1.6, "ripple_end_mV": 15.93, "settle_ms": 0.04}
+sim5 ESR 0.1 T4_short_at_60V             {"ripple_before_mV": 0.06, "vout": [-0.04, 60.19], "iout_max": 34.19, "isense_f_max": 2.1, "ripple_end_mV": 0.0, "settle_ms": 2.849}
+sim5 ESR 0.1 T7_noload_step_0p2V         {"ripple_before_mV": 0.0, "vout": [30.1, 30.3], "iout_max": 0.19, "isense_f_max": 0.13, "ripple_end_mV": 0.0}
+sim5 ESR 0.3 .ac cv 30 ohm 10 A          operating point did not converge
+sim5 ESR 0.3 .ac cv 10 ohm 10 A          operating point did not converge
+sim5 ESR 0.3 .ac cv 6 ohm 10 A           {"fc_kHz": 54.17, "pm": 66.8, "gm": 11.6, "iout": 5.04}
+sim5 ESR 0.3 .ac cc 3 ohm 1 A            {"fc_kHz": 22.85, "pm": 85.1, "gm": 13.8, "iout": 0.98}
+sim5 ESR 0.3 .ac cc 3 ohm 4 A            {"fc_kHz": 39.43, "pm": 80.0, "gm": 10.4, "iout": 3.94}
+sim5 ESR 0.3 T1_cv_load_step             {"ripple_before_mV": 0.03, "vout": [27.78, 32.13], "iout_max": 9.52, "isense_f_max": 2.0, "ripple_end_mV": 0.0, "settle_ms": 0.006}
+sim5 ESR 0.3 T2_cc_load_step             {"ripple_before_mV": 0.0, "vout": [7.35, 14.71], "iout_max": 6.38, "isense_f_max": 1.12, "ripple_end_mV": 0.14, "settle_ms": 0.016}
+sim5 ESR 0.3 T3_cv_cc_handover           {"ripple_before_mV": 0.03, "vout": [14.74, 30.1], "iout_max": 10.17, "isense_f_max": 1.58, "ripple_end_mV": 20.3, "settle_ms": 0.036}
+sim5 ESR 0.3 T4_short_at_60V             {"ripple_before_mV": 0.06, "vout": [0.03, 60.19], "iout_max": 34.04, "isense_f_max": 2.1, "ripple_end_mV": 0.0, "settle_ms": 2.849}
+sim5 ESR 0.3 T7_noload_step_0p2V         {"ripple_before_mV": 0.0, "vout": [30.1, 30.3], "iout_max": 0.13, "isense_f_max": 0.13, "ripple_end_mV": 0.0}

@@ -38,7 +38,7 @@ Clock: HSE 25 MHz crystal (`XXCEELNANF-25MHZ`, 2 × 12 pF) → PLL1 280 MHz; PLL
 | 53 | PB14 | `SPI2_MISO` | SPI2, 74HC165 keys |
 | 54 | PB15 | `SPI2_MOSI` | SPI2, to ST7701S SDI and 74HC595 |
 | 55 | PD8 | `OUT_EN` | output enable (AND with OUT_SW and TRIP# in hardware) |
-| 56 | PD9 | `TRIP_RST` | pulse high to clear the latch |
+| 56 | PD9 | `TRIP_RST` | pulse high to clear the latch; never hold it high, SET and RESET high together release `TRIP#` |
 | 57 | PD10 | `LCD_B3` | LTDC_B3 |
 | 58 | PD11 | `LCD_CS#` | GPIO, ST7701S chip select |
 | 59 | PD12 | `ENC_V_A` | TIM4_CH1 encoder |
@@ -91,6 +91,6 @@ Display: `DM-TFT40-389` (4.0" 480 × 480, `ST7701S`, 45-pin FPC). RGB565 uses pa
 ## Hardware behaviour the firmware relies on
 - **The latch starts tripped.** After the rails are good and the self-test passes, pulse `TRIP_RST`. Read `TRIP` continuously; on a trip, set `OUT_EN = 0`, zero both DACs, show the cause (compare `V_SENSE`, `I_SENSE`, `NTC1` with the thresholds) and wait for a user reset.
 - **Tracking is hardware.** `V_PRE` follows `V_OUT + 2 V` without the MCU. Firmware only enables the output and sets `VSET` / `ISET`.
-- **Power limit:** enforce `V_SET × I_SET ≤ 350 W` in firmware (the hardware limits are `63 V` / `11 A`).
+- **Power limit:** enforce `V_SET × I_SET ≤ 300 W` continuous (up to 350 W for a short time only) in firmware (the hardware trips are about `62 V` / `11 A`).
 - **Output switch:** open it (`OUT_EN = 0`) only after ramping `ISET` to 0, so the MOSFET pair switches at near-zero current.
 - **Fan:** `FAN_PWM` 30 % at 35 °C → 100 % at 60 °C (heatsink NTC). Firmware foldback from 70 °C, hardware trip at 85 °C.

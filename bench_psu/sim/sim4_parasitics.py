@@ -97,7 +97,8 @@ def circuit(kind, gm, RL, par=True, zo=375.0, fzo=None, cf=0.0, riso=100.0, k=1.
     if cc: n.V('IINJ', 'IRAW', 'inj')
     else: n.R('IINJ', 'IRAW', 1e-3)
     n.R('VINJ', 'VSENSE', riso); n.C('VSENSE', '0', filt)
-    n.R('IINJ', 'ISENSE', risoc or riso); n.C('ISENSE', '0', filtc or filt); n.R('ISENSE', 'OCF', 1e3); n.C('OCF', '0', 10e-9)
+    n.R('IINJ', 'ISENSE', risoc or riso); n.C('ISENSE', '0', filtc or filt); n.R('ISENSE', 'OCF', 20e3); n.R('OCF', '0', 100e3); n.C('OCF', '0', 1e-9)      # OCP filter, CR-2
+    n.R('VSENSE', 'OVF', 20e3); n.R('OVF', '0', 100e3); n.C('OVF', '0', 120e-12)      # OVP filter, CR-2
     # integrators U30: only the one in control is closed, the other is clamped
     if cv:
         n.R('VSENSE', 'CV_N', 10e3); n.C('CV_N', 'CV_RC', c103); n.R('CV_RC', 'CV_OUT', r132); n.R('CV_OA', 'CV_OUT', 1e3); n.opamp('U30', '0', 'CV_N', 'CV_OA', **z); n.C('CV_OUT', '0', 30e-12)

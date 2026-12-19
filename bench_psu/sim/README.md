@@ -63,4 +63,13 @@ Parameters (environment variables): CCV1 RCV2 CCVP, CCC1 RCC2 CCCP (integrator C
 * `sim4_parasitics.py`: numpy small-signal model, margins and poles for both sets (`python3 sim4_parasitics.py`).
 * `sim4_ng.py`: ngspice `.ac` and transients for both sets. Environment: `NGLIB` (libngspice.so), `OUT`, `ONLY`, `JOBS`.
 
-Values now in the schematic: R121/R124 33 k, C147/C148 15 pF, CV 220 pF / 2.2 k, CC 560 pF / 2.2 k, R126/R130 330 R.
+The SIM-4 values (R121/R124 33 k, CV 220 pF / 2.2 k, CC 560 pF / 2.2 k) were replaced by the SIM-5 ones.
+
+## SIM-5: after the CR-2 fixes (2026-12-19)
+
+The new overcurrent filter lowered the CC gain margin at 10 A to 6.7 dB with the SIM-4 values, so CV and CC were optimised again on the updated model.
+
+* `sim5_optimise.py`: search over the CV / CC values. `sim5_monte_carlo.py`: 5000 runs per case with part tolerances and 0-125 C junction temperature. `sim5_ngspice.txt`: output of `sim4_ng.py` with the new values.
+* Values now in the schematic: R121/R124 47 k, C147/C148 15 pF, CV 220 pF / 2.2 k, CC 1 nF / 1.5 k, R126/R130 330 R.
+* Small-signal model, ESR 0.05-0.3 ohm: CV PM >= 51 deg, GM >= 10.9 dB; CC PM >= 84 deg, GM >= 10.0 dB. Monte Carlo: no unstable run, at least 99.9 % with PM >= 45 deg and GM >= 6 dB.
+* Not covered: the ngspice `.ac` runs at 10 A did not converge; trace inductance, stray capacitance and capacitor ESR are estimates. Measure both loops at bring-up.
