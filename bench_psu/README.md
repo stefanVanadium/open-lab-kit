@@ -1,16 +1,22 @@
 # bench-psu
 
 ![KiCad](https://img.shields.io/badge/KiCad-10-314CB0?logo=kicad&logoColor=white)
-![Power](https://img.shields.io/badge/Output-0--60V%20%2F%2010A%20(350W)-informational)
+![Power](https://img.shields.io/badge/Output-0--60V%20%2F%2010A%20(300W)-informational)
 ![Status](https://img.shields.io/badge/status-PCB%20routed%2C%20not%20built-yellowgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `350 W` max) with a tracking switching pre-regulator and low-ripple linear post-regulator — a standalone 2-unit module (110 × 90 × 230 mm per unit) of the Open Lab Kit (`+48 V` SELV bus, CAN-FD, `ESTOP#`; no mains parts in the module; see [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md)).
+A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `300 W` continuous) with a tracking switching pre-regulator and low-ripple linear post-regulator — a standalone 2-unit module (110 × 90 × 230 mm per unit) of the Open Lab Kit (`+48 V` SELV bus, CAN-FD, `ESTOP#`; no mains parts in the module; see [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md)).
 
 <p align="center">
-  <img src="enclosure/out/hero_v0.1.png" alt="Concept render of the v0.1 enclosure, front and back" width="680">
+  <img src="media/housing_hero.png" alt="Render of the bench_psu module" width="680">
 </p>
-<p align="center"><sub>Concept render of the v0.1 standalone desktop shell; a render of the module is pending.</sub></p>
+<p align="center"><sub>Render of the module (housing v0.2). Not built yet.</sub></p>
+
+<p align="center">
+  <img src="media/housing_open.png" alt="Render with the lid off" width="48%">
+  <img src="media/housing_exploded.png" alt="Exploded render" width="48%">
+</p>
+<p align="center"><sub>Lid off (left) and exploded (right). Some parts are simplified boxes and the face-switch FETs are not shown.</sub></p>
 
 <p align="center">
   <img src="media/pcb_top.png" alt="Render of the routed Mainboard, front side" width="48%">
@@ -22,7 +28,7 @@ The design files below still describe the earlier frame version; they are update
 
 ## Highlights
 
-- **0–60 V / 0–10 A (350 W power-limited)**: covers `5 V` logic up to `48 V` industrial / `14S` battery packs inside the SELV touch-safe limit
+- **0–60 V / 0–10 A (300 W continuous)**: covers `5 V` logic up to `48 V` industrial / `14S` battery packs inside the SELV touch-safe limit
 - **Tracking pre-reg + linear post-reg**: `LM5177` 4-switch buck-boost tracks `V_OUT + 2 V` ahead of dual `IPP075N15N3G` linear pass FETs for `<1 mVrms` ripple and crisp CC/CV response
 - **Future 140 W USB-C PD 3.1 port**: `TPS26750` + `BQ25756` EPR/PPS source on the front panel
 - **24-bit readback + 16-bit control**: `DAC80502` + `ADS1220` + `INA240A1` + `REF5025`, calibrated in `M24C64` EEPROM from day one

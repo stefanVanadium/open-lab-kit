@@ -1,0 +1,64 @@
+PASS  all printed parts are valid solids: base, lid, plate, duct, pads, feet, 6 caps
+PASS  base, lid, plate, duct and the 6 caps are each one solid 
+INFO  volumes mm3: base 465346, lid 188173, plate 20743, duct 32782
+PASS  6 coupling sites kept: L R T0 T1 B0 B1
+PASS  site bosses and pockets unchanged by the split (worst difference 228 mm3: lid clearance notch, ear post stub)
+PASS  no interference between any two printed parts (base, lid, plate, duct, caps, pads, feet): 0.000 mm3
+INFO  52 board / panel / rear items + 6 face stacks, 12 printed parts, board part boxes from fit/board_parts.json
+PASS  interference printed parts vs board parts, heatsink, fan, USB keep-out, panel parts: 0.000 mm3 in every pair
+PASS  face stacks (22 mm behind each site) are >= 3 mm from the board, heatsink, duct, pads: ok
+PASS  base touches the board underside only with the 4 heatsink standoffs (6.12 mm3 in the 0.05 mm layer, expected 6.12)
+PASS  clearance base / mainboard: 0.00 mm, need >= 0.0 (4 heatsink standoffs touch the board underside (post tops at z = 38)) at (198.9, 120.2, 38.0)
+PASS  clearance base / fan: 0.00 mm, need >= 0.0 (fan against the rear wall) at (154.7, 227.5, 24.0)
+PASS  clearance base / usb: 0.00 mm, need >= 0.0 (USB-C keep-out against the rear wall) at (9.0, 227.5, 14.0)
+PASS  clearance duct / fan: 0.00 mm, need >= 0.0 (flange against the fan intake face) at (148.0, 202.5, 79.0)
+PASS  clearance pads / mainboard: 0.00 mm, need >= 0.0 (1.0 mm silicone pad under the board on the two support posts) at (82.5, 89.0, 38.0)
+PASS  clearance duct / heatsink: 0.50 mm, need >= 0.4 (0.5 mm seal gap, foam strip (ASSUMPTION)) at (191.5, 124.2, 65.6)
+FAIL  clearance base / C84: 0.65 mm, need >= 3.0 at (142.5, 116.8, 38.0)
+FAIL  clearance base / C83: 1.30 mm, need >= 3.0 at (192.1, 120.2, 38.0)
+PASS  clearance base / panel glass 0: 1.50 mm, need >= 1.0 (panel part, see FRONT_MIN) at (2.5, 8.0, 84.5)
+PASS  clearance lid / panel glass 0: 2.00 mm, need >= 1.0 (panel part, see FRONT_MIN) at (4.0, 8.0, 86.5)
+PASS  clearance plate / panel glass 0: 2.50 mm, need >= 1.0 (panel part, see FRONT_MIN) at (5.5, 2.0, 81.5)
+PASS  clearance plate / panel knob 2: 2.50 mm, need >= 1.0 (panel part, see FRONT_MIN) at (97.8, 2.0, 74.0)
+PASS  clearance plate / panel knob 3: 2.50 mm, need >= 1.0 (panel part, see FRONT_MIN) at (119.8, 2.0, 74.0)
+PASS  clearance plate / panel jack 10: 2.50 mm, need >= 1.0 (panel part, see FRONT_MIN) at (97.8, 2.0, 14.0)
+PASS  clearance plate / panel jack 11: 2.50 mm, need >= 1.0 (panel part, see FRONT_MIN) at (113.8, 2.0, 14.0)
+PASS  clearance plate / panel jack 12: 2.50 mm, need >= 1.0 (panel part, see FRONT_MIN) at (129.8, 2.0, 14.0)
+PASS  clearance plate / panel jack 13: 2.50 mm, need >= 1.0 (panel part, see FRONT_MIN) at (145.8, 2.0, 14.0)
+PASS  clearance plate / panel toggle 14: 2.50 mm, need >= 1.0 (panel part, see FRONT_MIN) at (199.1, 2.0, 40.0)
+PASS  clearance plate / panel key 6: 2.51 mm, need >= 1.0 (panel part, see FRONT_MIN) at (129.2, 2.0, 44.0)
+PASS  clearance plate / panel key 7: 2.51 mm, need >= 1.0 (panel part, see FRONT_MIN) at (131.8, 2.0, 44.0)
+PASS  clearance plate / panel key 8: 2.51 mm, need >= 1.0 (panel part, see FRONT_MIN) at (146.8, 2.0, 44.0)
+PASS  clearance plate / panel key 9: 2.51 mm, need >= 1.0 (panel part, see FRONT_MIN) at (161.8, 2.0, 44.0)
+PASS  clearance plate / panel key 4: 2.51 mm, need >= 1.0 (panel part, see FRONT_MIN) at (87.0, 2.0, 44.2)
+PASS  clearance plate / panel key 5: 2.51 mm, need >= 1.0 (panel part, see FRONT_MIN) at (102.0, 2.0, 44.2)
+INFO  smallest clearance printed part to board / heatsink / fan: 0.00 mm; every pair not listed is >= 3 mm
+FAIL  all clearances >= 3 mm except the exempt contacts (FAIL lines above list the ones that are not)
+PASS  duct body to base (T, B, R bosses, walls, fan wall; ear posts excluded): 3.00 mm, need >= 3
+FAIL  duct body to lid and T bosses: 0.98 mm, need >= 3
+PASS  duct to heatsink rear face: 0.50 mm (seal gap, ASSUMPTION foam strip)
+INFO  duct inner section: inlet 946 mm2 (52.0 x 18.2), body 827 mm2 (52.0 x 30.0), fan opening 2463 mm2 (dia 56)
+INFO  fin channels (ASSUMPTION 22 fins of 1.0 mm): 692 mm2 free; front slots 774 mm2 (11 x 3.2 x 22)
+PASS  duct is not tighter than the fin channels (827 mm2 vs 692 mm2)
+PASS  front slot area 774 mm2 >= 90 % of the fin channel area 622 mm2
+INFO  duct covers 87 % of the heatsink width (x 139.5 .. 191.5 of 139 .. 199); the R-site boss (x >= 196.5 for y 126.7 .. 193.3) limits the right edge; the last 13 % of the fins are not drawn through
+INFO  flow needed for 1.016 m/s over the ducted 87 % of the fin cross-section: 3.5 m3/h = 12 % of the fan free-air flow (29.2 m3/h), limit 35 % (fit.py)
+PASS  required flow within 35 % of the fan free-air flow
+INFO  flare to the fan: the duct body stays 52 x 30 mm up to y = 200.4, then a 2.1 mm thick 60 x 60 flange with the dia 56 window; a smooth flare is blocked by the T / B bosses (rear faces at y = 197.3) and the R boss (x >= 196.5, y <= 193.3), 3 mm clearance kept
+PASS  wall front wall behind the plate pocket: 2.50 mm >= 2.0 (analytic, from the parameters)
+PASS  wall rim around the plate pocket (x 0 .. 2.8): 2.80 mm >= 2.0 (analytic, from the parameters)
+PASS  wall web between the display window and the pocket edge: 2.70 mm >= 2.0 (analytic, from the parameters)
+PASS  wall web between two slots: 2.30 mm >= 2.0 (analytic, from the parameters)
+PASS  wall web between two key holes: 2.20 mm >= 2.0 (analytic, from the parameters)
+PASS  wall shell wall (housing.py): 2.50 mm >= 2.0 (analytic, from the parameters)
+PASS  wall lid top wall: 2.50 mm >= 2.0 (analytic, from the parameters)
+PASS  wall duct side wall: 2.00 mm >= 2.0 (analytic, from the parameters)
+PASS  wall duct roof / floor, normal to the 52 deg slope (duct rule 1.5 .. 2.0): 1.55 mm >= 1.5 (analytic, from the parameters)
+PASS  wall lid insert post around the hole: 2.40 mm >= 2.0 (analytic, from the parameters)
+PASS  wall heatsink standoff around the pilot hole: 2.05 mm >= 2.0 (analytic, from the parameters)
+PASS  wall duct ear post around the insert hole: 2.10 mm >= 2.0 (analytic, from the parameters)
+PASS  wall flange between the dia 56 window and the 60 mm edge: 2.00 mm >= 2.0 (analytic, from the parameters)
+PASS  wall lid ledge: 3.00 mm >= 2.0 (analytic, from the parameters)
+INFO  not walls: rear grille ribs 1.2 mm (finger guard, 1.4 mm deep), label inlays 0.25 mm
+
+FAILS: 4  (25 s)
