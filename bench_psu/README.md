@@ -125,6 +125,8 @@ bench_psu.tex         printable writeup
 
 ## Status
 
+The [December 21 simulation report](sim/review_2026-12-21/README.md) shows a shared SENSE/OVP failure and oscillation with some cable and load combinations. See the [hardware backlog](bench_psu.md#review-backlog-2026-12-21) and [firmware checks](code.md#validation-backlog) before ordering or powering the prototype.
+
 - [x] Requirements, architecture, full BOM (`2026-11-19`)
 - [x] KiCad libraries (`lib/`) + datasheets (`datasheets/`)
 - [x] Safety Wave 0 requirements + Mainboard schematic (`2026-12-10`)

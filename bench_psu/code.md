@@ -83,8 +83,8 @@ Display: `DM-TFT40-389` (4.0" 480 × 480, `ST7701S`, 45-pin FPC). RGB565 uses pa
 
 ## First boot & calibration
 1. Connect SWD with the brick disabled (`ESTOP#` low); power the floating side from a bench supply on `+12V_AUX`.
-2. Check `M24C64` (`0x50`), `ADS1220` ID / DRDY, `DAC80502` SPI write, `ST7701S` init over SPI2 (3-wire, 9-bit), then LTDC on.
-3. **DAC80502 init order:** set `REF-PWDWN = 1` (internal reference off: the external `REF5025` drives `VREFIO`), then `REF-DIV = 1`, `BUFF-GAIN = 1` → outputs `0–2.5 V`. Both outputs power up at zero (`RSTSEL = AGND`).
+2. **DAC80502 init order:** set `REF-PWDWN = 1` (internal reference off: the external `REF5025` drives `VREFIO`), then `REF-DIV = 1`, `BUFF-GAIN = 1` → outputs `0–2.5 V`. Both outputs power up at zero (`RSTSEL = AGND`). Make this the first DAC transaction. Keep output inhibited until PSU-05 is validated.
+3. Check `M24C64` (`0x50`), `ADS1220` ID / DRDY, `DAC80502` SPI write, `ST7701S` init over SPI2 (3-wire, 9-bit), then LTDC on.
 4. On a blank `M24C64` (`CRC32` mismatch), boot in **UN-CALIBRATED SAFE MODE** (nominal gain/offset, `12 V / 1 A` limit banner until calibrated).
 5. SCPI calibration over CAN-FD through the base module (`ISO1042`): `CAL:UNLOCK <pin>`, `CAL:VOLT <idx>,<mV>`, `CAL:CURR <idx>,<mA>`, `CAL:SAVE` (struct `v1` + `CRC32` at `0x0000`, backup at `0x0100`).
 
@@ -94,3 +94,13 @@ Display: `DM-TFT40-389` (4.0" 480 × 480, `ST7701S`, 45-pin FPC). RGB565 uses pa
 - **Power limit:** enforce `V_SET × I_SET ≤ 300 W` continuous (up to 350 W for a short time only) in firmware (the hardware trips are about `62 V` / `11 A`).
 - **Output switch:** open it (`OUT_EN = 0`) only after ramping `ISET` to 0, so the MOSFET pair switches at near-zero current.
 - **Fan:** `FAN_PWM` 30 % at 35 °C → 100 % at 60 °C (heatsink NTC). Firmware foldback from 70 °C, hardware trip at 85 °C.
+
+## Validation backlog
+
+Track these requirements with the [hardware review](bench_psu.md#review-backlog-2026-12-21). The existing behaviour above describes design intent. Firmware changes and measurements are still pending.
+
+- [ ] **PSU-01–03** Keep OUT_EN low through boot, watchdog and reset. Inhibit reset during an active fault, require a deliberate restart and record the latched cause. Verify that a stuck reset or hung MCU cannot defeat hardware shutdown. A normal ISET ramp must never delay emergency shutdown.
+- [ ] **PSU-04–05** Validate PC0/PC1 acquisition after any input isolation. Capture VREF_2V5, DAC startup, ADC codes and protection thresholds before and after the first SPI write, including brownouts and failed initialization. Keep outputs disabled on any failed self-test.
+- [ ] **PSU-06, PSU-08–09** Enforce the measured V/I envelope on front panel, presets and remote commands. Calibrate local and remote voltage, shunt and external current separately over temperature. Reject unattainable limits. Check zero, minimum usable current, range transitions and full-scale headroom before claiming 10 A.
+- [ ] **PSU-13–14** Report residual terminal voltage after OUTPUT OFF and show DISCHARGING until below the validated threshold. Detect invalid sense readings. Verify the indication against an independent meter and check restart with a charged load.
+- [ ] **PSU-15** Qualify fan startup, tach loss, sensor open/short and thermal foldback with the selected fan interface. Keep 350 W disabled until duration, cooldown and temperature limits are tested. Verify that presets and remote control cannot bypass derating.

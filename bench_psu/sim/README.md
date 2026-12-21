@@ -1,4 +1,8 @@
-# SIM-1: transient simulation of the linear stage
+# Bench PSU simulations
+
+Start with the [2026-12-21 SIM-5 validation study](review_2026-12-21/README.md), [results](review_2026-12-21/results.csv), [decks](review_2026-12-21/cases.zip) and [open checks](../bench_psu.md#review-backlog-2026-12-21). The SIM-1 values below document an earlier circuit.
+
+## SIM-1: transient simulation of the linear stage
 
 ngspice testbench of the CV/CC linear stage (OPA2192 integrators, diode-OR, IPP075N15N3 pass FETs, shunt sense) with a behavioural model of the LM5177 tracking pre-regulator. Updated 2026-12-10 for the optimised design (the analysis behind the values is in [control_analysis.md](control_analysis.md)).
 
@@ -71,5 +75,5 @@ The new overcurrent filter lowered the CC gain margin at 10 A to 6.7 dB with the
 
 * `sim5_optimise.py`: search over the CV / CC values. `sim5_monte_carlo.py`: 5000 runs per case with part tolerances and 0-125 C junction temperature. `sim5_ngspice.txt`: output of `sim4_ng.py` with the new values.
 * Values now in the schematic: R121/R124 47 k, C147/C148 15 pF, CV 220 pF / 2.2 k, CC 1 nF / 1.5 k, R126/R130 330 R.
-* Small-signal model, ESR 0.05-0.3 ohm: CV PM >= 51 deg, GM >= 10.9 dB; CC PM >= 84 deg, GM >= 10.0 dB. Monte Carlo: no unstable run, at least 99.9 % with PM >= 45 deg and GM >= 6 dB.
-* Not covered: the ngspice `.ac` runs at 10 A did not converge; trace inductance, stray capacitance and capacitor ESR are estimates. Measure both loops at bring-up.
+* Original SIM-5 load set only, ESR 0.05-0.3 ohm: CV PM >= 51 deg, GM >= 10.9 dB; CC PM >= 84 deg, GM >= 10.0 dB. Monte Carlo: no unstable run, at least 99.9 % with PM >= 45 deg and GM >= 6 dB.
+* Not covered: the ngspice `.ac` runs at 10 A did not converge; trace inductance, stray capacitance and capacitor ESR are estimates. Measure both loops at bring-up. The [extended remote-load tests](review_2026-12-21/README.md) found unstable cases outside this set.
