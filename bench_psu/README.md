@@ -8,8 +8,17 @@
 A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `300 W` continuous) with a tracking switching pre-regulator and low-ripple linear post-regulator — a standalone 2-unit module (110 × 90 × 230 mm per unit) of the Open Lab Kit (`+48 V` SELV bus, CAN-FD, `ESTOP#`; no mains parts in the module; see [MODULE_INTERFACE.md](../MODULE_INTERFACE.md), [MODULE_GUIDE.md](../MODULE_GUIDE.md)).
 
 <p align="center">
-  <img src="media/housing_hero.png" alt="Render of the bench_psu module" width="680">
+  <img src="enclosure/v04/hero.png" alt="Bench PSU v0.4 exterior concept in matte blue-grey with a dark faceplate" width="800">
 </p>
+<p align="center"><sub>v0.4 exterior concept · <a href="enclosure/v04/housing_v0.4.step">STEP model</a> · Physical fit and controls pending validation</sub></p>
+
+<p align="center">
+  <img src="enclosure/v04/front.png" alt="Front panel with separate output and remote sense terminals" width="52%">
+  <img src="enclosure/v04/detail.png" alt="Close-up of the voltage and current dials, preset keys and illuminated output switch" width="44%">
+</p>
+
+## Mechanical layout (v0.3)
+
 <p align="center"><sub>Render of the module (housing v0.3). Not built yet.</sub></p>
 
 <p align="center">
@@ -24,10 +33,10 @@ A serious programmable lab bench power supply (`0–60 V / 0–10 A`, `300 W` co
 <p align="center"><sub>Side view through the housing. Air enters through the front slots, passes the heatsink fins and the curved duct (blue), and the fan blows it out at the back. Air flow is not simulated or measured yet.</sub></p>
 
 <p align="center">
-  <img src="media/housing_front.png" alt="Front panel render" width="48%">
-  <img src="media/housing_rear.png" alt="Rear view render" width="48%">
+  <img src="media/housing_rear.png" alt="Rear view of the v0.3 housing showing the fan grille" width="480">
 </p>
-<p align="center"><sub>Front panel (left) and rear (right).</sub></p>
+
+## Mainboard
 
 <p align="center">
   <img src="media/pcb_top.png" alt="Render of the routed Mainboard, front side" width="48%">
@@ -106,7 +115,7 @@ bench_psu.md          project documentation (start here)
 bench_psu.kicad_*     KiCad 10 project
 code.md               firmware architecture, calibration & hardware limits
 lib/                  symbols, footprints, 3D models (generated from LCSC parts)
-enclosure/            build123d CAD of the housing (v0.3), automatic checks, STEP files, render scripts
+enclosure/            v0.3 housing CAD and checks, v0.4 exterior concept, STEP files and render scripts
 datasheets/           datasheets for chosen parts
 sim/                  ngspice testbench, loop analysis and plots
 media/                images for this README

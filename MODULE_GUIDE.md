@@ -68,6 +68,12 @@ Anything with a control loop, a power stage or a protection must be simulated or
 - Check the 3D model position of every edge or tall part against the datasheet drawing (≤ 0.1 mm); EasyEDA models are often offset.
 - Connector and mounting-hole positions on the PCB come **from** the enclosure model, not the other way round.
 
+### Visual identity across instruments
+
+Use the [bench PSU v0.4 exterior](bench_psu/enclosure/v04/hero.png) as the visual reference for Open Lab Kit. Keep the matte blue-grey shell, dark faceplate, Lato typography and Open Lab mark consistent across the range. Adapt the [front panel layout](bench_psu/enclosure/v04/front.png) to each instrument while keeping labels, controls and status indicators recognisable across modules.
+
+Use accent colours to connect each control to its reading, as in the [PSU dial detail](bench_psu/enclosure/v04/detail.png). Keep mint for voltage and amber for current wherever those quantities appear. Include text or symbols so the controls remain identifiable without colour. Verify each module’s mechanical fit separately.
+
 ## 6. PCB
 
 - Load the JLCPCB design rules before routing.

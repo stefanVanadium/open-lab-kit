@@ -394,6 +394,35 @@ Next:
 - [ ] Front Panel PCB
 - [ ] Re-estimate the cost tables for BOM v2
 
+### Review backlog (2026-12-21)
+
+Before ordering the Mainboard or finalising the enclosure:
+
+- [ ] Reconcile S3 and S7. The ideal OVP threshold from R138/R139 and R172/R173 is 61.96 V at OUT, corresponding to about 63.96 V at V_PRE if tracking holds. Check the actual divider loading, tolerances, remote cable compensation, delay and overshoot. Evaluate an independent ceiling on V_PRE. The [LM5177 recommended VOUT range](https://www.ti.com/lit/ds/symlink/lm5177.pdf) is 3.3–60 V. Characterise low-end regulation and establish a provisional output ceiling with margin for tracking before qualifying 60 V.
+- [ ] Review test access for OUT_N, −5 V and ATRK and add a loop injection point if space permits. Confirm probe access with the heatsink fitted and check mounting pressure and electrical isolation.
+- [ ] Define a duration, cooldown and temperature limits for the 350 W burst mode. Keep it disabled until the input, brick and cooling margins are measured.
+- [ ] Protect the remote sense inputs against shorts and miswiring, and give hardware OVP a local measurement at the OUT terminals independent of `V_SENSE`. Shorting the two SENSE terminals puts `R102` and `R103` (100 Ω, 125 mW each) in series across OUT, about 9 W each initially at 60 V. Verify open, shorted and swapped sense leads with a current-limited setup.
+- [ ] Resolve the fan interface. `J16` switches power over two wires, while the selected NF-A6x25 PWM has dedicated PWM and tach signals. Prefer continuous 12 V with dedicated PWM and tach feedback. Verify startup, low-speed operation and response to a stalled fan.
+- [ ] Dry-fit the enclosure with real parts and harnesses. Check the standoffs near `C84` (0.65 mm) and `C83` (1.30 mm), against the 3 mm CAD target. Relieve the standoffs locally if needed. Model plugged cables and bend clearance at the `R`, `T1` and `B1` couplers before printing the full enclosure.
+
+Prototype validation:
+
+- [ ] In [sim4_ng.py](sim/sim4_ng.py), report each edge separately. The current settling window stops at 18 ms, just before load release. Check both peak deviation and time back inside the setpoint tolerance. SIM-5 T1 at 0.3 Ω ESR spans 27.78–32.13 V for a 30 V setting. Investigate before retuning.
+- [ ] Simulate load release at 30 and 60 V, 100 µF / 1 mF / 10 mF external loads, long leads with remote sense, startup into load, a 60 → 5 V no-load change and loss of either sense lead. Include hot pass devices, unequal current sharing and repeated faults in the short-circuit SOA review.
+- [ ] Characterise Q50/Q51 and R106 versus voltage and temperature. For 201 µF, 10 kΩ and an assumed constant 15–30 mA sink, 60 → 5 V takes 0.33–0.61 s and the initial total dissipation is 1.26–2.16 W. Check actual discharge, shunt offset, minimum controllable external current and local vs remote calibration (100 Ω in series with 240 kΩ gives about 25 mV difference at 60 V). Show residual voltage during discharge. Decide on active discharge and a low-current range from measurements.
+- [ ] Map temperatures on each bridge MOSFET at 30 V / 10 A. Verify fan failure shutdown and air reaching the brick and bridge. At 4 m³/h, 40 W transferred into that stream would raise its mean temperature by about 30 °C. Measure installed flow and temperature rise.
+- [ ] Measure CV and CC loop response near 10 A. Update the SIM-5 AC analysis to report all relevant crossings and handle phase wrapping. The review run at 30 V / ~10 A gave 62.7–73.9° CV phase margin. Review the CC crossings before retuning.
+- [ ] Replay SIM-5 load steps and CV/CC handover. On the staged short-circuit test, capture terminal current, shunt current and the OCP filter separately. Measure residual voltage and discharge time after `OUTPUT OFF` because 200 µF across the terminals store about 0.36 J at 60 V. Measure switching ripple on hardware.
+- [ ] Validate cooling with the lid on at 30 V / 10 A and 60 V / 5 A. Track the pass FET heatsink, Cosel module and LM5177 stage to steady state. Check airflow through the fin channels and the effect of duct seals.
+- [ ] Rerun KiCad DRC on the release project. The saved r6 report shows zero violations and zero missing connections. The review environment could not complete a fresh KiCad run.
+
+Front panel and renders:
+
+- [ ] Review the [v0.4 exterior study](enclosure/v04/hero.png), [front view](enclosure/v04/front.png) and [control detail](enclosure/v04/detail.png) against v0.3. Test the 21 mm dials with gloved fingers, plugged leads, key travel and screen reflections. Select actual 2 mm SENSE sockets and a maintained illuminated switch that retains the hardware interlock. Verify the panel PCB, harness, LED drive, standby behaviour and mechanical clearances before adopting the [STEP](enclosure/v04/housing_v0.4.step).
+- [ ] Reconcile legacy 3U, F48, unplaced PCB and isolation references with the routed two-unit design. Confirm model designation and power marking before adding cabled and paired-module renders.
+- [ ] Make OUT and SENSE easier to distinguish with spacing, clear labels or distinct SENSE connectors. Differentiate the `ON/OFF` key from the hardware `OUTPUT` toggle.
+- [ ] Try a darker faceplate for label contrast and a small front-bezel chamfer within the 2U envelope. For the hero render, use the lower camera, soft light and matte blue-grey shell from the review preview.
+
 ## Schematic
 `bench_psu.kicad_sch` (6 hierarchical sheets). PDF export: [`bench_psu_schematic.pdf`](bench_psu_schematic.pdf). Net list per sheet: [`connections.md`](connections.md).
 

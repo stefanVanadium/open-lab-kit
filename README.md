@@ -8,11 +8,10 @@ A complete, open-source electronics lab: bench instruments as standalone modules
 
 The goal is a lab starter pack that a university, a high school or a hobbyist can build for a fraction of the price of commercial equipment, and then control from a PC, wirelessly, or through an AI assistant.
 
-
 <p align="center">
-  <img src="module_housing/render/c_two_on_top_iso.png" alt="CAD model: a 2-unit module with two 1-unit modules coupled on top" width="560">
+  <a href="bench_psu/"><img src="bench_psu/enclosure/v04/hero.png" alt="Open Lab Kit bench power supply with a blue-grey enclosure, colour display and two rotary controls" width="800"></a>
 </p>
-<p align="center"><sub>CAD model of the module housings (draft v0.2), checked automatically for alignment and fit: <a href="module_housing/README.md">module_housing/</a>. Not built yet.</sub></p>
+<p align="center"><sub>The <a href="bench_psu/">bench power supply</a> is the first module. Its v0.4 exterior concept sets the visual direction for the kit.</sub></p>
 
 - **Module interface** (power, data, mechanics, shared by every module): [MODULE_INTERFACE.md](MODULE_INTERFACE.md)
 - **How to build a module** (checklist, with `bench_psu` as the example): [MODULE_GUIDE.md](MODULE_GUIDE.md)
@@ -41,6 +40,11 @@ The goal is a lab starter pack that a university, a high school or a hobbyist ca
 Each folder is a self-contained KiCad project. Its `<name>.md` is the source of truth: requirements, architecture, BOM, cost estimate, design notes and tests.
 
 ## Shared across the kit
+
+<p align="center">
+  <img src="module_housing/render/c_two_on_top_iso.png" alt="CAD model: a 2-unit module with two 1-unit modules coupled on top" width="560">
+</p>
+<p align="center"><sub>CAD model of the module housings (draft v0.2), checked automatically for alignment and fit: <a href="module_housing/README.md">module_housing/</a>. Not built yet.</sub></p>
 
 - **Coupled modules**: no frame. Every module is a standalone housing in a 110 × 90 × 230 mm grid that couples to its neighbours through flat contact faces carrying 48 V, CAN-FD and E-stop. The contract is in [MODULE_INTERFACE.md](MODULE_INTERFACE.md); the earlier frame design is kept in [FRAME.md](FRAME.md).
 - **Wired host link**: galvanically isolated USB-C on every instrument (CDC-ACM, SCPI + CSV/JSON streaming, driverless on Linux, macOS and Windows).
